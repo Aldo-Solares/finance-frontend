@@ -7,6 +7,7 @@ type HeroComponentAction = {
   label: string
   icon?: LucideIcon
   variant?: 'primary' | 'secondary'
+  disabled?: boolean
 } & (
   | {
       href: string
@@ -18,18 +19,12 @@ type HeroComponentAction = {
     }
 )
 
-type HeroRightContent =
-  | {
-      type: 'info'
-      label: string
-      value: string
-      icon?: LucideIcon
-    }
-  | {
-      type: 'actions'
-      items: HeroComponentAction[]
-      info?: { label: string; value: string | number; icon?: LucideIcon }[]
-    }
+type HeroRightContent = {
+  type: 'actions'
+  items?: HeroComponentAction[]
+  content?: ReactNode
+  info?: { label: string; value: string | number; icon: LucideIcon }[]
+}
 
 type HeroComponentProps = {
   eyebrow?: string
@@ -92,7 +87,8 @@ function HeroActionButton({ item }: { item: HeroComponentAction }) {
     <button
       type="button"
       onClick={item.onClick}
-      className={`${className} cursor-pointer`}
+      disabled={item.disabled}
+      className={`${className} cursor-pointer disabled:cursor-not-allowed disabled:opacity-55`}
     >
       {content}
     </button>
@@ -106,43 +102,18 @@ function HeroInfo({
 }: {
   label: string
   value: string
-  icon?: LucideIcon
+  icon: LucideIcon
 }) {
   return (
-    <div
-      className="
-      flex h-11 min-w-50 items-center gap-2.5
-      rounded-xl border border-white/[0.14]
-      bg-[#292629] px-4
-    "
-    >
-      {Icon && (
-        <span
-          className="
-          flex size-8 shrink-0 items-center justify-center
-          rounded-lg bg-primary/10 text-primary
-        "
-        >
-          <Icon className="size-4" aria-hidden="true" />
-        </span>
-      )}
-
+    <div className="flex h-11 min-w-50 items-center gap-2.5 rounded-xl border border-white/[0.14] bg-[#292629] px-4">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
       <div className="min-w-0">
-        <p
-          className="
-          text-[9px] font-medium uppercase
-          tracking-[0.13em] text-white/45
-        "
-        >
+        <p className="text-[9px] font-medium uppercase tracking-[0.13em] text-white/45">
           {label}
         </p>
-
-        <p
-          className="
-          mt-0.5 truncate text-sm font-semibold leading-none
-          tracking-tight text-white
-        "
-        >
+        <p className="mt-0.5 truncate text-sm font-semibold leading-none tracking-tight text-white">
           {value}
         </p>
       </div>
@@ -171,78 +142,81 @@ export function HeroComponent({
       >
         <div
           className="
-          relative flex w-full flex-col gap-4
-          sm:flex-row sm:items-center sm:gap-5
+          relative grid w-full grid-cols-1 gap-4
+          lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]
+          lg:items-center lg:gap-5
         "
         >
-          {visual && <div className="hidden shrink-0 sm:block">{visual}</div>}
+          <div className="flex min-w-0 items-center gap-5 lg:col-start-1">
+            {visual && <div className="hidden shrink-0 sm:block">{visual}</div>}
 
-          <div className="min-w-0 flex-1">
-            {eyebrow && (
-              <div className="mb-1.5 flex items-center gap-2">
-                <span className="size-1 rounded-full bg-primary/80" />
+            <div className="min-w-0 flex-1">
+              {eyebrow && (
+                <div className="mb-1.5 flex items-center gap-2">
+                  <span className="size-1 rounded-full bg-primary/80" />
 
+                  <p
+                    className="
+                    text-[9px] font-semibold uppercase
+                    tracking-[0.16em] text-white/45
+                    sm:text-[10px]
+                  "
+                  >
+                    {eyebrow}
+                  </p>
+                </div>
+              )}
+
+              <h1
+                className="
+                text-xl font-semibold
+                tracking-[-0.03em] text-white
+                sm:text-2xl
+              "
+              >
+                {title}
+              </h1>
+
+              {description && (
                 <p
                   className="
-                  text-[9px] font-semibold uppercase
-                  tracking-[0.16em] text-white/45
-                  sm:text-[10px]
+                  mt-1 max-w-2xl text-xs
+                  leading-5 text-white/50
+                  sm:text-[13px]
                 "
                 >
-                  {eyebrow}
+                  {description}
                 </p>
+              )}
+            </div>
+          </div>
+
+          {rightContent?.type === 'actions' &&
+            rightContent.info &&
+            rightContent.info.length > 0 && (
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:col-start-2">
+                {rightContent.info.map((info) => (
+                  <HeroInfo
+                    key={info.label}
+                    {...info}
+                    value={String(info.value)}
+                  />
+                ))}
               </div>
             )}
 
-            <h1
-              className="
-              text-xl font-semibold
-              tracking-[-0.03em] text-white
-              sm:text-2xl
-            "
-            >
-              {title}
-            </h1>
-
-            {description && (
-              <p
-                className="
-                mt-1 max-w-2xl text-xs
-                leading-5 text-white/50
-                sm:text-[13px]
-              "
-              >
-                {description}
-              </p>
+          {rightContent?.type === 'actions' &&
+            (rightContent.content || rightContent.items?.length) && (
+              <div className="relative flex flex-wrap items-center justify-center gap-2 lg:col-start-3 lg:justify-self-end">
+                {rightContent.content}
+                {rightContent.items?.map((item, index) => (
+                  <HeroActionButton
+                    key={`${item.label}-${index}`}
+                    item={item}
+                  />
+                ))}
+              </div>
             )}
-          </div>
-
-          {rightContent && (
-            <div
-              className="
-              relative flex shrink-0 flex-wrap
-              items-center gap-2
-              sm:ml-auto sm:justify-end
-            "
-            >
-              {rightContent.type === 'info' ? (
-                <HeroInfo
-                  label={rightContent.label}
-                  value={rightContent.value}
-                  icon={rightContent.icon}
-                />
-              ) : (
-                <>
-                  {rightContent.info?.map((info) => (
-                    <HeroInfo key={info.label} {...info} value={String(info.value)} />
-                  ))}
-                  {rightContent.items.map((item, index) => (
-                    <HeroActionButton key={`${item.label}-${index}`} item={item} />
-                  ))}
-                </>
-              )}
-            </div>
-          )}
         </div>
       </header>
 

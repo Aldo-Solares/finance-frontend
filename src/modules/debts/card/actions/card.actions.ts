@@ -76,6 +76,7 @@ export async function updateCardAction(
     cardName: normalizeRequiredString(formData.get('cardName')),
     defaultMerchant: normalizeNullableString(formData.get('defaultMerchant')),
     imagePath: normalizeNullableString(formData.get('imagePath')),
+    available: formData.get('available') === 'on',
   })
 
   if (!parsed.success) {

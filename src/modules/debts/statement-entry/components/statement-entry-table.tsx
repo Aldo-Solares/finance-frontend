@@ -26,7 +26,7 @@ type StatementEntryTableProps = {
   totalAmount: number
   pendingAmount: number
   concepts: Concept[]
-  debtors: string[]
+  debtors: { debtorId: number; name: string }[]
   conceptFilter: string
   debtorFilter: string
   paymentFilter: PaymentFilter
@@ -78,6 +78,7 @@ export function StatementEntryTable({
       <DataTableViewport
         ariaLabel="Movimientos del estado de cuenta"
         minWidthClassName="min-w-[1550px]"
+        viewportClassName="max-h-[min(65vh,640px)] overflow-auto overscroll-contain"
       >
         <thead>
           <tr>
@@ -130,8 +131,8 @@ export function StatementEntryTable({
                   options={[
                     { value: 'ALL', label: 'Todos los deudores' },
                     ...debtors.map((debtor) => ({
-                      value: debtor,
-                      label: debtor,
+                      value: String(debtor.debtorId),
+                      label: debtor.name,
                     })),
                   ]}
                 />
@@ -259,8 +260,11 @@ export function StatementEntryTable({
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t-2 border-primary/15 bg-primary-soft/35">
-            <td colSpan={8} className="px-5 py-4 text-left">
+          <tr>
+            <td
+              colSpan={8}
+              className="sticky bottom-0 z-20 border-t-2 border-primary/15 bg-background/95 px-5 py-4 text-left shadow-[0_-4px_8px_rgba(0,0,0,0.04)] backdrop-blur"
+            >
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <span className="text-xs font-semibold text-foreground">
                   Total filtrado
@@ -274,10 +278,10 @@ export function StatementEntryTable({
                 </span>
               </div>
             </td>
-            <td className="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold tabular-nums text-foreground">
+            <td className="sticky bottom-0 z-20 whitespace-nowrap border-t-2 border-primary/15 bg-background/95 px-4 py-4 text-right text-sm font-semibold tabular-nums text-foreground shadow-[0_-4px_8px_rgba(0,0,0,0.04)] backdrop-blur">
               {formatMoney(totalAmount)}
             </td>
-            <td />
+            <td className="sticky bottom-0 z-20 border-t-2 border-primary/15 bg-background/95 shadow-[0_-4px_8px_rgba(0,0,0,0.04)] backdrop-blur" />
           </tr>
         </tfoot>
       </DataTableViewport>

@@ -1,13 +1,16 @@
 // @/shared/components/record-actions.component.tsx
 'use client'
 
-import { FileText, Pencil, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, FileText, Pencil, Trash2 } from 'lucide-react'
 
 type RecordActionsComponentProps = {
   onNotes?: () => void
   notesDisabled?: boolean
   onEdit?: () => void
   onDelete?: () => void
+  onVisibilityToggle?: () => void
+  isVisible?: boolean
+  hideNotes?: boolean
   notesLabel?: string
   editLabel?: string
   deleteLabel?: string
@@ -19,6 +22,9 @@ export function RecordActionsComponent({
   notesDisabled = true,
   onEdit,
   onDelete,
+  onVisibilityToggle,
+  isVisible = true,
+  hideNotes = false,
   notesLabel = 'Ver notas',
   editLabel = 'Editar',
   deleteLabel = 'Eliminar',
@@ -26,7 +32,7 @@ export function RecordActionsComponent({
 }: RecordActionsComponentProps) {
   return (
     <div className={`flex shrink-0 items-center gap-0.5 ${className}`}>
-      <button
+      {!hideNotes && <button
         type="button"
         onClick={onNotes}
         disabled={notesDisabled}
@@ -35,7 +41,14 @@ export function RecordActionsComponent({
         className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-primary transition hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
       >
         <FileText className="h-4 w-4" />
-      </button>
+      </button>}
+      {onVisibilityToggle && (
+        <button type="button" onClick={onVisibilityToggle}
+          aria-label={isVisible ? 'Ocultar' : 'Mostrar'} title={isVisible ? 'Ocultar' : 'Mostrar'}
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-text-muted transition hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+          {isVisible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+        </button>
+      )}
       {onEdit && (
         <button
           type="button"

@@ -2,21 +2,22 @@
 
 'use client'
 
-import { LoaderCircle, Save, X } from 'lucide-react'
+import { Save as SaveIcon } from 'lucide-react'
 import { useActionState, useEffect, useState } from 'react'
-import { useFormStatus } from 'react-dom'
 
 import type { ActionState } from '@/core/utils/action-state'
 import { updateStatementAction } from '@/modules/debts/statement/actions/statement.actions'
 import type { Statement } from '@/modules/debts/statement/schemas/statement.schema'
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
-import {
-  formatStatementDate,
-  getStatementPeriodStart,
-} from '@/modules/debts/statement/utils/statement-period'
-import { DateInput } from '@/shared/inputs/date-input'
+import { getUserCardLabel } from '@/modules/debts/user-card/schemas/user-card.schema'
 import { SelectInput } from '@/shared/inputs/select-input'
 import { TextInput } from '@/shared/inputs/text-input'
+
+import { StatementPeriodFields } from './statement-period-fields.component'
+import {
+  StatementFormFieldLabel,
+  StatementFormModal,
+} from './statement-form-modal.component'
 
 type StatementEditModalProps = {
   statement: Statement
@@ -39,13 +40,12 @@ export function StatementEditModal({
 
   const [periodEnd, setPeriodEnd] = useState(statement.periodEnd ?? '')
 
-  const [periodStart, setPeriodStart] = useState(
-    statement.periodStart ?? getStatementPeriodStart(statement.periodEnd ?? ''),
-  )
-
   const [paymentDate, setPaymentDate] = useState(statement.paymentDate ?? '')
 
   const [state, action] = useActionState(updateStatementAction, initialState)
+  const canSave = Boolean(
+    periodEnd && paymentDate && paymentDate > periodEnd,
+  )
 
   useEffect(() => {
     if (state.success) {
@@ -55,201 +55,53 @@ export function StatementEditModal({
 
   const userCardOptions = userCards.map((userCard) => ({
     value: userCard.userCardId,
-    label: `${userCard.bank} · ${userCard.cardName}`,
+    label: getUserCardLabel(userCard),
   }))
 
   const handlePeriodEndChange = (value: string) => {
     setPeriodEnd(value)
-    setPeriodStart(getStatementPeriodStart(value))
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar modal"
-        className="absolute inset-0 cursor-default bg-foreground/55 backdrop-blur-sm"
+    <StatementFormModal
+      title="Editar periodo"
+      description="Actualiza tarjeta, fechas del periodo o notas."
+      action={action}
+      onClose={onClose}
+      icon={SaveIcon}
+      submitLabel="Guardar cambios"
+      disabled={!canSave}
+      errorMessage={!state.success ? state.message : null}
+    >
+      <input type="hidden" name="statementId" value={statement.statementId} />
+
+      <div>
+        <StatementFormFieldLabel htmlFor="edit-user-card-id">Tarjeta</StatementFormFieldLabel>
+        <SelectInput
+          id="edit-user-card-id"
+          name="userCardId"
+          options={userCardOptions}
+          value={String(userCardId)}
+          onChange={(value) => setUserCardId(Number(value))}
+        />
+      </div>
+
+      <StatementPeriodFields
+        periodEnd={periodEnd}
+        paymentDate={paymentDate}
+        onPeriodEndChange={handlePeriodEndChange}
+        onPaymentDateChange={setPaymentDate}
       />
 
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Save className="h-4 w-4" />
-              </div>
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">
-                  Estado de cuenta
-                </p>
-
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
-                  Editar periodo
-                </h2>
-              </div>
-            </div>
-
-            <p className="mt-3 text-sm text-text-muted">
-              Cambia la fecha de corte; el inicio del periodo se calcula
-              automáticamente.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-text-muted transition hover:bg-surface hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form noValidate action={action}>
-          <input
-            type="hidden"
-            name="statementId"
-            value={statement.statementId}
-          />
-          <input
-            type="hidden"
-            name="periodStart"
-            value={periodStart}
-            readOnly
-          />
-
-          <div className="space-y-5 p-6">
-            <div>
-              <FieldLabel htmlFor="edit-user-card-id">Tarjeta</FieldLabel>
-
-              <SelectInput
-                id="edit-user-card-id"
-                name="userCardId"
-                options={userCardOptions}
-                value={String(userCardId)}
-                onChange={(value) => setUserCardId(Number(value))}
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <DateField
-                id="edit-period-end"
-                name="periodEnd"
-                label="Fecha de corte"
-                value={periodEnd}
-                onChange={handlePeriodEndChange}
-              />
-
-              <DateField
-                id="edit-payment-date"
-                name="paymentDate"
-                label="Fecha de pago"
-                value={paymentDate}
-                onChange={setPaymentDate}
-              />
-            </div>
-
-            {periodStart && periodEnd && (
-              <div className="rounded-2xl border border-border bg-surface px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">
-                  Periodo
-                </p>
-
-                <p className="mt-1 text-sm font-semibold text-foreground">
-                  Del {formatStatementDate(periodStart)} al{' '}
-                  {formatStatementDate(periodEnd)}
-                </p>
-              </div>
-            )}
-
-            <div>
-              <FieldLabel htmlFor="edit-notes">Notas</FieldLabel>
-
-              <TextInput
-                id="edit-notes"
-                name="notes"
-                defaultValue={statement.notes ?? ''}
-                placeholder="Notas del estado de cuenta"
-              />
-            </div>
-
-            {!state.success && state.message && (
-              <div className="rounded-xl border border-primary bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-border bg-surface/60 px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface hover:text-foreground"
-            >
-              Cancelar
-            </button>
-
-            <SaveButton />
-          </div>
-        </form>
+      <div>
+        <StatementFormFieldLabel htmlFor="edit-notes">Notas</StatementFormFieldLabel>
+        <TextInput
+          id="edit-notes"
+          name="notes"
+          defaultValue={statement.notes ?? ''}
+          placeholder="Notas del estado de cuenta"
+        />
       </div>
-    </div>
-  )
-}
-
-function SaveButton() {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="flex min-w-36 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      {pending ? (
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-      ) : (
-        <Save className="h-4 w-4" />
-      )}
-
-      {pending ? 'Guardando...' : 'Guardar cambios'}
-    </button>
-  )
-}
-
-type DateFieldProps = {
-  id: string
-  name: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-}
-
-function DateField({ id, name, label, value, onChange }: DateFieldProps) {
-  return (
-    <div className="min-w-0">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-
-      <DateInput id={id} name={name} value={value} onChange={onChange} />
-    </div>
-  )
-}
-
-function FieldLabel({
-  htmlFor,
-  children,
-}: {
-  htmlFor: string
-  children: React.ReactNode
-}) {
-  return (
-    <label
-      htmlFor={htmlFor}
-      className="mb-2 block text-xs font-medium text-text-muted"
-    >
-      {children}
-    </label>
+    </StatementFormModal>
   )
 }

@@ -25,23 +25,15 @@ export async function getDebtDashboard(
   }
 
   if (filter.userCardId !== undefined) {
-    params.set('cardId', filter.userCardId.toString())
+    params.set('userCardId', filter.userCardId.toString())
   }
 
   if (filter.categoryId !== undefined) {
     params.set('categoryId', filter.categoryId.toString())
   }
 
-  if (filter.paid !== undefined) {
-    params.set('paid', filter.paid.toString())
-  }
-
-  if (filter.status !== undefined) {
-    params.set('status', filter.status)
-  }
-
-  if (filter.debtor !== undefined) {
-    params.set('debtor', filter.debtor)
+  if (filter.debtorId !== undefined) {
+    params.set('debtorId', filter.debtorId.toString())
   }
 
   const query = params.toString()

@@ -127,8 +127,9 @@ export function ProfileImageSelector({
             <ProfileAvatar
               profileImage={user.profileImage}
               background={selectedBackground}
-              size="sm"
+              size="md"
               shape="circle"
+              zoom
             />
           )}
         </div>
@@ -180,21 +181,17 @@ export function ProfileImageSelector({
                       disabled={isAnyPending}
                       aria-label={`Seleccionar ${profileImage.name}`}
                       className={[
-                        'group relative cursor-pointer rounded-xl p-1',
+                        'group relative cursor-pointer rounded-xl border p-1.5',
                         'transition-all duration-200',
                         isSelected
-                          ? 'bg-primary'
-                          : 'bg-transparent hover:bg-surface',
+                          ? 'border-primary/50 bg-primary-soft/45 shadow-sm'
+                          : 'border-border bg-background hover:border-primary/25 hover:bg-surface/70',
                         'disabled:cursor-not-allowed disabled:opacity-60',
                       ].join(' ')}
                     >
                       <div
                         className={[
-                          'relative h-16 w-16 overflow-hidden rounded-lg sm:h-[4.5rem] sm:w-[4.5rem]',
-                          'border bg-surface',
-                          isSelected
-                            ? 'border-primary-foreground/20'
-                            : 'border-border',
+                          'relative h-20 w-20 overflow-hidden rounded-2xl sm:h-[5.5rem] sm:w-[5.5rem]',
                         ].join(' ')}
                       >
                         <ProfileAvatar
@@ -202,6 +199,7 @@ export function ProfileImageSelector({
                           background={selectedBackground}
                           size="fill"
                           shape="rounded"
+                          zoom
                         />
 
                         {isSelected && (

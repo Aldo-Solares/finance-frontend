@@ -13,7 +13,6 @@ type MoneyInputProps = {
   max?: number
   step?: number | string
   placeholder?: string
-  currencySymbol?: string
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
@@ -21,10 +20,6 @@ type MoneyInputProps = {
   className?: string
 }
 
-export function MoneyInput({
-  currencySymbol = '$',
-  step = '0.01',
-  ...props
-}: MoneyInputProps) {
-  return <NumberInput {...props} prefix={currencySymbol} step={step} />
+export function MoneyInput({ step = '0.01', ...props }: MoneyInputProps) {
+  return <NumberInput {...props} step={step} />
 }

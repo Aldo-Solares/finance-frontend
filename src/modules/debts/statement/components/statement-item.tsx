@@ -8,6 +8,7 @@ import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
 import { STATEMENT_STATUS_LABELS } from '@/modules/debts/statement/constants/statement.constants'
 import type { Statement } from '@/modules/debts/statement/schemas/statement.schema'
 import { DateDisplayComponent } from '@/shared/components/date-display.component'
+import { NavigationHint } from '@/shared/components/navigation-hint.component'
 import { RecordActionsComponent } from '@/shared/components/record-actions.component'
 
 import { StatementNotesModal } from './statement-notes-modal'
@@ -63,7 +64,7 @@ export function StatementItem({
     >
       <Link
         href={`/debts/statement/${statement.statementId}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:gap-4"
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:gap-4"
       >
         <CardArtwork
           bank={statement.bank}
@@ -91,6 +92,7 @@ export function StatementItem({
             <DateDisplayComponent value={statement.periodEnd} />
           </span>
         </span>
+        <NavigationHint />
       </Link>
 
       <span className="hidden shrink-0 px-1 text-right sm:block">
@@ -117,7 +119,7 @@ export function StatementItem({
       {notesOpen && (
         <StatementNotesModal
           statement={statement}
-          subtitle={`${monthName} ${statement.year} · ${statement.cardName}`}
+          subtitle={`${monthName} ${statement.year} · ${statement.cardName}${statement.cardType === 'EXTENSION' ? ` · Extensión${statement.titularName ? ` de ${statement.titularName}` : ''}` : ''}`}
           onClose={() => setNotesOpen(false)}
         />
       )}

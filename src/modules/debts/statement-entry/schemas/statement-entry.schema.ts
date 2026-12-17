@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { requiredNumber, requiredString } from '@/core/utils/zod-helpers'
+import { requiredNumber } from '@/core/utils/zod-helpers'
 
 // ===================
 // COMMON SCHEMAS
@@ -55,7 +55,8 @@ export const StatementEntrySchema = z.object({
   statementId: z.number().int(),
   categoryId: z.number().int(),
   categoryName: z.string(),
-  debtor: z.string(),
+  debtorId: z.number().int().positive(),
+  debtorName: z.string(),
   description: z.string().nullable(),
   merchant: z.string().nullable(),
   notes: z.string().nullable(),
@@ -66,6 +67,7 @@ export const StatementEntrySchema = z.object({
   msiPurchaseId: z.number().int().nullable(),
   monthlyPaymentNumber: nullablePositiveIntegerSchema,
   totalMonthlyPayments: nullablePositiveIntegerSchema,
+  msiPaidThroughInstallment: nullablePositiveIntegerSchema,
 })
 
 // ===================
@@ -85,7 +87,9 @@ export const CreateStatementEntryRequestSchema = z.object({
   )
     .int('La categoría no es válida')
     .positive('La categoría no es válida'),
-  debtor: requiredString('El deudor es obligatorio'),
+  debtorId: requiredNumber('Selecciona un deudor', 'El deudor no es válido')
+    .int('El deudor no es válido')
+    .positive('El deudor no es válido'),
   description: z.string().trim().nullable(),
   merchant: z.string().trim().nullable(),
   notes: z.string().nullable(),
@@ -124,7 +128,9 @@ export const UpdateStatementEntryRequestSchema = z.object({
   )
     .int('La categoría no es válida')
     .positive('La categoría no es válida'),
-  debtor: requiredString('El deudor es obligatorio'),
+  debtorId: requiredNumber('Selecciona un deudor', 'El deudor no es válido')
+    .int('El deudor no es válido')
+    .positive('El deudor no es válido'),
   description: z.string().trim().nullable(),
   merchant: z.string().trim().nullable(),
   notes: z.string().nullable(),
@@ -135,6 +141,7 @@ export const UpdateStatementEntryRequestSchema = z.object({
   isRecurring: z.boolean(),
   monthlyPaymentNumber: requestNullablePositiveIntegerSchema,
   totalMonthlyPayments: requestNullablePositiveIntegerSchema,
+  paidThroughInstallment: z.number().int().min(0).nullable(),
 }).superRefine((value, context) => {
   const issue = getMsiValidationIssue(value)
   if (issue) {

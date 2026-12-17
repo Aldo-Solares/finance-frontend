@@ -48,7 +48,7 @@ export function PasswordField({
 
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
+      <label htmlFor={id} className="text-sm font-semibold text-foreground">
         {label}
       </label>
 

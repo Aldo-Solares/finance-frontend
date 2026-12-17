@@ -5,15 +5,17 @@ type DataTableViewportProps = {
   children: ReactNode
   ariaLabel: string
   minWidthClassName: string
+  viewportClassName?: string
 }
 
 export function DataTableViewport({
   children,
   ariaLabel,
   minWidthClassName,
+  viewportClassName = 'overflow-x-auto overscroll-x-contain',
 }: DataTableViewportProps) {
   return (
-    <div className="overflow-x-auto overscroll-x-contain">
+    <div className={viewportClassName}>
       <table
         aria-label={ariaLabel}
         className={[

@@ -8,6 +8,8 @@ import {
   type UpdateDarkModeRequest,
   type UpdateProfileImageBackgroundRequest,
   type UpdateStatementCutoffReminderRequest,
+  type UpdateTradingMarketsRequest,
+  type UpdateTradingDisplayCurrencyRequest,
   type UserSettings,
 } from '@/modules/user/schemas/user-settings.schema'
 
@@ -86,5 +88,35 @@ export async function updateDarkMode(
     response,
     UserSettingsSchema,
     'No fue posible actualizar la preferencia de modo oscuro',
+  )
+}
+
+export async function updateTradingMarkets(
+  request: UpdateTradingMarketsRequest,
+): Promise<UserSettings> {
+  const response = await fetchServer('/user-settings/me/trading-markets', {
+    method: 'PATCH',
+    body: JSON.stringify(request),
+  })
+
+  return parseApiResponse(
+    response,
+    UserSettingsSchema,
+    'No fue posible actualizar los mercados de trading',
+  )
+}
+
+export async function updateTradingDisplayCurrency(
+  request: UpdateTradingDisplayCurrencyRequest,
+): Promise<UserSettings> {
+  const response = await fetchServer('/user-settings/me/trading-display-currency', {
+    method: 'PATCH',
+    body: JSON.stringify(request),
+  })
+
+  return parseApiResponse(
+    response,
+    UserSettingsSchema,
+    'No fue posible actualizar la moneda de visualización de trading',
   )
 }

@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 
-import { requiredNumber, requiredString } from '@/core/utils/zod-helpers'
+import { requiredString } from '@/core/utils/zod-helpers'
 
 // ===================
 // INSTRUMENT
@@ -12,11 +12,23 @@ export const InstrumentSchema = z.object({
   instrumentId: z.number(),
   symbol: z.string(),
   name: z.string(),
-  currencyId: z.number(),
-  currencyCode: z.string(),
+  currency: z.enum(['USD', 'MXN']),
+  market: z.enum(['US', 'MX']),
+  imagePath: z.string().nullable(),
+  currentPrice: z.number().nullable(),
+  priceUpdatedAt: z.string().nullable(),
 })
 
 export type Instrument = z.infer<typeof InstrumentSchema>
+
+export const ExchangeRateSchema = z.object({
+  baseCurrency: z.string(),
+  quoteCurrency: z.string(),
+  rate: z.number().nullable(),
+  rateTimestamp: z.string().nullable(),
+})
+
+export type ExchangeRate = z.infer<typeof ExchangeRateSchema>
 
 // ===================
 // CREATE
@@ -25,9 +37,8 @@ export type Instrument = z.infer<typeof InstrumentSchema>
 export const CreateInstrumentSchema = z.object({
   symbol: requiredString('El símbolo es obligatorio'),
   name: requiredString('El nombre del instrumento es obligatorio'),
-  currencyId: requiredNumber('Selecciona una moneda', 'La moneda no es válida')
-    .int('La moneda no es válida')
-    .positive('La moneda no es válida'),
+  market: z.enum(['US', 'MX']),
+  imagePath: z.string().nullable().optional(),
 })
 
 export type CreateInstrument = z.infer<typeof CreateInstrumentSchema>
@@ -39,9 +50,8 @@ export type CreateInstrument = z.infer<typeof CreateInstrumentSchema>
 export const UpdateInstrumentSchema = z.object({
   symbol: requiredString('El símbolo es obligatorio'),
   name: requiredString('El nombre del instrumento es obligatorio'),
-  currencyId: requiredNumber('Selecciona una moneda', 'La moneda no es válida')
-    .int('La moneda no es válida')
-    .positive('La moneda no es válida'),
+  market: z.enum(['US', 'MX']),
+  imagePath: z.string().nullable().optional(),
 })
 
 export type UpdateInstrument = z.infer<typeof UpdateInstrumentSchema>

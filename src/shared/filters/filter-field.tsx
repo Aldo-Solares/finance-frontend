@@ -18,7 +18,7 @@ export function FilterField({
     <div className={['min-w-0', className].filter(Boolean).join(' ')}>
       <label
         htmlFor={htmlFor}
-        className="mb-2 flex min-h-4 items-center truncate text-xs font-medium leading-4 text-text-muted"
+        className="mb-2 flex min-h-4 items-center truncate leading-4 text-sm font-semibold text-foreground"
       >
         {label}
       </label>

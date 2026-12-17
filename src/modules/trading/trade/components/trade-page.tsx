@@ -2,7 +2,12 @@
 
 'use client'
 
-import { ChevronDown, Plus } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  Calculator,
+  ChevronDown,
+  Plus,
+} from 'lucide-react'
 import { useState } from 'react'
 
 import type { Instrument } from '@/modules/trading/instrument/schemas/instrument.schema'
@@ -12,6 +17,8 @@ import { TradeCreateModal } from '@/modules/trading/trade/components/trade-creat
 import { TradeEditModal } from '@/modules/trading/trade/components/trade-edit-modal'
 import { TradeEmptyState } from '@/modules/trading/trade/components/trade-empty-state'
 import { TradeList } from '@/modules/trading/trade/components/trade-list'
+import { TradePositionList } from '@/modules/trading/trade/components/trade-position-list.component'
+import { TradeSaleProjectionModal } from '@/modules/trading/trade/components/trade-sale-projection-modal'
 
 import { deleteTradeSaleAction } from '@/modules/trading/trade-sale/actions/trade-sale.actions'
 import { TradeSaleCreateModal } from '@/modules/trading/trade-sale/components/trade-sale-create-modal'
@@ -19,22 +26,21 @@ import { TradeSaleEditModal } from '@/modules/trading/trade-sale/components/trad
 import type { TradeSale } from '@/modules/trading/trade-sale/schemas/trade-sale.schema'
 
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
-import type { UserTradingAccount } from '@/modules/trading/user-trading-account/schemas/user-trading-account.schema'
+import type { TradingCurrency } from '@/modules/trading/utils/currency-conversion'
 
 import { HeroComponent } from '@/shared/components/hero-component'
+import { RecordActionsComponent } from '@/shared/components/record-actions.component'
 import { DeleteModal } from '@/shared/modals/delete-modal'
 
 type TradePageProps = {
   trades: Trade[]
-  userTradingAccounts: UserTradingAccount[]
+  market: 'US' | 'MX'
   instruments: Instrument[]
+  displayCurrency: TradingCurrency
+  usdMxnRate: number | null
 }
 
-export function TradePage({
-  trades,
-  userTradingAccounts,
-  instruments,
-}: TradePageProps) {
+export function TradePage({ trades, market, instruments, displayCurrency, usdMxnRate }: TradePageProps) {
   const [createOpen, setCreateOpen] = useState(false)
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null)
   const [deletingTrade, setDeletingTrade] = useState<Trade | null>(null)
@@ -44,16 +50,29 @@ export function TradePage({
   } | null>(null)
   const [saleTrade, setSaleTrade] = useState<Trade | null>(null)
   const [editingSale, setEditingSale] = useState<TradeSale | null>(null)
+  const [projectionOpen, setProjectionOpen] = useState(false)
 
   const openTrades = trades.filter((trade) => trade.status === 'OPEN')
 
-  const partialTrades = trades.filter(
-    (trade) => trade.status === 'PARTIALLY_SOLD',
-  )
-
   const closedTrades = trades.filter((trade) => trade.status === 'CLOSED')
 
-  const canCreate = userTradingAccounts.length > 0 && instruments.length > 0
+  const saleById = new Map<number, TradeSale>()
+  trades.forEach((trade) =>
+    trade.sales.forEach((sale) => saleById.set(sale.tradeSaleId, sale)),
+  )
+  const saleHistory = [...saleById.values()].sort(
+    (a, b) =>
+      b.saleDate.localeCompare(a.saleDate) || b.tradeSaleId - a.tradeSaleId,
+  )
+
+  const marketInstruments = instruments.filter((item) => item.market === market)
+  const canCreate = marketInstruments.length > 0
+  const currency = market === 'US' ? 'USD' : 'MXN'
+  const positions = trades.filter((trade) => trade.remainingQuantity > 0)
+  const money = (amount: number) =>
+    new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(
+      amount,
+    )
 
   const handleCreate = () => {
     setCreateOpen(true)
@@ -92,59 +111,86 @@ export function TradePage({
 
   return (
     <>
-      <div className="w-full space-y-10">
+      <div className="w-full space-y-7">
         <HeroComponent
-          eyebrow="Trading"
-          title="Operaciones"
-          description="Gestiona tus posiciones activas y consulta las cerradas desde el historial."
-          rightContent={
-            canCreate
-              ? {
-                  type: 'actions',
-                  items: [{
-                    label: 'Nueva compra',
-                    icon: Plus,
-                    variant: 'primary',
-                    onClick: handleCreate,
-                  }],
-                }
-              : undefined
+          eyebrow={market === 'US' ? 'Trading · USA' : 'Trading · México'}
+          title={
+            market === 'US' ? 'Mercado estadounidense' : 'Mercado mexicano'
           }
+          description={`Posiciones, cotizaciones y resultados en ${market === 'US' ? 'USD' : 'MXN'}.`}
+          rightContent={{
+            type: 'actions',
+            info: [
+              {
+                label: 'Compras abiertas',
+                value: openTrades.length,
+                icon: BriefcaseBusiness,
+              },
+            ],
+            items: [
+              ...(positions.length > 0
+                ? [
+                    {
+                      label: 'Proyectar venta',
+                      icon: Calculator,
+                      variant: 'secondary',
+                      onClick: () => setProjectionOpen(true),
+                    } as const,
+                  ]
+                : []),
+              ...(canCreate
+                ? [
+                    {
+                      label: 'Nueva compra',
+                      icon: Plus,
+                      variant: 'primary',
+                      onClick: handleCreate,
+                    } as const,
+                  ]
+                : []),
+            ],
+          }}
         />
-
         {trades.length === 0 ? (
           <TradeEmptyState canCreate={canCreate} onCreate={handleCreate} />
         ) : (
           <>
-            <TradeSection
-              title="Abiertas"
-              description="Compras que todavía no tienen ventas."
-              trades={openTrades}
+            <TradePositionList
+              trades={positions}
+              displayCurrency={displayCurrency}
+              usdMxnRate={usdMxnRate}
               onEdit={handleEdit}
               onDelete={setDeletingTrade}
               onSell={handleSell}
-              onEditSale={handleEditSale}
-              onDeleteSale={(trade, sale) => setDeletingSale({ trade, sale })}
-            />
-
-            <TradeSection
-              title="Venta parcial"
-              description="Posiciones donde ya vendiste una parte."
-              trades={partialTrades}
-              onEdit={handleEdit}
-              onDelete={setDeletingTrade}
-              onSell={handleSell}
-              onEditSale={handleEditSale}
-              onDeleteSale={(trade, sale) => setDeletingSale({ trade, sale })}
             />
 
             <TradeArchiveSection
               trades={closedTrades}
+              displayCurrency={displayCurrency}
+              usdMxnRate={usdMxnRate}
               onEdit={handleEdit}
               onDelete={setDeletingTrade}
               onSell={handleSell}
               onEditSale={handleEditSale}
               onDeleteSale={(trade, sale) => setDeletingSale({ trade, sale })}
+            />
+
+            <TradeSaleHistory
+              sales={saleHistory}
+              currency={currency}
+              money={money}
+              onEdit={(sale) => {
+                const trade = trades.find(
+                  (item) => item.instrumentId === sale.instrumentId,
+                )
+                if (trade) handleEditSale(trade, sale)
+              }}
+              onDelete={(sale) => {
+                const trade = trades.find(
+                  (item) => item.instrumentId === sale.instrumentId,
+                )
+                if (trade) setDeletingSale({ trade, sale })
+              }}
             />
           </>
         )}
@@ -152,16 +198,15 @@ export function TradePage({
 
       {createOpen && (
         <TradeCreateModal
-          userTradingAccounts={userTradingAccounts}
-          instruments={instruments}
+          market={market}
+          instruments={marketInstruments}
           onClose={() => setCreateOpen(false)}
         />
       )}
 
       {editingTrade && (
         <TradeEditModal
-          userTradingAccounts={userTradingAccounts}
-          instruments={instruments}
+          instruments={marketInstruments}
           trade={editingTrade}
           onClose={() => setEditingTrade(null)}
         />
@@ -190,17 +235,127 @@ export function TradePage({
       )}
 
       {saleTrade && editingSale === null && (
-        <TradeSaleCreateModal trade={saleTrade} onClose={handleCloseSale} />
+        <TradeSaleCreateModal
+          trade={saleTrade}
+          availableQuantity={trades
+            .filter((item) => item.instrumentId === saleTrade.instrumentId)
+            .reduce((sum, item) => sum + item.remainingQuantity, 0)}
+          onClose={handleCloseSale}
+        />
       )}
 
       {saleTrade && editingSale && (
         <TradeSaleEditModal
-          trade={saleTrade}
           sale={editingSale}
+          maxQuantity={
+            trades
+              .filter((item) => item.instrumentId === editingSale.instrumentId)
+              .reduce((sum, item) => sum + item.remainingQuantity, 0) +
+            editingSale.quantity
+          }
           onClose={handleCloseSale}
         />
       )}
+
+      {projectionOpen && (
+        <TradeSaleProjectionModal
+          trades={positions}
+          displayCurrency={displayCurrency}
+          usdMxnRate={usdMxnRate}
+          onClose={() => setProjectionOpen(false)}
+        />
+      )}
     </>
+  )
+}
+
+type TradeSaleHistoryProps = {
+  sales: TradeSale[]
+  currency: string
+  money: (amount: number) => string
+  onEdit: (sale: TradeSale) => void
+  onDelete: (sale: TradeSale) => void
+}
+
+function TradeSaleHistory({
+  sales,
+  currency,
+  money,
+  onEdit,
+  onDelete,
+}: TradeSaleHistoryProps) {
+  if (sales.length === 0) return null
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-xl font-semibold text-foreground">
+          Ventas registradas
+        </h2>
+        <p className="mt-1 text-sm text-text-muted">
+          Cada venta aparece una sola vez. La ganancia descuenta ambas
+          comisiones y usa el costo de los lotes consumidos por FIFO.
+        </p>
+      </div>
+      <div className="overflow-hidden rounded-2xl border border-border bg-background">
+        <div className="divide-y divide-border">
+          {sales.map((sale) => (
+            <article
+              key={sale.tradeSaleId}
+              className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-semibold text-foreground">
+                    {sale.instrumentSymbol}
+                  </span>
+                  <span className="text-sm text-text-muted">
+                    {sale.saleDate.split('-').reverse().join('/')}
+                  </span>
+                  <span className="text-sm text-text-muted">
+                    {sale.quantity} acciones · {money(sale.salePrice)} por
+                    acción
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-text-muted">
+                  FIFO desde {sale.allocations.length}{' '}
+                  {sale.allocations.length === 1 ? 'compra' : 'compras'}:{' '}
+                  {sale.allocations
+                    .map(
+                      (allocation) =>
+                        `${allocation.quantity} del ${allocation.purchaseDate.split('-').reverse().join('/')}`,
+                    )
+                    .join(' · ')}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="text-right">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-text-muted">
+                    Ganancia neta
+                  </p>
+                  <p
+                    className={`text-sm font-semibold tabular-nums ${sale.realizedProfit >= 0 ? 'text-trading-positive' : 'text-trading-negative'}`}
+                  >
+                    {sale.realizedProfit >= 0 ? '+' : ''}
+                    {money(sale.realizedProfit)}
+                  </p>
+                  <p className="text-xs text-text-muted">
+                    Neto {money(sale.netAmount)} · costo {money(sale.costBasis)}{' '}
+                    · comisión {money(sale.commission)} {currency}
+                  </p>
+                </div>
+                <RecordActionsComponent
+                  editLabel="Editar venta"
+                  deleteLabel="Eliminar venta"
+                  onEdit={() => onEdit(sale)}
+                  onDelete={() => onDelete(sale)}
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -213,40 +368,10 @@ type TradeSectionProps = {
   onSell: (trade: Trade) => void
   onEditSale: (trade: Trade, sale: TradeSale) => void
   onDeleteSale: (trade: Trade, sale: TradeSale) => void
-}
-
-function TradeSection({
-  title,
-  description,
-  trades,
-  onEdit,
-  onDelete,
-  onSell,
-  onEditSale,
-  onDeleteSale,
-}: TradeSectionProps) {
-  if (trades.length === 0) {
-    return null
-  }
-
-  return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
-
-        <p className="mt-1 text-sm text-text-muted">{description}</p>
-      </div>
-
-      <TradeList
-        trades={trades}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        onSell={onSell}
-        onEditSale={onEditSale}
-        onDeleteSale={onDeleteSale}
-      />
-    </section>
-  )
+  showSalesHistory?: boolean
+  showCount?: boolean
+  displayCurrency: TradingCurrency
+  usdMxnRate: number | null
 }
 
 function TradeArchiveSection({
@@ -256,6 +381,9 @@ function TradeArchiveSection({
   onSell,
   onEditSale,
   onDeleteSale,
+  showSalesHistory = false,
+  displayCurrency,
+  usdMxnRate,
 }: Omit<TradeSectionProps, 'title' | 'description'>) {
   if (trades.length === 0) {
     return null
@@ -267,10 +395,10 @@ function TradeArchiveSection({
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-2 transition hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
           <div>
             <h2 className="text-xl font-semibold text-foreground">
-              Operaciones cerradas
+              Compras cerradas
             </h2>
             <p className="mt-1 text-sm text-text-muted">
-              Consulta aquí las posiciones que ya vendiste por completo.
+              Consulta las compras cuyas acciones ya vendiste por completo.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
@@ -291,6 +419,9 @@ function TradeArchiveSection({
             onSell={onSell}
             onEditSale={onEditSale}
             onDeleteSale={onDeleteSale}
+            showSalesHistory={showSalesHistory}
+            displayCurrency={displayCurrency}
+            usdMxnRate={usdMxnRate}
           />
         </div>
       </details>

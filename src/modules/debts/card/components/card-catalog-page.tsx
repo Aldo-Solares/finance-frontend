@@ -26,7 +26,7 @@ export function CardCatalogPage({ cards }: CardCatalogPageProps) {
         {
           icon: CreditCard,
           label: 'Tarjetas disponibles',
-          value: cards.length,
+          value: cards.filter((card) => card.available).length,
         },
       ]}
       emptyIcon={CreditCard}

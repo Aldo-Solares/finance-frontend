@@ -2,17 +2,20 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import Image from 'next/image'
 import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
   ReceiptText,
   TrendingDown,
+  TrendingUp,
 } from 'lucide-react'
 
 import type { TradeSale } from '@/modules/trading/trade-sale/schemas/trade-sale.schema'
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
-import { formatDisplayDate } from '@/shared/utils/date-format'
+import { convertTradingAmount, type TradingCurrency } from '@/modules/trading/utils/currency-conversion'
+import { formatDisplayDate, formatDisplayDateTime } from '@/shared/utils/date-format'
 import { RecordActionsComponent } from '@/shared/components/record-actions.component'
 
 type TradeItemProps = {
@@ -22,6 +25,9 @@ type TradeItemProps = {
   onSell: (trade: Trade) => void
   onEditSale: (trade: Trade, sale: TradeSale) => void
   onDeleteSale: (trade: Trade, sale: TradeSale) => void
+  showSalesHistory?: boolean
+  displayCurrency: TradingCurrency
+  usdMxnRate: number | null
 }
 
 const statusLabel = {
@@ -33,7 +39,7 @@ const statusLabel = {
 const statusClassName = {
   OPEN: 'border-primary/25 bg-primary-soft text-primary dark:border-primary/40 dark:bg-primary-soft dark:text-primary',
   PARTIALLY_SOLD:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200',
+    'border-trading-warning/20 bg-trading-warning-soft text-trading-warning',
   CLOSED: 'border-border bg-surface text-text-muted',
 } as const
 
@@ -67,16 +73,26 @@ export function TradeItem({
   onSell,
   onEditSale,
   onDeleteSale,
+  showSalesHistory = true,
+  displayCurrency,
+  usdMxnRate,
 }: TradeItemProps) {
   const canSell = trade.status !== 'CLOSED' && trade.remainingQuantity > 0
   const hasSales = trade.sales.length > 0
+  const projectedAmount = trade.projectedProfit === null ? null : convertTradingAmount(
+    trade.projectedProfit,
+    trade.currency as TradingCurrency,
+    displayCurrency,
+    usdMxnRate,
+  )
+  const projectedCurrency = projectedAmount === null ? trade.currency : displayCurrency
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-2xl border-2 border-border bg-background shadow-md transition-shadow duration-200 hover:shadow-lg">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-primary-soft/60 px-4 py-4 sm:px-5">
+    <article className="min-w-0 overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-surface/70 px-4 py-4 sm:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-xs font-bold text-primary">
-            {trade.instrumentSymbol.slice(0, 4)}
+          <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft text-xs font-bold text-primary">
+            {trade.imagePath ? <Image src={trade.imagePath} alt={trade.instrumentName} fill sizes="48px" className="object-contain p-1" /> : trade.instrumentSymbol.slice(0, 4)}
           </div>
 
           <div className="min-w-0">
@@ -93,6 +109,14 @@ export function TradeItem({
               >
                 {statusLabel[trade.status]}
               </span>
+
+              {canSell && (
+                <ProjectedResultBadge
+                  trade={trade}
+                  amount={projectedAmount}
+                  currency={projectedCurrency}
+                />
+              )}
             </div>
 
             <p className="mt-0.5 truncate text-sm text-text-muted">
@@ -100,7 +124,7 @@ export function TradeItem({
             </p>
 
             <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
-              <span className="truncate">{trade.tradingAccountName}</span>
+              <span className="truncate">{trade.market === 'US' ? 'USA · USD' : 'México · MXN'}</span>
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays className="size-3.5 shrink-0" />
                 {formatDate(trade.purchaseDate)}
@@ -143,7 +167,7 @@ export function TradeItem({
             </p>
 
             <p className="mt-1 text-xs text-text-muted">
-              {formatMoney(trade.purchasePrice, trade.currency)} por acción
+              {formatMoney(trade.purchasePricePerShare, trade.currency)} por acción
             </p>
 
             <div className="mt-4 space-y-2 border-t border-border pt-3">
@@ -152,19 +176,15 @@ export function TradeItem({
                 value={formatMoney(trade.purchaseGrossAmount, trade.currency)}
               />
               <MetricRow
+                label="Comisión de compra"
+                value={formatMoney(trade.purchaseCommission, trade.currency)}
+              />
+              <MetricRow
                 label="Total pagado"
                 value={formatMoney(trade.purchaseTotalCost, trade.currency)}
                 strong
               />
             </div>
-
-            <CommissionComparison
-              actual={trade.purchaseCommission}
-              expected={trade.expectedPurchaseCommission}
-              rate={trade.purchaseCommissionRate}
-              valid={trade.purchaseCommissionValid}
-              currency={trade.currency}
-            />
           </section>
 
           <section className="min-w-0 bg-background p-4">
@@ -211,14 +231,21 @@ export function TradeItem({
               Resultado
             </SectionLabel>
 
-            {hasSales ? (
+            {trade.projectedProfit !== null ? (
+              <>
+                <p className={['mt-3 text-xl font-semibold leading-tight tabular-nums', trade.projectedProfit >= 0 ? 'text-trading-positive' : 'text-trading-negative'].join(' ')}>
+                  {trade.projectedProfit >= 0 ? '+' : ''}{formatMoney(projectedAmount ?? trade.projectedProfit, projectedCurrency)}
+                </p>
+                <p className="mt-1 text-xs text-text-muted">Descuenta compra y venta estimada</p>
+              </>
+            ) : hasSales ? (
               <>
                 <p
                   className={[
                     'mt-3 text-xl font-semibold leading-tight tabular-nums',
                     trade.realizedProfit >= 0
-                      ? 'text-emerald-700 dark:text-emerald-300'
-                      : 'text-rose-700 dark:text-rose-300',
+                      ? 'text-trading-positive'
+                      : 'text-trading-negative',
                   ].join(' ')}
                 >
                   {trade.realizedProfit >= 0 ? '+' : ''}
@@ -240,14 +267,17 @@ export function TradeItem({
             )}
 
             <div className="mt-4 space-y-2 border-t border-border pt-3">
+              <MetricRow label="Precio actual" value={trade.currentPrice === null ? 'Sin cotización' : formatMoney(trade.currentPrice, trade.currency)} />
+              <MetricRow label="Valor actual" value={trade.currentValue === null ? '—' : formatMoney(trade.currentValue, trade.currency)} />
               <MetricRow
-                label="Costo restante"
+                label="Costo de compra restante"
                 value={formatMoney(trade.remainingCost, trade.currency)}
                 strong
               />
+              {trade.priceUpdatedAt && <p className="text-[11px] text-text-muted">Cotización: {formatDisplayDateTime(trade.priceUpdatedAt)}</p>}
               {trade.status === 'CLOSED' && (
                 <p className="inline-flex items-center gap-1.5 pt-1 text-[11px] font-medium text-text-muted">
-                  <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="size-3.5 text-trading-positive" />
                   Posición cerrada
                 </p>
               )}
@@ -256,7 +286,7 @@ export function TradeItem({
         </div>
       </div>
 
-      {hasSales && (
+      {hasSales && showSalesHistory && (
         <section className="border-t border-border bg-surface/20 px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -286,7 +316,7 @@ export function TradeItem({
                   aria-label={'Editar venta ' + (index + 1)}
                   className="min-w-0 flex-1 text-left transition hover:bg-surface/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
                 >
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-primary-soft px-4 py-3 sm:px-5">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-5">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background text-xs font-bold text-primary shadow-sm">
                         {String(index + 1).padStart(2, '0')}
@@ -333,8 +363,8 @@ export function TradeItem({
                         }
                         valueClassName={
                           sale.realizedProfit >= 0
-                            ? 'text-emerald-700 dark:text-emerald-300'
-                            : 'text-rose-700 dark:text-rose-300'
+                            ? 'text-trading-positive'
+                            : 'text-trading-negative'
                         }
                       />
                     </div>
@@ -361,6 +391,48 @@ export function TradeItem({
         </section>
       )}
     </article>
+  )
+}
+
+function ProjectedResultBadge({ trade, amount, currency }: { trade: Trade; amount: number | null; currency: string }) {
+  if (trade.projectedProfit === null) {
+    return (
+      <span className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 text-[10px] font-semibold text-text-muted">
+        Sin cotización
+      </span>
+    )
+  }
+
+  const isProfit = trade.projectedProfit > 0
+  const isLoss = trade.projectedProfit < 0
+  const Icon = isLoss ? TrendingDown : TrendingUp
+  const displayedProfit = amount ?? trade.projectedProfit
+  const label = isProfit
+    ? `Ganarías ${formatMoney(displayedProfit, currency)}`
+    : isLoss
+      ? `Perderías ${formatMoney(Math.abs(displayedProfit), currency)}`
+      : 'En equilibrio'
+
+  return (
+    <span
+      title="Estimación neta al precio actual, considerando las comisiones registradas y estimadas."
+      className={[
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold tabular-nums',
+        isProfit
+          ? 'border-trading-positive/20 bg-trading-positive-soft text-trading-positive'
+          : isLoss
+            ? 'border-trading-negative/20 bg-trading-negative-soft text-trading-negative'
+            : 'border-border bg-surface text-text-muted',
+      ].join(' ')}
+    >
+      {isProfit || isLoss ? <Icon className="size-3.5" aria-hidden="true" /> : null}
+      {label}
+      {trade.projectedProfitRate !== null && (isProfit || isLoss) && (
+        <span className="opacity-75">
+          · {Math.abs(trade.projectedProfitRate).toFixed(2)}%
+        </span>
+      )}
+    </span>
   )
 }
 
@@ -464,22 +536,22 @@ function CommissionComparison({
             'inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold',
             valid
               ? 'border-primary/20 bg-primary-soft text-primary dark:border-primary/30 dark:bg-primary-soft dark:text-primary'
-              : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300',
+              : 'border-trading-negative/20 bg-trading-negative-soft text-trading-negative',
           ].join(' ')}
         >
-          {valid ? 'Verificada' : 'No coincide'}
+          {valid ? 'Coincide' : 'Revisar diferencia'}
         </span>
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] text-text-muted">Cobrada</p>
+          <p className="text-[10px] text-text-muted">Registrada</p>
           <p className="mt-0.5 break-words text-xs font-semibold tabular-nums text-foreground">
             {formatMoney(actual, currency)}
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] text-text-muted">Esperada · {rate}%</p>
+          <p className="text-[10px] text-text-muted">Estimada · {rate}%</p>
           <p className="mt-0.5 break-words text-xs font-semibold tabular-nums text-foreground">
             {formatMoney(expected, currency)}
           </p>

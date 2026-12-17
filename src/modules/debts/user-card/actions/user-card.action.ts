@@ -8,11 +8,15 @@ import {
   type ActionState,
   withActionState,
 } from '@/core/utils/action-state'
-import { CreateUserCardRequestSchema } from '@/modules/debts/user-card/schemas/user-card.schema'
+import {
+  CreateUserCardRequestSchema,
+  UpdateUserCardVisibilityRequestSchema,
+} from '@/modules/debts/user-card/schemas/user-card.schema'
 
 import {
   createUserCard,
   deleteUserCard,
+  updateUserCardVisibility,
 } from '@/modules/debts/user-card/services/user-card.service'
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
 
@@ -50,4 +54,25 @@ export async function deleteUserCardAction(userCardId: number) {
 
   revalidatePath('/debts/card')
   revalidatePath('/debts/statement')
+  revalidatePath('/debts/payments')
+  revalidatePath('/dashboard')
+  revalidatePath('/main')
+}
+
+export async function updateUserCardVisibilityAction(
+  userCardId: number,
+  input: unknown,
+) {
+  const parsed = UpdateUserCardVisibilityRequestSchema.safeParse(input)
+  if (!parsed.success) {
+    throw new Error('La visibilidad seleccionada no es válida')
+  }
+
+  await updateUserCardVisibility(userCardId, parsed.data)
+
+  revalidatePath('/debts/card')
+  revalidatePath('/debts/statement')
+  revalidatePath('/debts/payments')
+  revalidatePath('/dashboard')
+  revalidatePath('/main')
 }

@@ -1,15 +1,18 @@
 // @/modules/main/logged/logged-navigation.tsx
 
+'use client'
+
 import Link from 'next/link'
 
 import {
   ArrowUpRight,
-  CandlestickChart,
   CreditCard,
   Settings,
+  ChartCandlestick,
 } from 'lucide-react'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 
-const navigationItems = [
+const baseNavigationItems = [
   {
     title: 'Configuración',
     description: 'Administra tu perfil, seguridad y datos de cuenta.',
@@ -22,15 +25,25 @@ const navigationItems = [
     href: '/debts/card',
     icon: CreditCard,
   },
-  {
-    title: 'Trading',
-    description: 'Accede al espacio destinado a tus tradings.',
-    href: '/trading/trade',
-    icon: CandlestickChart,
-  },
 ] as const
 
 export function LoggedNavigation() {
+  const { userSettings } = useUserSettings()
+  const navigationItems = [
+    ...baseNavigationItems,
+    ...(userSettings.tradingUsEnabled ? [{
+      title: 'Trading USA',
+      description: 'Revisa tus posiciones, resultados y operaciones en dólares.',
+      href: '/trading/trade',
+      icon: ChartCandlestick,
+    }] : []),
+    ...(userSettings.tradingMxEnabled ? [{
+      title: 'Trading México',
+      description: 'Revisa tus posiciones, resultados y operaciones en pesos.',
+      href: '/trading/mx',
+      icon: ChartCandlestick,
+    }] : []),
+  ]
   return (
     <section>
       <div className="mb-5 flex items-end justify-between">

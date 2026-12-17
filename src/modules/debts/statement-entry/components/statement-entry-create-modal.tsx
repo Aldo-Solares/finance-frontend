@@ -19,20 +19,23 @@ import { useFormStatus } from 'react-dom'
 
 import type { ActionState } from '@/core/utils/action-state'
 import type { Concept } from '@/modules/debts/concept/schemas/concept.schema'
+import type { Debtor } from '@/modules/debts/debtor/schemas/debtor.schema'
 import { createStatementEntryAction } from '@/modules/debts/statement-entry/actions/statement-entry.actions'
 import type { StatementEntry } from '@/modules/debts/statement-entry/schemas/statement-entry.schema'
-import { DateInput, getLocalDateInputValue } from '@/shared/inputs/date-input'
+import { DateInput, getMexicoCityDateInputValue } from '@/shared/inputs/date-input'
 import { MoneyInput } from '@/shared/inputs/money-input'
 import { NumberInput } from '@/shared/inputs/number-input'
 import { SearchableSelectInput } from '@/shared/inputs/searchable-select-input'
 import { TextInput } from '@/shared/inputs/text-input'
 
 import { PaidStateToggle } from './paid-state-toggle'
+import { StatementEntryDebtorField } from './statement-entry-debtor-field.component'
 
 type StatementEntryCreateModalProps = {
   statementId: number
   defaultMerchant: string | null
   concepts: Concept[]
+  debtors: Debtor[]
   onClose: () => void
 }
 
@@ -46,15 +49,22 @@ export function StatementEntryCreateModal({
   statementId,
   defaultMerchant,
   concepts,
+  debtors,
   onClose,
 }: StatementEntryCreateModalProps) {
-  const [state, action] = useActionState(createStatementEntryAction, initialState)
-  const [date, setDate] = useState(getLocalDateInputValue())
+  const [state, action] = useActionState(
+    createStatementEntryAction,
+    initialState,
+  )
+  const [date, setDate] = useState(getMexicoCityDateInputValue())
   const [amount, setAmount] = useState('')
   const [paid, setPaid] = useState(false)
   const [isRecurring, setIsRecurring] = useState(false)
   const [categoryId, setCategoryId] = useState(
     String(concepts[0]?.categoryId ?? ''),
+  )
+  const [debtorId, setDebtorId] = useState(
+    String(debtors.find((debtor) => debtor.active)?.debtorId ?? ''),
   )
   const [merchant, setMerchant] = useState(defaultMerchant ?? '')
   const [monthlyPaymentNumber, setMonthlyPaymentNumber] = useState('')
@@ -92,7 +102,7 @@ export function StatementEntryCreateModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-entry-title"
-        className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl"
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5 sm:px-7">
           <div className="min-w-0">
@@ -104,7 +114,10 @@ export function StatementEntryCreateModal({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">
                   Nuevo movimiento
                 </p>
-                <h2 id="create-entry-title" className="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
+                <h2
+                  id="create-entry-title"
+                  className="mt-0.5 text-xl font-semibold tracking-tight text-foreground"
+                >
                   Registrar movimiento
                 </h2>
               </div>
@@ -133,9 +146,13 @@ export function StatementEntryCreateModal({
         <form action={action} className="flex min-h-0 flex-1 flex-col">
           <input type="hidden" name="statementId" value={statementId} />
           <input type="hidden" name="paid" value={paid ? 'true' : 'false'} />
-          <input type="hidden" name="isRecurring" value={isRecurring ? 'true' : 'false'} />
+          <input
+            type="hidden"
+            name="isRecurring"
+            value={isRecurring ? 'true' : 'false'}
+          />
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-surface/40 p-5 sm:p-7">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-surface/30 p-4 sm:p-6">
             <FormSection
               icon={ReceiptText}
               title="Información del movimiento"
@@ -158,25 +175,37 @@ export function StatementEntryCreateModal({
                     required
                   />
                 </Field>
-                <Field label="Deudor" htmlFor="debtor">
-                  <TextInput id="debtor" name="debtor" placeholder="Deudor" required />
-                </Field>
+                <StatementEntryDebtorField
+                  debtors={debtors}
+                  debtorId={debtorId}
+                  onChange={setDebtorId}
+                />
               </div>
 
-              <Field label="Descripción del gasto" htmlFor="description">
-                <TextInput id="description" name="description" placeholder="Descripción del gasto" />
-              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Descripción del gasto" htmlFor="description">
+                  <TextInput
+                    id="description"
+                    name="description"
+                    placeholder="Descripción del gasto"
+                  />
+                </Field>
 
-              <Field label="Comercio" htmlFor="merchant">
-                <TextInput
-                  id="merchant"
-                  name="merchant"
-                  value={merchant}
-                  onChange={setMerchant}
-                  placeholder="Comercio"
-                  description={defaultMerchant ? `Sugerido por la tarjeta: ${defaultMerchant}. Puedes cambiarlo para este movimiento.` : undefined}
-                />
-              </Field>
+                <Field label="Comercio" htmlFor="merchant">
+                  <TextInput
+                    id="merchant"
+                    name="merchant"
+                    value={merchant}
+                    onChange={setMerchant}
+                    placeholder="Comercio"
+                    description={
+                      defaultMerchant
+                        ? `Sugerido por la tarjeta: ${defaultMerchant}. Puedes cambiarlo para este movimiento.`
+                        : undefined
+                    }
+                  />
+                </Field>
+              </div>
 
               <Field label="Notas" htmlFor="notes">
                 <TextInput id="notes" name="notes" placeholder="Notas" />
@@ -184,17 +213,36 @@ export function StatementEntryCreateModal({
 
               <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-surface/50 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-foreground">Movimiento recurrente</span>
+                  <span className="block text-sm font-medium text-foreground">
+                    Movimiento recurrente
+                  </span>
                   <span className="mt-0.5 block text-xs text-text-muted">
-                    {isRecurring ? 'Se repite de forma periódica.' : 'Actívalo si este cargo se repite.'}
+                    {isRecurring
+                      ? 'Se repite de forma periódica.'
+                      : 'Actívalo si este cargo se repite.'}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2.5">
-                  <span className={`text-xs font-medium ${isRecurring ? 'text-primary' : 'text-text-muted'}`}>
+                  <span
+                    className={`text-xs font-medium ${isRecurring ? 'text-primary' : 'text-text-muted'}`}
+                  >
                     {isRecurring ? 'Sí' : 'No'}
                   </span>
-                  <button type="button" role="switch" aria-checked={isRecurring} aria-label={isRecurring ? 'Marcar como no recurrente' : 'Marcar como recurrente'} onClick={handleRecurringToggle} className={`relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${isRecurring ? 'bg-primary' : 'bg-border'}`}>
-                    <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-background shadow-sm transition-transform ${isRecurring ? 'translate-x-5' : 'translate-x-0'}`} />
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isRecurring}
+                    aria-label={
+                      isRecurring
+                        ? 'Marcar como no recurrente'
+                        : 'Marcar como recurrente'
+                    }
+                    onClick={handleRecurringToggle}
+                    className={`relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${isRecurring ? 'bg-primary' : 'bg-border'}`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-background shadow-sm transition-transform ${isRecurring ? 'translate-x-5' : 'translate-x-0'}`}
+                    />
                   </button>
                 </span>
               </div>
@@ -207,10 +255,20 @@ export function StatementEntryCreateModal({
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Fecha" htmlFor="date">
-                  <DateInput id="date" name="date" value={date} onChange={setDate} />
-                  <p className="mt-1.5 text-xs text-text-muted">Se utiliza la fecha de hoy por defecto.</p>
+                  <DateInput
+                    id="date"
+                    name="date"
+                    value={date}
+                    onChange={setDate}
+                  />
+                  <p className="mt-1.5 text-xs text-text-muted">
+                    Se utiliza la fecha de hoy por defecto.
+                  </p>
                 </Field>
-                <Field label={isMsi ? 'Importe de esta mensualidad' : 'Importe'} htmlFor="amount">
+                <Field
+                  label={isMsi ? 'Importe de esta mensualidad' : 'Importe'}
+                  htmlFor="amount"
+                >
                   <MoneyInput
                     id="amount"
                     name="amount"
@@ -232,11 +290,18 @@ export function StatementEntryCreateModal({
                 description="Solo abre esta sección si la compra fue a MSI."
                 open={msiOpen}
                 active={isMsi}
-                status={isMsi ? `${monthlyPaymentNumber || '—'} de ${totalMonthlyPayments || '—'} mensualidades` : 'Opcional'}
+                status={
+                  isMsi
+                    ? `${monthlyPaymentNumber || '—'} de ${totalMonthlyPayments || '—'} mensualidades`
+                    : 'Opcional'
+                }
                 onToggle={() => setMsiOpen((current) => !current)}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Mensualidad actual" htmlFor="monthlyPaymentNumber">
+                  <Field
+                    label="Mensualidad actual"
+                    htmlFor="monthlyPaymentNumber"
+                  >
                     <NumberInput
                       id="monthlyPaymentNumber"
                       name="monthlyPaymentNumber"
@@ -244,10 +309,13 @@ export function StatementEntryCreateModal({
                       step={1}
                       value={monthlyPaymentNumber}
                       onChange={setMonthlyPaymentNumber}
-                      placeholder="Mensualidad actual"
+                      placeholder="1"
                     />
                   </Field>
-                  <Field label="Total de mensualidades" htmlFor="totalMonthlyPayments">
+                  <Field
+                    label="Total de mensualidades"
+                    htmlFor="totalMonthlyPayments"
+                  >
                     <NumberInput
                       id="totalMonthlyPayments"
                       name="totalMonthlyPayments"
@@ -255,26 +323,32 @@ export function StatementEntryCreateModal({
                       step={1}
                       value={totalMonthlyPayments}
                       onChange={setTotalMonthlyPayments}
-                      placeholder="Total de mensualidades"
+                      placeholder="12"
                     />
                   </Field>
-                  <div className="rounded-xl border border-dashed border-border bg-surface px-4 py-3 sm:col-span-2">
-                    <p className="text-xs leading-5 text-text-muted">
-                      El importe es la mensualidad que aparece en este estado de cuenta. La fecha de compra se conserva para todas las mensualidades.
-                    </p>
-                  </div>
-                  {monthlyPaymentNumber && totalMonthlyPayments && Number(monthlyPaymentNumber) > Number(totalMonthlyPayments) && (
-                    <p className="text-xs text-red-500 sm:col-span-2">La mensualidad actual no puede superar el total.</p>
-                  )}
+                  {monthlyPaymentNumber &&
+                    totalMonthlyPayments &&
+                    Number(monthlyPaymentNumber) >
+                      Number(totalMonthlyPayments) && (
+                      <p className="text-xs text-red-500 sm:col-span-2">
+                        La mensualidad actual no puede superar el total.
+                      </p>
+                    )}
                 </div>
               </CollapsibleSection>
             )}
 
-            {state.message && !state.success && <ErrorMessage message={state.message} />}
+            {state.message && !state.success && (
+              <ErrorMessage message={state.message} />
+            )}
           </div>
 
           <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-background px-5 py-4 sm:px-6">
-            <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface hover:text-foreground">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl px-4 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface hover:text-foreground"
+            >
               Cancelar
             </button>
             <SubmitButton />
@@ -297,14 +371,16 @@ function FormSection({
   children: ReactNode
 }) {
   return (
-    <section className="space-y-4 rounded-[1.5rem] border border-border bg-background p-5 shadow-sm sm:p-6">
+    <section className="space-y-5 rounded-2xl border border-border bg-background p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
           <Icon className="h-4 w-4" />
         </div>
         <div>
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-          <p className="mt-1 text-xs leading-5 text-text-muted">{description}</p>
+          <p className="mt-1 text-xs leading-5 text-text-muted">
+            {description}
+          </p>
         </div>
       </div>
       {children}
@@ -333,23 +409,39 @@ function CollapsibleSection({
 }) {
   const Chevron = open ? ChevronUp : ChevronDown
   return (
-    <section className={`overflow-hidden rounded-[1.5rem] border bg-background shadow-sm ${active ? 'border-primary/30' : 'border-border'}`}>
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-surface/60 sm:px-6">
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}>
+    <section
+      className={`overflow-hidden rounded-[1.5rem] border bg-background shadow-sm ${active ? 'border-primary/30' : 'border-border'}`}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-surface/60 sm:px-6"
+      >
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}
+        >
           <Icon className="h-4 w-4" />
         </div>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
             {title}
-            <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${active ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${active ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}
+            >
               {status}
             </span>
           </span>
-          <span className="mt-1 block text-xs leading-5 text-text-muted">{description}</span>
+          <span className="mt-1 block text-xs leading-5 text-text-muted">
+            {description}
+          </span>
         </span>
         <Chevron className="h-4 w-4 shrink-0 text-text-muted" />
       </button>
-      <div hidden={!open} className="border-t border-border bg-surface/40 p-5 sm:px-6">
+      <div
+        hidden={!open}
+        className="border-t border-border bg-surface/40 p-5 sm:px-6"
+      >
         {children}
       </div>
     </section>
@@ -367,7 +459,10 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-2 block text-xs font-medium text-text-muted">
+      <label
+        htmlFor={htmlFor}
+        className="mb-2 block text-sm font-semibold text-foreground"
+      >
         {label}
       </label>
       {children}
@@ -378,14 +473,28 @@ function Field({
 function SubmitButton() {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" disabled={pending} className="flex min-w-40 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-      {pending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex min-w-40 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {pending ? (
+        <LoaderCircle className="h-4 w-4 animate-spin" />
+      ) : (
+        <Plus className="h-4 w-4" />
+      )}
       {pending ? 'Guardando…' : 'Crear movimiento'}
     </button>
   )
 }
 
 function ErrorMessage({ message }: { message: string }) {
-  return <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600">{message}</p>
+  return (
+    <p
+      role="alert"
+      className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600"
+    >
+      {message}
+    </p>
+  )
 }
-

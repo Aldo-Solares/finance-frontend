@@ -14,6 +14,7 @@ type FilterBarProps = {
   title?: string
   description?: string
   advancedDescription?: string
+  primaryFiltersClassName?: string
 }
 
 export function FilterBar({
@@ -25,6 +26,7 @@ export function FilterBar({
   title = 'Filtros',
   description = 'Elige qué información quieres consultar.',
   advancedDescription = 'Opciones adicionales para acotar los resultados.',
+  primaryFiltersClassName,
 }: FilterBarProps) {
   return (
     <section className="relative overflow-visible rounded-2xl border border-border bg-background shadow-sm">
@@ -62,7 +64,12 @@ export function FilterBar({
         )}
       </header>
 
-      <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-3">
+      <div
+        className={
+          primaryFiltersClassName ??
+          'grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-3'
+        }
+      >
         {primaryFilters}
       </div>
 

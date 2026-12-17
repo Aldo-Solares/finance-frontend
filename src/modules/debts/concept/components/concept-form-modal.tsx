@@ -91,7 +91,7 @@ export function ConceptFormModal({ concept, onClose }: ConceptFormModalProps) {
           <div className="p-6">
             <label
               htmlFor="name"
-              className="mb-2 block text-xs font-medium text-text-muted"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Nombre
             </label>

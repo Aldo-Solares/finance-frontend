@@ -46,7 +46,8 @@ export function UserAccountCard({ user }: UserAccountCardProps) {
         <ProfileAvatar
           profileImage={user.profileImage}
           background={userSettings.profileImageBackground}
-          size="md"
+          size="lg"
+          zoom
           fallback={user.name.charAt(0).toUpperCase()}
         />
 

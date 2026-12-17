@@ -9,6 +9,7 @@ type CardArtworkProps = {
   cardName: string
   imagePath?: string | null
   className?: string
+  size?: 'dashboard-compact' | 'dashboard-expanded'
 }
 
 export function CardArtwork({
@@ -16,23 +17,29 @@ export function CardArtwork({
   cardName,
   imagePath,
   className = '',
+  size,
 }: CardArtworkProps) {
   const [imageFailed, setImageFailed] = useState(false)
   const network = getNetwork(cardName)
+  const dashboardSizeClass =
+    size === 'dashboard-compact'
+      ? '!w-16 !rounded-lg'
+      : size === 'dashboard-expanded'
+        ? '!w-16 !rounded-lg'
+        : ''
 
   return (
     <div
       role="img"
       aria-label={`Imagen de ${bank} ${cardName}`}
-      className={`relative aspect-[1.58] w-24 shrink-0 overflow-hidden rounded-lg border border-black/10 shadow-sm sm:w-[6.5rem] ${className}`}
+      className={`relative aspect-[1.58] w-24 shrink-0 overflow-hidden rounded-lg border border-black/10 shadow-sm sm:w-[6.5rem] ${dashboardSizeClass} ${className}`}
     >
       {imagePath && !imageFailed ? (
         <Image
           src={imagePath}
           alt=""
           fill
-          sizes="104px"
-          unoptimized
+          sizes="(max-width: 640px) 96px, 104px"
           onError={() => setImageFailed(true)}
           className="object-cover"
         />

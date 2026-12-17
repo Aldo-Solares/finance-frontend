@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { HandCoins, Plus, UsersRound } from 'lucide-react'
 
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
@@ -13,6 +13,7 @@ import type { Statement } from '@/modules/debts/statement/schemas/statement.sche
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
 import { HeroComponent } from '@/shared/components/hero-component'
 import { DeleteModal } from '@/shared/modals/delete-modal'
+import { NavigationHint } from '@/shared/components/navigation-hint.component'
 
 import { StatementCreateModal } from './statement-create-modal'
 import { StatementEditModal } from './statement-edit-modal'
@@ -35,11 +36,13 @@ export function StatementPage({
   const [formOpen, setFormOpen] = useState(false)
   const [deleteStatement, setDeleteStatement] = useState<Statement | null>(null)
 
+  const visibleUserCards = userCards.filter((userCard) => userCard.visible)
+
   const requestedUserCardId = searchParams.get('userCardId') ?? ''
   const selectedUserCard =
-    userCards.find(
+      visibleUserCards.find(
       (userCard) => String(userCard.userCardId) === requestedUserCardId,
-    ) ?? userCards[0]
+    ) ?? visibleUserCards[0]
   const selectedUserCardId = selectedUserCard
     ? String(selectedUserCard.userCardId)
     : ''
@@ -86,24 +89,36 @@ export function StatementPage({
           eyebrow="Deudas · Historial"
           title="Estados de cuenta"
           description="Revisa los periodos y fechas de pago de una tarjeta a la vez."
-          rightContent={
-            selectedUserCard
-              ? {
-                  type: 'actions',
-                  items: [
+          rightContent={{
+            type: 'actions',
+            items: [
+              ...(selectedUserCard
+                ? [
                     {
                       label: 'Nuevo periodo',
                       icon: Plus,
-                      variant: 'primary',
+                      variant: 'primary' as const,
                       onClick: handleCreate,
                     },
-                  ],
-                }
-              : undefined
-          }
+                  ]
+                : []),
+              {
+                label: 'Quién debe qué',
+                icon: HandCoins,
+                variant: 'secondary' as const,
+                href: '/debts/payments',
+              },
+              {
+                label: 'Administrar deudores',
+                icon: UsersRound,
+                variant: 'secondary' as const,
+                href: '/debts/debtors',
+              },
+            ],
+          }}
         />
 
-        {userCards.length > 0 && (
+        {visibleUserCards.length > 0 && (
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -116,14 +131,15 @@ export function StatementPage({
               </div>
               <Link
                 href="/debts/card"
-                className="text-xs font-medium text-primary transition hover:text-primary-hover"
+                className="group inline-flex items-center gap-1 text-xs font-medium text-primary transition hover:text-primary-hover"
               >
                 Ver mis tarjetas
+                <NavigationHint className="size-3.5 text-primary/60" />
               </Link>
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-1">
-              {userCards.map((userCard) => {
+              {visibleUserCards.map((userCard) => {
                 const active =
                   userCard.userCardId === selectedUserCard?.userCardId
                 const count = statements.filter(
@@ -136,7 +152,7 @@ export function StatementPage({
                     href={`/debts/statement?userCardId=${userCard.userCardId}`}
                     aria-current={active ? 'page' : undefined}
                     className={[
-                      'flex min-w-64 items-center gap-3 rounded-2xl border px-4 py-3 transition',
+                      'group flex min-w-64 items-center gap-3 rounded-2xl border px-4 py-3 transition',
                       active
                         ? 'border-[#242128] bg-[#1b1920] text-white shadow-sm'
                         : 'border-border bg-background text-foreground hover:border-primary/25 hover:bg-primary-soft/30',
@@ -146,11 +162,11 @@ export function StatementPage({
                       bank={userCard.bank}
                       cardName={userCard.cardName}
                       imagePath={cardById.get(userCard.cardId)?.imagePath}
-                      className="!w-20 rounded-lg"
+                      className="!w-24 rounded-lg"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold">
-                        {userCard.cardName}
+                        {userCard.cardName}{userCard.cardType === 'EXTENSION' ? ' · Extensión' : ''}
                       </span>
                       <span
                         className={[
@@ -158,10 +174,14 @@ export function StatementPage({
                           active ? 'text-white/55' : 'text-text-muted',
                         ].join(' ')}
                       >
-                        {userCard.bank} · {count}{' '}
+                        {userCard.cardType === 'EXTENSION' && userCard.titularName ? `de ${userCard.titularName} · ` : ''}{userCard.bank} · {count}{' '}
                         {count === 1 ? 'periodo' : 'periodos'}
                       </span>
                     </span>
+                    <NavigationHint
+                      variant="forward"
+                      className={active ? 'text-white/55 group-hover:text-white' : undefined}
+                    />
                   </Link>
                 )
               })}
@@ -177,13 +197,13 @@ export function StatementPage({
             onDelete={setDeleteStatement}
           />
         ) : (
-          <StatementEmptyState hasCards={userCards.length > 0} />
+          <StatementEmptyState hasCards={visibleUserCards.length > 0} />
         )}
       </section>
 
       {formOpen && formStatement === null && selectedUserCard && (
         <StatementCreateModal
-          userCards={userCards}
+          userCards={visibleUserCards}
           selectedUserCardId={Number(selectedUserCardId)}
           onClose={handleCloseForm}
         />
@@ -192,7 +212,7 @@ export function StatementPage({
       {formOpen && formStatement !== null && (
         <StatementEditModal
           statement={formStatement}
-          userCards={userCards}
+          userCards={visibleUserCards}
           onClose={handleCloseForm}
         />
       )}

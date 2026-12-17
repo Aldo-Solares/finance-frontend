@@ -26,7 +26,9 @@ export default async function Page() {
 
   const latestPeriods = Array.from(
     new Set(
-      [...latestByUserCard.values()]
+      userCards
+        .filter((userCard) => userCard.visible)
+        .map((userCard) => latestByUserCard.get(userCard.userCardId))
         .filter((statement) => statement !== undefined)
         .map((statement) => `${statement.year}-${statement.month}`),
     ),
@@ -55,6 +57,8 @@ export default async function Page() {
         cardId: statement.cardId,
         bank: statement.bank,
         cardName: statement.cardName,
+        cardType: userCards.find((userCard) => userCard.userCardId === statement.userCardId)?.cardType ?? 'PRIMARY',
+        titularName: userCards.find((userCard) => userCard.userCardId === statement.userCardId)?.titularName ?? null,
         year: statement.year,
         month: statement.month,
         paymentDate: statement.paymentDate,

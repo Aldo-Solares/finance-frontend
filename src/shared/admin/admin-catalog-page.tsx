@@ -15,6 +15,14 @@ type AdminCatalogMetric = {
   value: string | number
 }
 
+type AdminCatalogHeaderAction = {
+  label: string
+  icon: LucideIcon
+  variant?: 'primary' | 'secondary'
+  disabled?: boolean
+  onClick: () => void
+}
+
 type AdminCatalogItemActions<T> = {
   onEdit: (item: T) => void
   onDelete: (item: T) => void
@@ -24,12 +32,17 @@ type AdminCatalogPageProps<T> = {
   title: string
   description: string
   createLabel: string
+  createDisabled?: boolean
   items: T[]
   metrics?: AdminCatalogMetric[]
+  headerActions?: AdminCatalogHeaderAction[]
+  notice?: string | null
   emptyIcon: LucideIcon
   emptyTitle: string
   emptyDescription: string
   deleteTitle: string
+  deleteConfirmLabel?: string
+  deletePendingLabel?: string
   getDeleteDescription: (item: T) => string
   onDelete: (item: T) => Promise<void>
   renderItems: (actions: AdminCatalogItemActions<T>) => ReactNode
@@ -41,12 +54,17 @@ export function AdminCatalogPage<T>({
   title,
   description,
   createLabel,
+  createDisabled = false,
   items,
   metrics = [],
+  headerActions = [],
+  notice,
   emptyIcon,
   emptyTitle,
   emptyDescription,
   deleteTitle,
+  deleteConfirmLabel,
+  deletePendingLabel,
   getDeleteDescription,
   onDelete,
   renderItems,
@@ -78,15 +96,19 @@ export function AdminCatalogPage<T>({
               icon: metric.icon,
             })),
             items: [
+              ...headerActions,
               {
                 label: createLabel,
                 icon: Plus,
                 variant: 'primary',
+                disabled: createDisabled,
                 onClick: () => setCreating(true),
               },
             ],
           }}
         />
+
+        {notice && <p role="status" className="text-sm text-text-muted">{notice}</p>}
 
         {items.length === 0 ? (
           <AdminCatalogEmptyState
@@ -109,6 +131,8 @@ export function AdminCatalogPage<T>({
         <DeleteModal
           title={deleteTitle}
           description={getDeleteDescription(deletingItem)}
+          confirmLabel={deleteConfirmLabel}
+          pendingLabel={deletePendingLabel}
           onClose={() => setDeletingItem(null)}
           onConfirm={handleConfirmDelete}
         />

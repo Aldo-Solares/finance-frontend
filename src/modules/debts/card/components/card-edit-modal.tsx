@@ -68,7 +68,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
             <div>
               <label
                 htmlFor="bank"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Banco
               </label>
@@ -88,7 +88,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
             <div>
               <label
                 htmlFor="cardName"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Nombre de la tarjeta
               </label>
@@ -108,7 +108,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
             <div>
               <label
                 htmlFor="imagePath"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Ruta de la imagen
               </label>
@@ -119,20 +119,20 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
                 type="text"
                 defaultValue={card.imagePath ?? ''}
                 maxLength={255}
-                placeholder="/images/cards/nu-mastercard-gold.png"
+                placeholder="/images/cards/active/nu-mastercard-gold.png"
                 className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground outline-none placeholder:text-text-muted focus:border-primary"
               />
 
               <p className="mt-2 text-xs leading-5 text-text-muted">
                 Opcional. Usa una ruta PNG dentro de
-                frontend/public/images/cards.
+                frontend/public/images/cards/active o inactive.
               </p>
             </div>
 
             <div>
               <label
                 htmlFor="defaultMerchant"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comercio predeterminado
               </label>
@@ -152,6 +152,19 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
                 comercio predeterminado.
               </p>
             </div>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface/50 p-4">
+              <input
+                type="checkbox"
+                name="available"
+                defaultChecked={card.available}
+                className="mt-0.5 size-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-foreground">Disponible para nuevas tarjetas</span>
+                <span className="mt-1 block text-xs leading-5 text-text-muted">Al desactivarla, deja de aparecer al agregar tarjetas. Los registros actuales conservan su historial.</span>
+              </span>
+            </label>
 
             {!state.success && state.message && (
               <div className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">

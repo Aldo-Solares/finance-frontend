@@ -12,6 +12,23 @@
   --primary-hover: #a9617b;
   --primary-soft: #f9f1f4;
   --primary-foreground: #ffffff;
+  --dashboard-chart-1: #bd6f8d;
+  --dashboard-chart-2: #8069b2;
+  --dashboard-chart-3: #6383bd;
+  --dashboard-chart-4: #82a95b;
+  --dashboard-chart-5: #cc9a45;
+  --dashboard-chart-6: #cf765f;
+  --dashboard-chart-7: #648ca5;
+  --dashboard-chart-8: #86ad5c;
+  --dashboard-chart-neutral: #96919a;
+  --dashboard-chart-positive: #82a95b;
+  --dashboard-chart-negative: #aa6374;
+  --trading-positive: #438448;
+  --trading-positive-soft: #f0f5eb;
+  --trading-negative: #c0443d;
+  --trading-negative-soft: #f8eeec;
+  --trading-warning: #8d7154;
+  --trading-warning-soft: #f5f0e9;
 }
 
 .dark {
@@ -24,6 +41,12 @@
   --primary-hover: #e29aa8;
   --primary-soft: #251b1f;
   --primary-foreground: #111111;
+  --trading-positive: #a8d878;
+  --trading-positive-soft: #2b351e;
+  --trading-negative: #ec8177;
+  --trading-negative-soft: #2d211f;
+  --trading-warning: #d2b18a;
+  --trading-warning-soft: #2a241d;
 }
 
 @theme inline {
@@ -36,6 +59,12 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-foreground: var(--primary-foreground);
+  --color-trading-positive: var(--trading-positive);
+  --color-trading-positive-soft: var(--trading-positive-soft);
+  --color-trading-negative: var(--trading-negative);
+  --color-trading-negative-soft: var(--trading-negative-soft);
+  --color-trading-warning: var(--trading-warning);
+  --color-trading-warning-soft: var(--trading-warning-soft);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -61,6 +90,11 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+::placeholder {
+  font-size: 0.8125rem;
+  opacity: 0.62;
 }
 
 /* AUTH */

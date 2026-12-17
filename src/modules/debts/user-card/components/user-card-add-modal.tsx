@@ -8,18 +8,30 @@ import { type FormEvent, useState } from 'react'
 
 import { createUserCardAction } from '@/modules/debts/user-card/actions/user-card.action'
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
-import { SelectInput } from '@/shared/inputs/select-input'
+import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
+import { TextInput } from '@/shared/inputs/text-input'
 
 type UserCardAddModalProps = {
   cards: Card[]
+  primaryCardIds: number[]
   onClose: () => void
 }
 
-export function UserCardAddModal({ cards, onClose }: UserCardAddModalProps) {
+export function UserCardAddModal({
+  cards,
+  primaryCardIds,
+  onClose,
+}: UserCardAddModalProps) {
   const router = useRouter()
+  const existingPrimaryIds = new Set(primaryCardIds)
 
   const [cardId, setCardId] = useState(cards[0]?.cardId ?? 0)
-  const [active, setActive] = useState(true)
+  const [cardType, setCardType] = useState<'PRIMARY' | 'EXTENSION'>(
+    cards[0] && existingPrimaryIds.has(cards[0].cardId)
+      ? 'EXTENSION'
+      : 'PRIMARY',
+  )
+  const [titularName, setTitularName] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -32,7 +44,9 @@ export function UserCardAddModal({ cards, onClose }: UserCardAddModalProps) {
     try {
       const result = await createUserCardAction({
         cardId,
-        active,
+        cardType,
+        titularName:
+          cardType === 'EXTENSION' ? titularName.trim() || null : null,
       })
 
       if (!result.success) {
@@ -63,7 +77,7 @@ export function UserCardAddModal({ cards, onClose }: UserCardAddModalProps) {
         className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
       />
 
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl">
         {/* HEADER */}
 
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
@@ -82,7 +96,7 @@ export function UserCardAddModal({ cards, onClose }: UserCardAddModalProps) {
               </h2>
 
               <p className="mt-1 text-sm leading-5 text-text-muted">
-                Selecciona una tarjeta del catálogo para asociarla a tu cuenta.
+                Registra una tarjeta principal o una extensión que administras.
               </p>
             </div>
           </div>
@@ -106,28 +120,132 @@ export function UserCardAddModal({ cards, onClose }: UserCardAddModalProps) {
         {/* FORM */}
 
         <form noValidate onSubmit={handleSubmit}>
-          <div className="space-y-6 p-6">
+          <div className="space-y-4 p-5 sm:p-6">
             <div>
-              <label
-                htmlFor="user-card"
-                className="mb-2 block text-xs font-semibold text-foreground"
-              >
-                Tarjeta del catálogo
-              </label>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Elige una tarjeta
+                  </h3>
+                  <p className="mt-1 text-xs text-text-muted">
+                    Selecciona la tarjeta que quieres agregar a tu cartera.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-text-muted">
+                  {cards.length} disponibles
+                </span>
+              </div>
 
-              <SelectInput
-                id="user-card"
-                name="cardId"
-                options={cards.map((card) => ({
-                  value: card.cardId,
-                  label: `${card.bank} · ${card.cardName}`,
-                }))}
-                value={String(cardId)}
-                onChange={(value) => setCardId(Number(value))}
-                disabled={pending || cards.length === 0}
-                required
-              />
+              {cards.length > 0 ? (
+                <div
+                  role="radiogroup"
+                  aria-label="Tarjeta del catálogo"
+                  className="grid max-h-[min(54vh,28rem)] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"
+                >
+                  {cards.map((card) => {
+                    const selected = cardId === card.cardId
+
+                    return (
+                      <button
+                        key={card.cardId}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          setCardId(card.cardId)
+                          setCardType(
+                            existingPrimaryIds.has(card.cardId)
+                              ? 'EXTENSION'
+                              : 'PRIMARY',
+                          )
+                        }}
+                        disabled={pending}
+                        className={`group flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60 ${selected ? 'border-primary bg-primary-soft/40' : 'border-border'}`}
+                      >
+                        <CardArtwork
+                          bank={card.bank}
+                          cardName={card.cardName}
+                          imagePath={card.imagePath}
+                          className="!w-[4.75rem] shrink-0 rounded-md shadow-none"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-foreground">
+                            {card.cardName}
+                          </span>
+                          <span className="mt-1 block truncate text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">
+                            {card.bank}
+                          </span>
+                        </span>
+                        <span
+                          className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-primary' : 'border-border'}`}
+                          aria-hidden="true"
+                        >
+                          {selected && (
+                            <span className="size-2.5 rounded-full bg-primary" />
+                          )}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-border bg-surface/40 px-5 py-8 text-center">
+                  <CreditCard className="mx-auto size-6 text-text-muted" />
+                  <p className="mt-2 text-sm font-medium text-foreground">
+                    No hay tarjetas disponibles
+                  </p>
+                  <p className="mt-1 text-xs text-text-muted">
+                    No hay productos activos en el catálogo para agregar.
+                  </p>
+                </div>
+              )}
             </div>
+
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-sm font-semibold text-foreground">
+                Tipo de tarjeta
+              </legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['PRIMARY', 'Principal', 'La línea está a tu nombre.'],
+                    [
+                      'EXTENSION',
+                      'Extensión',
+                      'La línea titular pertenece a otra persona.',
+                    ],
+                  ] as const
+                ).map(([value, label, description]) => {
+                  const selected = cardType === value
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setCardType(value)}
+                      disabled={
+                        pending ||
+                        (value === 'PRIMARY' && existingPrimaryIds.has(cardId))
+                      }
+                      className={`rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${selected ? 'border-primary bg-primary-soft/50' : 'border-border bg-background hover:bg-surface'}`}
+                    >
+                      <span className="block text-sm font-semibold text-foreground">
+                        {label}
+                      </span>
+                      <span className="mt-1 block text-xs leading-4 text-text-muted">
+                        {description}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              {existingPrimaryIds.has(cardId) && (
+                <p className="mt-2 text-xs text-text-muted">
+                  Ya tienes la principal de este producto
+                </p>
+              )}
+            </fieldset>
 
             {error && (
               <div

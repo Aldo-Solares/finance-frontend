@@ -2,13 +2,14 @@
 
 'use client'
 
-import { Trash2, X } from 'lucide-react'
+import { History, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 
 type DeleteModalProps = {
   title: string
   description?: string
   error?: string | null
+  blocked?: boolean
   confirmLabel?: string
   pendingLabel?: string
   onClose: () => void
@@ -19,6 +20,7 @@ export function DeleteModal({
   title,
   description,
   error: externalError,
+  blocked = false,
   confirmLabel = 'Eliminar',
   pendingLabel = 'Eliminando...',
   onClose,
@@ -26,6 +28,7 @@ export function DeleteModal({
 }: DeleteModalProps) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(externalError ?? null)
+  const StatusIcon = blocked ? History : Trash2
 
   const handleConfirm = async () => {
     setPending(true)
@@ -59,7 +62,7 @@ export function DeleteModal({
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <Trash2 className="h-5 w-5" />
+              <StatusIcon className="h-5 w-5" />
             </div>
 
             <div className="min-w-0">
@@ -98,23 +101,35 @@ export function DeleteModal({
         )}
 
         <div className="flex flex-col-reverse gap-2 border-t border-border bg-surface/60 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={pending}
-            className="h-11 cursor-pointer rounded-xl px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Cancelar
-          </button>
+          {blocked ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-11 cursor-pointer rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            >
+              Entendido
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={pending}
+                className="h-11 cursor-pointer rounded-xl px-4 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancelar
+              </button>
 
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={pending}
-            className="h-11 cursor-pointer rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {pending ? pendingLabel : confirmLabel}
-          </button>
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={pending}
+                className="h-11 cursor-pointer rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {pending ? pendingLabel : confirmLabel}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

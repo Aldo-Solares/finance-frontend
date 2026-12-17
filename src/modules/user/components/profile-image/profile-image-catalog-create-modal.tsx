@@ -101,7 +101,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-xs font-medium text-text-muted">
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-foreground">
         {label}
       </label>
       <input

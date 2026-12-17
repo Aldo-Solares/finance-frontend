@@ -25,12 +25,9 @@ export function CardCatalogTable({
           key={card.cardId}
           icon={CreditCard}
           image={card.imagePath ? { src: card.imagePath, alt: card.cardName, variant: 'card' } : undefined}
-          title={card.cardName}
-          subtitle={
-            card.defaultMerchant
-              ? `${card.bank} · Comercio: ${card.defaultMerchant}`
-              : card.bank
-          }
+          title={card.bank}
+          subtitle={`${card.cardName}${card.defaultMerchant ? ` · Comercio: ${card.defaultMerchant}` : ''}${card.available ? '' : ' · No disponible'}`}
+          subtitleClassName="mt-1 truncate text-xs text-text-muted"
           editLabel={`Editar ${card.cardName}`}
           deleteLabel={`Eliminar ${card.cardName}`}
           onEdit={() => onEdit(card)}

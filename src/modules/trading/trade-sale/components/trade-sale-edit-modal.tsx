@@ -9,14 +9,14 @@ import { useState } from 'react'
 import { normalizeRequiredNumber } from '@/core/utils/form-data'
 import { updateTradeSaleAction } from '@/modules/trading/trade-sale/actions/trade-sale.actions'
 import type { TradeSale } from '@/modules/trading/trade-sale/schemas/trade-sale.schema'
-import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
+import { DEFAULT_TRANSACTION_COMMISSION_RATE } from '@/modules/trading/trade/utils/trade-commission'
 import { DateInput } from '@/shared/inputs/date-input'
 import { NumberInput } from '@/shared/inputs/number-input'
 import { MoneyInput } from '@/shared/inputs/money-input'
 
 type TradeSaleEditModalProps = {
-  trade: Trade
   sale: TradeSale
+  maxQuantity: number
   onClose: () => void
 }
 
@@ -40,20 +40,18 @@ function calculateCommission(quantity: string, price: string, rate: string) {
 }
 
 export function TradeSaleEditModal({
-  trade,
   sale,
+  maxQuantity,
   onClose,
 }: TradeSaleEditModalProps) {
   const router = useRouter()
-
-  const maxQuantity = trade.remainingQuantity + sale.quantity
 
   const [quantity, setQuantity] = useState(sale.quantity.toString())
 
   const [salePrice, setSalePrice] = useState(sale.salePrice.toString())
 
   const [commissionRate, setCommissionRate] = useState(
-    sale.commissionRate.toString(),
+    sale.commissionRate?.toString() ?? String(DEFAULT_TRANSACTION_COMMISSION_RATE),
   )
 
   const [commission, setCommission] = useState(sale.commission.toString())
@@ -100,6 +98,11 @@ export function TradeSaleEditModal({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (Number(quantity) > maxQuantity + 0.00000001) {
+      setError(`Solo puedes registrar una venta de hasta ${maxQuantity} acciones.`)
+      return
+    }
+
     setPending(true)
     setError(null)
 
@@ -135,7 +138,7 @@ export function TradeSaleEditModal({
             </h2>
 
             <p className="mt-1 text-sm text-text-muted">
-              {trade.instrumentSymbol} · {maxQuantity} disponibles
+              {sale.instrumentSymbol} · {maxQuantity} máximo con esta venta
             </p>
           </div>
 
@@ -155,7 +158,7 @@ export function TradeSaleEditModal({
             <div className="mb-2 flex items-center justify-between gap-3">
               <label
                 htmlFor="trade-sale-edit-quantity"
-                className="block text-sm font-medium text-foreground"
+                className="block text-sm font-semibold text-foreground"
               >
                 Cantidad a vender
               </label>
@@ -190,7 +193,7 @@ export function TradeSaleEditModal({
           <div>
             <label
               htmlFor="trade-sale-edit-price"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Precio de venta
             </label>
@@ -211,7 +214,7 @@ export function TradeSaleEditModal({
             <div>
               <label
                 htmlFor="trade-sale-edit-commission"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comisión
               </label>
@@ -235,7 +238,7 @@ export function TradeSaleEditModal({
             <div>
               <label
                 htmlFor="trade-sale-edit-commission-rate"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comisión %
               </label>
@@ -256,7 +259,7 @@ export function TradeSaleEditModal({
           <div>
             <label
               htmlFor="trade-sale-edit-date"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Fecha de venta
             </label>
@@ -289,7 +292,7 @@ export function TradeSaleEditModal({
             <button
               type="submit"
               disabled={pending}
-              className="h-10 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-black dark:hover:bg-emerald-400"
+              className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? 'Guardando...' : 'Guardar cambios'}
             </button>

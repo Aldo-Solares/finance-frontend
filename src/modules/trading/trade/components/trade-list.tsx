@@ -5,6 +5,7 @@
 import type { TradeSale } from '@/modules/trading/trade-sale/schemas/trade-sale.schema';
 import { TradeItem } from '@/modules/trading/trade/components/trade-item';
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema';
+import type { TradingCurrency } from '@/modules/trading/utils/currency-conversion';
 
 type TradeListProps = {
   trades: Trade[];
@@ -19,6 +20,9 @@ type TradeListProps = {
     trade: Trade,
     sale: TradeSale,
   ) => void;
+  showSalesHistory?: boolean;
+  displayCurrency: TradingCurrency;
+  usdMxnRate: number | null;
 };
 
 export function TradeList({
@@ -28,9 +32,12 @@ export function TradeList({
   onSell,
   onEditSale,
   onDeleteSale,
+  showSalesHistory = true,
+  displayCurrency,
+  usdMxnRate,
 }: TradeListProps) {
   return (
-    <div className="grid w-full min-w-0 gap-12">
+    <div className="grid w-full min-w-0 gap-6">
       {trades.map((trade) => (
         <TradeItem
           key={trade.tradeId}
@@ -40,6 +47,9 @@ export function TradeList({
           onSell={onSell}
           onEditSale={onEditSale}
           onDeleteSale={onDeleteSale}
+          showSalesHistory={showSalesHistory}
+          displayCurrency={displayCurrency}
+          usdMxnRate={usdMxnRate}
         />
       ))}
     </div>

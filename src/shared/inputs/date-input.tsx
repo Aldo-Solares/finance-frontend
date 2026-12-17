@@ -3,19 +3,16 @@
 'use client'
 
 import {
-  CalendarDays,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  X,
+  Pencil,
 } from 'lucide-react'
 import { createPortal } from 'react-dom'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+
 import { useDropdownPosition } from '@/shared/inputs/use-dropdown-position'
-import {
-  formatDisplayDate,
-  getSpanishMonthNumber,
-} from '@/shared/utils/date-format'
 
 type DateInputProps = {
   id?: string
@@ -29,21 +26,13 @@ type DateInputProps = {
 }
 
 const MONTH_NAMES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ] as const
 
-const WEEK_DAYS = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO'] as const
+const WEEK_DAYS = ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SA'] as const
+const CALENDAR_HEIGHT = 356
+const CALENDAR_WIDTH = 320
 
 export function DateInput({
   id,
@@ -58,218 +47,140 @@ export function DateInput({
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const calendarRef = useRef<HTMLDivElement>(null)
-
-  const parsedValue = parseDate(value)
-
+  const generatedId = useId()
   const [open, setOpen] = useState(false)
-  const [manualDate, setManualDate] = useState(
-    value ? formatDisplayDate(value) : '',
-  )
-  const [manualDateError, setManualDateError] = useState(false)
-  const position = useDropdownPosition(open, triggerRef, 420)
+  const [draftValue, setDraftValue] = useState('')
+
+  const selected = parseDate(value)
+  const draft = parseDate(draftValue)
+  const todayValue = getMexicoCityDateInputValue()
+  const today = parseDate(todayValue)!
+
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const initial = selected ?? today
+    return new Date(initial.year, initial.month - 1, 1)
+  })
+
+  const position = useDropdownPosition(open, triggerRef, CALENDAR_HEIGHT)
   const viewportWidth =
     typeof document === 'undefined'
       ? 0
       : document.documentElement.clientWidth || window.innerWidth
   const calendarWidth = position
-    ? Math.min(Math.max(position.width, 300), Math.max(0, viewportWidth - 16))
+    ? Math.min(CALENDAR_WIDTH, Math.max(0, viewportWidth - 16))
     : undefined
   const calendarLeft =
     position && calendarWidth !== undefined && viewportWidth > 0
-      ? Math.min(
-          Math.max(8, position.left),
-          viewportWidth - calendarWidth - 8,
-        )
+      ? Math.min(Math.max(8, position.left), viewportWidth - calendarWidth - 8)
       : position?.left
-  useEffect(() => {
-    if (!open) return
 
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node
-      if (
-        containerRef.current?.contains(target) ||
-        calendarRef.current?.contains(target)
-      ) {
-        return
-      }
-
-      setOpen(false)
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [open])
-
-  const [visibleMonth, setVisibleMonth] = useState(() =>
-    parsedValue
-      ? new Date(parsedValue.year, parsedValue.month - 1, 1)
-      : new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+  const firstYear = Math.min(1900, visibleMonth.getFullYear())
+  const lastYear = Math.max(2100, visibleMonth.getFullYear())
+  const calendarYears = useMemo(
+    () => Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index),
+    [firstYear, lastYear],
   )
-
-  useEffect(() => {
-    if (!open) return
-
-    const selectedDate = parseDate(value)
-    if (selectedDate) {
-      setVisibleMonth(
-        new Date(selectedDate.year, selectedDate.month - 1, 1),
-      )
-    }
-
-    setManualDate(value ? formatDisplayDate(value) : '')
-    setManualDateError(false)
-  }, [open, value])
-
   const calendarDays = useMemo(
     () => getCalendarDays(visibleMonth.getFullYear(), visibleMonth.getMonth()),
     [visibleMonth],
   )
 
-  const firstYear = Math.min(1900, visibleMonth.getFullYear())
-  const lastYear = Math.max(2100, visibleMonth.getFullYear())
-  const calendarYears = useMemo(
-    () =>
-      Array.from(
-        { length: lastYear - firstYear + 1 },
-        (_, index) => firstYear + index,
-      ),
-    [firstYear, lastYear],
-  )
+  useEffect(() => {
+    if (!open) return
 
-  const displayValue = value ? formatDisplayDate(value) : ''
+    const handleOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (containerRef.current?.contains(target) || calendarRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
 
-  const selectDate = (year: number, month: number, day: number) => {
-    const nextValue = formatInputDate(year, month, day)
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
 
-    setVisibleMonth(new Date(year, month, 1))
-    onChange?.(nextValue)
+  const openCalendar = () => {
+    if (disabled) return
+    setDraftValue(parseDate(value) ? value : '')
+    const date = parseDate(value) ?? today
+    setVisibleMonth(new Date(date.year, date.month - 1, 1))
+    setOpen(true)
+  }
+
+  const confirmDate = () => {
+    if (!draft) return
+    onChange?.(draftValue)
     setOpen(false)
   }
 
-  const applyManualDate = () => {
-    const selectedDate = parseFlexibleDate(manualDate)
-
-    if (!selectedDate) {
-      setManualDateError(true)
-      return
+  const selectDraftDate = (date: CalendarDate) => {
+    setDraftValue(formatInputDate(date.year, date.month, date.day))
+    if (date.month !== visibleMonth.getMonth() + 1 || date.year !== visibleMonth.getFullYear()) {
+      setVisibleMonth(new Date(date.year, date.month - 1, 1))
     }
-
-    selectDate(
-      selectedDate.year,
-      selectedDate.month - 1,
-      selectedDate.day,
-    )
-  }
-
-  const goToPreviousMonth = () => {
-    setVisibleMonth(
-      (current) => new Date(current.getFullYear(), current.getMonth() - 1, 1),
-    )
-  }
-
-  const goToNextMonth = () => {
-    setVisibleMonth(
-      (current) => new Date(current.getFullYear(), current.getMonth() + 1, 1),
-    )
   }
 
   const goToToday = () => {
-    const today = new Date()
-
-    selectDate(today.getFullYear(), today.getMonth(), today.getDate())
+    setDraftValue(todayValue)
+    setVisibleMonth(new Date(today.year, today.month - 1, 1))
   }
 
-  const clearDate = () => {
-    onChange?.('')
-    setOpen(false)
+  const moveMonth = (amount: number) => {
+    setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1))
+  }
+
+  const displayValue = selected ? formatReadableDate(selected) : ''
+  const calendarId = `${id ?? generatedId}-calendar`
+
+  const toggleCalendar = () => {
+    if (open) {
+      setOpen(false)
+      return
+    }
+    openCalendar()
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={['relative w-full', className ?? ''].join(' ')}
-    >
+    <div ref={containerRef} className={['relative w-full', className ?? ''].join(' ')}>
       {name && <input type="hidden" name={name} value={value} />}
-
-      {/* ===================
-          INPUT
-          =================== */}
 
       <button
         ref={triggerRef}
         id={id}
         type="button"
         disabled={disabled}
+        aria-label={`Seleccionar fecha${displayValue ? `: ${displayValue}` : ''}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        aria-controls={open ? calendarId : undefined}
+        onClick={toggleCalendar}
         className={[
-          'group flex h-12 w-full items-center gap-3 rounded-xl',
-          'border bg-background px-2.5 text-left',
-          'transition-all duration-200',
-          'focus:outline-none',
+          'group flex h-11 w-full items-center justify-between gap-3 rounded-xl border bg-surface px-4 text-left text-sm',
+          'transition duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/[0.09]',
           error
-            ? [
-                'border-primary bg-primary-soft/30',
-                'focus:ring-4 focus:ring-primary/[0.06]',
-                'border-primary/60',
-                'bg-primary-soft/20',
-              ].join(' ')
-            : [
-                'border-border',
-                'hover:border-primary/30',
-                'focus:border-primary',
-                'focus:ring-4 focus:ring-primary/[0.08]',
-              ].join(' '),
+            ? 'border-primary/60 bg-primary-soft/20'
+            : 'border-border hover:border-primary/30 focus-visible:border-primary',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
         ].join(' ')}
       >
-        <span
-          className={[
-            'flex h-9 w-9 shrink-0 items-center justify-center',
-            'rounded-lg transition-all duration-200',
-            open
-              ? 'bg-primary text-primary-foreground'
-              : error
-                ? [
-                    'bg-primary-soft text-primary',
-                    'bg-primary-soft/40 text-primary',
-                  ].join(' ')
-                : [
-                    'bg-surface text-text-muted',
-                    'group-hover:bg-primary-soft group-hover:text-primary',
-                  ].join(' '),
-          ].join(' ')}
-        >
-          <CalendarDays className="h-4 w-4" strokeWidth={1.8} />
-        </span>
-
-        <span
-          className={[
-            'min-w-0 flex-1 truncate text-sm',
-            displayValue ? 'font-medium text-foreground' : 'text-text-muted',
-          ].join(' ')}
-        >
+        <span className={['min-w-0 flex-1 truncate text-sm', displayValue ? 'font-medium text-foreground' : 'text-text-muted'].join(' ')}>
           {displayValue || placeholder}
         </span>
-
-        <ChevronDown
-          className={[
-            'mr-1 h-4 w-4 shrink-0 text-text-muted',
-            'transition-transform duration-200',
-            open ? 'rotate-180 text-primary' : '',
-          ].join(' ')}
-        />
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+          <Pencil className="size-4" strokeWidth={1.9} />
+        </span>
       </button>
 
-      {/* ===================
-          CALENDAR
-          =================== */}
-
-      {open && position && typeof document !== 'undefined' &&
-        createPortal(
+      {open && position && typeof document !== 'undefined' && createPortal(
         <div
           ref={calendarRef}
+          id={calendarId}
           role="dialog"
           aria-label="Seleccionar fecha"
           style={{
@@ -281,224 +192,102 @@ export function DateInput({
             maxHeight: position.maxHeight,
             zIndex: 1000,
           }}
-          className={[
-            'select-scrollbar overflow-y-auto rounded-xl',
-            'border border-border bg-background p-3 text-foreground',
-            'shadow-xl shadow-foreground/10',
-          ].join(' ')}
+          className="select-scrollbar overflow-y-auto rounded-2xl border border-border bg-background p-3.5 text-foreground shadow-xl shadow-foreground/10"
         >
-          {/* ===================
-              MONTH NAVIGATION
-              =================== */}
-
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between gap-1.5">
             <button
               type="button"
-              onClick={goToPreviousMonth}
+              onClick={() => moveMonth(-1)}
               aria-label="Mes anterior"
-              className={[
-                'flex h-8 w-8 items-center justify-center rounded-lg',
-                'text-text-muted transition-all duration-200',
-                'hover:bg-surface hover:text-foreground',
-              ].join(' ')}
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface hover:text-foreground"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="size-4" />
             </button>
 
-            <div className="flex min-w-0 items-center gap-1">
-              <select
-                aria-label="Mes"
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+              <CalendarSelect
+                label="Mes"
                 value={visibleMonth.getMonth()}
-                onChange={(event) =>
-                  setVisibleMonth(
-                    (current) =>
-                      new Date(
-                        current.getFullYear(),
-                        Number(event.target.value),
-                        1,
-                      ),
-                  )
-                }
-                className="h-9 w-[110px] cursor-pointer truncate rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-semibold text-foreground outline-none focus:border-primary"
-              >
-                {MONTH_NAMES.map((month, index) => (
-                  <option key={month} value={index}>
-                    {month}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Año"
+                options={MONTH_NAMES.map((label, value) => ({ label, value }))}
+                onChange={(month) => setVisibleMonth((current) => new Date(current.getFullYear(), month, 1))}
+                className="min-w-0 flex-1"
+              />
+              <CalendarSelect
+                label="Año"
                 value={visibleMonth.getFullYear()}
-                onChange={(event) =>
-                  setVisibleMonth(
-                    (current) =>
-                      new Date(
-                        Number(event.target.value),
-                        current.getMonth(),
-                        1,
-                      ),
-                  )
-                }
-                className="h-9 w-[70px] cursor-pointer rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-semibold text-foreground outline-none focus:border-primary"
-              >
-                {calendarYears.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
+                options={calendarYears.map((year) => ({ label: String(year), value: year }))}
+                onChange={(year) => setVisibleMonth((current) => new Date(year, current.getMonth(), 1))}
+                className="w-[6rem] min-w-[6rem] shrink-0"
+                menuClassName="max-h-48"
+              />
             </div>
 
             <button
               type="button"
-              onClick={goToNextMonth}
+              onClick={() => moveMonth(1)}
               aria-label="Mes siguiente"
-              className={[
-                'flex h-8 w-8 items-center justify-center rounded-lg',
-                'text-text-muted transition-all duration-200',
-                'hover:bg-surface hover:text-foreground',
-              ].join(' ')}
+              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface hover:text-foreground"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="size-4" />
             </button>
           </div>
 
-          <div className="mb-2">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                inputMode="text"
-                maxLength={11}
-                aria-label="Escribir fecha en formato día-mes-año"
-                placeholder="DD-MMM-AAAA"
-                value={manualDate}
-                onChange={(event) => {
-                  setManualDate(event.target.value)
-                  setManualDateError(false)
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    applyManualDate()
-                  }
-                }}
-                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-foreground outline-none placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/10"
-              />
-
-              <button
-                type="button"
-                onClick={applyManualDate}
-                className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary-hover"
-              >
-                Ir
-              </button>
-            </div>
-
-            {manualDateError && (
-              <p role="alert" className="mt-1 text-xs text-primary">
-                Escribe una fecha válida, por ejemplo 20-OCT-2026.
-              </p>
-            )}
-          </div>
-
-          {/* ===================
-              WEEK DAYS
-              =================== */}
-
-          <div className="mb-1 grid grid-cols-7">
+          <div className="mb-2 grid grid-cols-7">
             {WEEK_DAYS.map((day) => (
-              <span
-                key={day}
-                className={[
-                  'py-1 text-center text-[10px] font-semibold',
-                  'tracking-wide text-text-muted',
-                ].join(' ')}
-              >
+              <span key={day} className="py-1 text-center text-[9px] font-semibold tracking-wide text-text-muted">
                 {day}
               </span>
             ))}
           </div>
 
-          {/* ===================
-              DAYS
-              =================== */}
-
-          <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map((calendarDay, index) => {
-              if (!calendarDay) {
-                return <span key={`empty-${index}`} className="h-8" />
-              }
-
-              const { year, month, day } = calendarDay
-
-              const dateValue = formatInputDate(year, month, day)
-
-              const selected = dateValue === value
-              const today = dateValue === getLocalDateInputValue()
+          <div className="grid grid-cols-7 gap-y-0.5">
+            {calendarDays.map((date) => {
+              const dateValue = formatInputDate(date.year, date.month, date.day)
+              const selectedDate = dateValue === draftValue
+              const isToday = dateValue === todayValue
 
               return (
                 <button
                   key={dateValue}
                   type="button"
-                  onClick={() => selectDate(year, month - 1, day)}
+                  aria-pressed={selectedDate}
+                  onClick={() => selectDraftDate(date)}
                   className={[
-                    'relative flex h-8 items-center justify-center',
-                    'rounded-lg text-sm transition-all duration-150',
-                    selected
-                      ? [
-                          'bg-primary font-semibold',
-                          'text-primary-foreground shadow-sm',
-                        ].join(' ')
-                      : [
-                          'text-foreground',
-                          'hover:bg-surface hover:text-foreground',
-                        ].join(' '),
+                    'relative mx-auto flex size-8 items-center justify-center rounded-full text-xs transition',
+                    selectedDate
+                      ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                      : date.isCurrentMonth
+                        ? 'text-foreground hover:bg-primary-soft/70 hover:text-primary'
+                        : 'text-text-muted/45 hover:bg-surface hover:text-text-muted',
+                    isToday && !selectedDate ? 'font-semibold ring-1 ring-primary/35' : '',
                   ].join(' ')}
                 >
-                  {day}
-
-                  {today && !selected && (
-                    <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" />
-                  )}
+                  {date.day}
                 </button>
               )
             })}
           </div>
 
-          {/* ===================
-              ACTIONS
-              =================== */}
-
-          <div className="mt-3 flex items-center justify-between border-t border-border pt-2">
-            <button
-              type="button"
-              onClick={goToToday}
-              className={[
-                'rounded-lg px-2.5 py-1.5 text-xs font-medium',
-                'text-text-muted transition-all duration-200',
-                'hover:bg-primary-soft hover:text-primary',
-              ].join(' ')}
-            >
-              Hoy
-            </button>
-
-            {value && (
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={goToToday} className="rounded-lg px-2 py-2 text-xs font-medium text-text-muted transition hover:bg-primary-soft hover:text-primary">
+                Hoy
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-xs font-medium text-text-muted transition hover:bg-surface hover:text-foreground">
+                Cancelar
+              </button>
               <button
                 type="button"
-                onClick={clearDate}
-                className={[
-                  'inline-flex items-center gap-1.5 rounded-lg',
-                  'px-2.5 py-1.5 text-xs font-medium text-text-muted',
-                  'transition-all duration-200',
-                  'hover:bg-surface hover:text-foreground',
-                ].join(' ')}
+                onClick={confirmDate}
+                disabled={!draft}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <X className="h-3.5 w-3.5" />
-                Limpiar
+                <Check className="size-3.5" />
+                Confirmar
               </button>
-            )}
+            </div>
           </div>
         </div>,
         document.body,
@@ -507,113 +296,149 @@ export function DateInput({
   )
 }
 
-// ===================
-// DATE PARSING
-// ===================
+function CalendarSelect<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+  menuClassName,
+}: {
+  label: string
+  value: T
+  options: Array<{ label: string; value: T }>
+  onChange: (value: T) => void
+  className?: string
+  menuClassName?: string
+}) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const selectedOptionRef = useRef<HTMLButtonElement>(null)
+  const listId = useId()
+  const [open, setOpen] = useState(false)
+  const selectedOption = options.find((option) => option.value === value)
 
-function parseDate(value: string) {
+  useEffect(() => {
+    if (!open) return
+    selectedOptionRef.current?.scrollIntoView({ block: 'nearest' })
+    const handleOutside = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [open])
+
+  return (
+    <div ref={rootRef} className={['relative', className ?? ''].join(' ')}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => setOpen((current) => !current)}
+        className="flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-transparent bg-surface px-2.5 text-left text-xs font-semibold text-foreground transition hover:border-primary/25 hover:bg-primary-soft/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+      >
+        <span className="truncate">{selectedOption?.label ?? label}</span>
+        <ChevronDown className={['size-3.5 shrink-0 text-text-muted transition-transform', open ? 'rotate-180' : ''].join(' ')} />
+      </button>
+      {open && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          className={[
+            'select-scrollbar absolute left-0 top-[calc(100%+0.35rem)] z-20 w-full overflow-y-auto rounded-xl border border-border bg-background p-1.5 shadow-lg shadow-foreground/10',
+            menuClassName ?? 'max-h-56',
+          ].join(' ')}
+        >
+          {options.map((option) => {
+            const isSelected = option.value === value
+            return (
+              <button
+                key={option.value}
+                ref={isSelected ? selectedOptionRef : undefined}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(option.value)
+                  setOpen(false)
+                }}
+                className={[
+                  'flex min-h-8 w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition',
+                  isSelected
+                    ? 'bg-primary-soft font-semibold text-primary'
+                    : 'text-foreground hover:bg-surface',
+                ].join(' ')}
+              >
+                <span>{option.label}</span>
+                {isSelected && <Check className="size-3.5 shrink-0" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+type ParsedDate = { year: number; month: number; day: number }
+type CalendarDate = ParsedDate & { isCurrentMonth: boolean }
+
+function parseDate(value: string): ParsedDate | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-
-  if (!match) {
-    return null
-  }
+  if (!match) return null
 
   const year = Number(match[1])
   const month = Number(match[2])
   const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1 || day > getDaysInMonth(year, month)) return null
 
-  if (month < 1 || month > 12 || day < 1 || day > getDaysInMonth(year, month)) {
-    return null
-  }
-
-  return {
-    year,
-    month,
-    day,
-  }
+  return { year, month, day }
 }
-
-function parseFlexibleDate(value: string) {
-  const normalizedValue = value.trim()
-  const isoDate = parseDate(normalizedValue)
-
-  if (isoDate) {
-    return isoDate
-  }
-
-  const match = /^(\d{1,2})[-/.]([a-zA-Z]{3,4}|\d{1,2})[-/.](\d{4})$/.exec(
-    normalizedValue,
-  )
-
-  if (!match) {
-    return null
-  }
-
-  const month = /^\d+$/.test(match[2])
-    ? Number(match[2])
-    : getSpanishMonthNumber(match[2])
-
-  if (!month) {
-    return null
-  }
-
-  return parseDate(formatInputDate(Number(match[3]), month, Number(match[1])))
-}
-
-// ===================
-// DATE FORMAT
-// ===================
 
 function formatInputDate(year: number, month: number, day: number) {
-  return [
-    year,
-    String(month).padStart(2, '0'),
-    String(day).padStart(2, '0'),
-  ].join('-')
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-// ===================
-// CALENDAR
-// ===================
-
-type CalendarDay = {
-  year: number
-  month: number
-  day: number
+function formatReadableDate(date: ParsedDate) {
+  return new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)))
 }
 
-function getCalendarDays(
-  year: number,
-  monthIndex: number,
-): Array<CalendarDay | null> {
+function getCalendarDays(year: number, monthIndex: number): CalendarDate[] {
   const firstDay = new Date(year, monthIndex, 1)
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
+  const gridStart = new Date(year, monthIndex, 1 - firstDay.getDay())
+  const dayCount = getDaysInMonth(year, monthIndex + 1)
+  const totalDays = Math.ceil((firstDay.getDay() + dayCount) / 7) * 7
 
-  const firstWeekDay = (firstDay.getDay() + 6) % 7
-
-  const days: Array<CalendarDay | null> = []
-
-  for (let index = 0; index < firstWeekDay; index += 1) {
-    days.push(null)
-  }
-
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    days.push({
-      year,
-      month: monthIndex + 1,
-      day,
-    })
-  }
-
-  return days
+  return Array.from({ length: totalDays }, (_, index) => {
+    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index)
+    return {
+      year: date.getFullYear(),
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+      isCurrentMonth: date.getMonth() === monthIndex && date.getFullYear() === year,
+    }
+  })
 }
 
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month, 0).getDate()
 }
 
-export function getLocalDateInputValue() {
-  const now = new Date()
+export function getMexicoCityDateInputValue() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Mexico_City',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const dateParts = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
 
-  return formatInputDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+  return formatInputDate(Number(dateParts.year), Number(dateParts.month), Number(dateParts.day))
 }

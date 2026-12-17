@@ -34,8 +34,7 @@ export function useDropdownPosition(
       const gap = 8
       const spaceBelow = Math.max(0, viewportHeight - rect.bottom - gap - edge)
       const spaceAbove = Math.max(0, rect.top - gap - edge)
-      const placeBelow =
-        spaceBelow >= Math.min(estimatedHeight, 180) || spaceBelow >= spaceAbove
+      const placeBelow = spaceBelow >= estimatedHeight || spaceBelow >= spaceAbove
       const availableHeight = placeBelow ? spaceBelow : spaceAbove
       const width = Math.min(rect.width, viewportWidth - edge * 2)
       const left = Math.min(

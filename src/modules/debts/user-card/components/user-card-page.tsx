@@ -5,7 +5,10 @@
 import { CalendarClock, CreditCard, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
-import { deleteUserCardAction } from '@/modules/debts/user-card/actions/user-card.action'
+import {
+  deleteUserCardAction,
+  updateUserCardVisibilityAction,
+} from '@/modules/debts/user-card/actions/user-card.action'
 
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
@@ -32,31 +35,41 @@ export function UserCardPage({
 
   const [deleteCard, setDeleteCard] = useState<UserCard | null>(null)
 
-  const assignedCardIds = new Set(userCards.map((userCard) => userCard.cardId))
+  const visibleUserCards = userCards.filter((userCard) => userCard.visible)
+  const hiddenUserCards = userCards.filter((userCard) => !userCard.visible)
   const cardById = new Map(cards.map((card) => [card.cardId, card]))
 
-  const availableCards = cards.filter(
-    (card) => !assignedCardIds.has(card.cardId),
-  )
+  const availableCards = cards.filter((card) => card.available)
   const statementsByUserCard = new Map(
     latestStatements.map((statement) => [statement.userCardId, statement]),
   )
-  const pendingTotal = latestStatements.reduce(
+  const visibleCardIds = new Set(
+    visibleUserCards.map((userCard) => userCard.userCardId),
+  )
+  const visibleLatestStatements = latestStatements.filter((statement) =>
+    visibleCardIds.has(statement.userCardId),
+  )
+  const pendingTotal = visibleLatestStatements.reduce(
     (total, statement) => total + statement.totalPending,
     0,
   )
-  const nextPayment = latestStatements
+  const nextPayment = visibleLatestStatements
     .filter((statement) => !statement.paid && statement.paymentDate)
     .sort((left, right) =>
       (left.paymentDate ?? '').localeCompare(right.paymentDate ?? ''),
     )[0]
-
   const handleAddCard = () => {
     setAddCardModalOpen(true)
   }
 
   const handleDelete = (userCard: UserCard) => {
     setDeleteCard(userCard)
+  }
+
+  const handleToggleVisibility = async (userCard: UserCard) => {
+    await updateUserCardVisibilityAction(userCard.userCardId, {
+      visible: !userCard.visible,
+    })
   }
 
   const handleConfirmDelete = async () => {
@@ -71,10 +84,10 @@ export function UserCardPage({
         <HeroComponent
           eyebrow="Tarjetas"
           title="Tu cartera"
-          description="Consulta el último periodo y accede al historial completo de cada tarjeta."
+          description="Administra tus tarjetas principales y extensiones, y consulta el historial de cada una."
           rightContent={{
             type: 'actions',
-            info: userCards.length > 0 ? [
+            info: visibleUserCards.length > 0 ? [
               {
                 icon: Wallet,
                 label: 'Pendiente en últimos estados',
@@ -84,7 +97,7 @@ export function UserCardPage({
                 icon: CalendarClock,
                 label: 'Próxima fecha límite',
                 value: nextPayment
-                  ? `${nextPayment.cardName} · ${formatDate(nextPayment.paymentDate)}`
+                  ? `${nextPayment.cardName}${nextPayment.cardType === 'EXTENSION' ? ' · Extensión' : ''} · ${formatDate(nextPayment.paymentDate)}`
                   : 'Sin pagos pendientes',
               },
             ] : [],
@@ -120,6 +133,11 @@ export function UserCardPage({
               </p>
             </div>
           </div>
+        ) : visibleUserCards.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-surface/50 px-5 py-6 text-sm text-text-muted">
+            Todas tus tarjetas están ocultas. Puedes volver a mostrarlas desde la
+            sección de tarjetas ocultas.
+          </div>
         ) : (
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
@@ -134,13 +152,13 @@ export function UserCardPage({
               </div>
 
               <span className="shrink-0 text-xs text-text-muted">
-                {userCards.length}{' '}
-                {userCards.length === 1 ? 'tarjeta' : 'tarjetas'}
+                {visibleUserCards.length}{' '}
+                {visibleUserCards.length === 1 ? 'tarjeta visible' : 'tarjetas visibles'}
               </span>
             </div>
 
             <div className="space-y-3">
-              {userCards.map((userCard) => (
+              {visibleUserCards.map((userCard) => (
                 <UserCardItem
                   key={userCard.userCardId}
                   userCard={userCard}
@@ -149,6 +167,42 @@ export function UserCardPage({
                     statementsByUserCard.get(userCard.userCardId) ?? null
                   }
                   onDelete={handleDelete}
+                  onToggleVisibility={handleToggleVisibility}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {hiddenUserCards.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-end justify-between gap-4 border-t border-border pt-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">
+                  Archivo
+                </p>
+                <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+                  Tarjetas ocultas
+                </h2>
+                <p className="mt-1 text-sm text-text-muted">
+                  No aparecen en el dashboard ni en estados de cuenta. Su historial se conserva.
+                </p>
+              </div>
+              <span className="shrink-0 text-xs text-text-muted">
+                {hiddenUserCards.length}
+              </span>
+            </div>
+            <div className="space-y-3">
+              {hiddenUserCards.map((userCard) => (
+                <UserCardItem
+                  key={userCard.userCardId}
+                  userCard={userCard}
+                  imagePath={cardById.get(userCard.cardId)?.imagePath}
+                  latestStatement={
+                    statementsByUserCard.get(userCard.userCardId) ?? null
+                  }
+                  onDelete={handleDelete}
+                  onToggleVisibility={handleToggleVisibility}
                 />
               ))}
             </div>
@@ -159,14 +213,17 @@ export function UserCardPage({
       {addCardModalOpen && (
         <UserCardAddModal
           cards={availableCards}
+          primaryCardIds={userCards
+            .filter((userCard) => userCard.cardType === 'PRIMARY')
+            .map((userCard) => userCard.cardId)}
           onClose={() => setAddCardModalOpen(false)}
         />
       )}
 
       {deleteCard && (
         <DeleteModal
-          title="Eliminar tarjeta"
-          description={`¿Seguro que deseas eliminar "${deleteCard.cardName}" de tus tarjetas?`}
+          title="Eliminar tarjeta y su historial"
+          description={`Se borrarán definitivamente "${deleteCard.cardName}", todos sus estados de cuenta, movimientos y compras MSI. Esta acción no se puede deshacer.`}
           onClose={() => setDeleteCard(null)}
           onConfirm={handleConfirmDelete}
         />

@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 import { requiredNumber } from '@/core/utils/zod-helpers'
 
+export const UserCardTypeSchema = z.enum(['PRIMARY', 'EXTENSION'])
+
 // ===================
 // USER CARD RESPONSE
 // ===================
@@ -13,6 +15,13 @@ export const UserCardSchema = z.object({
   cardId: z.number().int(),
   bank: z.string(),
   cardName: z.string(),
+  visible: z.boolean(),
+  cardType: UserCardTypeSchema,
+  titularName: z.string().nullable(),
+})
+
+export const UpdateUserCardVisibilityRequestSchema = z.object({
+  visible: z.boolean(),
 })
 
 // ===================
@@ -26,6 +35,8 @@ export const CreateUserCardRequestSchema = z.object({
   )
     .int('La tarjeta seleccionada no es válida')
     .positive('La tarjeta seleccionada no es válida'),
+  cardType: UserCardTypeSchema,
+  titularName: z.string().trim().max(100).nullable(),
 })
 
 // ===================
@@ -33,5 +44,16 @@ export const CreateUserCardRequestSchema = z.object({
 // ===================
 
 export type UserCard = z.infer<typeof UserCardSchema>
+export type UserCardType = z.infer<typeof UserCardTypeSchema>
+
+export function getUserCardLabel(userCard: Pick<UserCard, 'bank' | 'cardName' | 'cardType' | 'titularName'>) {
+  const extension = userCard.cardType === 'EXTENSION'
+    ? ` · Extensión${userCard.titularName ? ` de ${userCard.titularName}` : ''}`
+    : ''
+  return `${userCard.bank} · ${userCard.cardName}${extension}`
+}
 
 export type CreateUserCardRequest = z.infer<typeof CreateUserCardRequestSchema>
+export type UpdateUserCardVisibilityRequest = z.infer<
+  typeof UpdateUserCardVisibilityRequestSchema
+>

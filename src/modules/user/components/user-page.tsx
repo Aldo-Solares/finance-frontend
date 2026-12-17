@@ -1,7 +1,6 @@
 // @/modules/user/components/user-page.tsx
 
 import {
-  ChevronRight,
   Image,
   LockKeyhole,
   Settings,
@@ -13,6 +12,7 @@ import type { ProfileImage } from '@/modules/user/schemas/profile-image.schema'
 import type { User } from '@/modules/user/schemas/user.schema'
 import type { UserSettings } from '@/modules/user/schemas/user-settings.schema'
 import { HeroComponent } from '@/shared/components/hero-component'
+import { NavigationHint } from '@/shared/components/navigation-hint.component'
 
 import { UserAccountCard } from './user-account-card'
 
@@ -90,13 +90,7 @@ export function UsersPage({
                   <Icon className="h-5 w-5" />
                 </div>
 
-                <ChevronRight
-                  className={[
-                    'h-5 w-5 text-text-muted/50',
-                    'transition-all duration-200',
-                    'group-hover:translate-x-1 group-hover:text-primary',
-                  ].join(' ')}
-                />
+                <NavigationHint variant="forward" className="size-5" />
               </div>
 
               <div className="mt-8">

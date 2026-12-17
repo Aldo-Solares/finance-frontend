@@ -13,8 +13,9 @@ import {
 // GET ALL
 // ===================
 
-export async function getTrades(): Promise<Trade[]> {
-  const response = await fetchServer('/trades', {
+export async function getTrades(market?: 'US' | 'MX'): Promise<Trade[]> {
+  const endpoint = market ? `/trades/market/${market}` : '/trades'
+  const response = await fetchServer(endpoint, {
     method: 'GET',
   })
 
@@ -38,27 +39,6 @@ export async function getTradeById(tradeId: number): Promise<Trade> {
     response,
     TradeSchema,
     'No fue posible obtener la operación.',
-  )
-}
-
-// ===================
-// GET BY USER TRADING ACCOUNT
-// ===================
-
-export async function getTradesByUserTradingAccountId(
-  userTradingAccountId: number,
-): Promise<Trade[]> {
-  const response = await fetchServer(
-    `/trades/account/${userTradingAccountId}`,
-    {
-      method: 'GET',
-    },
-  )
-
-  return parseApiResponse(
-    response,
-    TradeSchema.array(),
-    'No fue posible obtener las operaciones de la cuenta.',
   )
 }
 

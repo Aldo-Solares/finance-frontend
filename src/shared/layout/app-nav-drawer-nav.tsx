@@ -19,6 +19,7 @@ import { usePathname } from 'next/navigation'
 
 import { USER_ROLE } from '@/modules/user/constants/user.constants'
 import type { User } from '@/modules/user/schemas/user.schema'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 
 type AppNavDrawerNavProps = {
   user: User
@@ -28,6 +29,7 @@ type AppNavDrawerNavProps = {
 export function AppNavDrawerNav({ user, onClose }: AppNavDrawerNavProps) {
   const pathname = usePathname()
   const isAdmin = user.role === USER_ROLE.ADMIN
+  const { userSettings } = useUserSettings()
 
   // ===================
   // ACTIVE ROUTE
@@ -36,7 +38,7 @@ export function AppNavDrawerNav({ user, onClose }: AppNavDrawerNavProps) {
   const isActive = (route: string) =>
     pathname === route || pathname.startsWith(`${route}/`)
 
-  const accountsActive = isActive('/debts/card') || isActive('/trading/account')
+  const accountsActive = isActive('/debts/card')
   const adminActive = isActive('/admin')
 
   // ===================
@@ -99,45 +101,39 @@ export function AppNavDrawerNav({ user, onClose }: AppNavDrawerNavProps) {
       {/* ===================
           ACCOUNTS
           =================== */}
-
-      <div className="pt-1">
-        <div className={getSectionClassName(accountsActive)}>
-          <WalletCards className="h-4 w-4 shrink-0" />
-          Cuentas
-        </div>
-
-        <div className="ml-3 mt-1 space-y-0.5 border-l border-white/10 pl-3">
-          <Link
-            href="/debts/card"
-            onClick={onClose}
-            className={getSubLinkClassName('/debts/card')}
-          >
-            <CreditCard className="h-4 w-4 shrink-0" />
-            Mis tarjetas
-          </Link>
-          <Link
-            href="/trading/account"
-            onClick={onClose}
-            className={getSubLinkClassName('/trading/account')}
-          >
-            <WalletCards className="h-4 w-4 shrink-0" />
-            Mis cuentas de trading
-          </Link>
-        </div>
-      </div>
+      <Link
+        href="/debts/card"
+        onClick={onClose}
+        className={getLinkClassName('/debts/card')}
+      >
+        <WalletCards className="h-4 w-4 shrink-0" />
+        Mis tarjetas
+      </Link>
 
       {/* ===================
           TRADING
           =================== */}
 
-      <Link
-        href="/trading/trade"
-        onClick={onClose}
-        className={getLinkClassName('/trading/trade')}
-      >
-        <ChartCandlestick className="h-4 w-4 shrink-0" />
-        Trading
-      </Link>
+      {userSettings.tradingUsEnabled && (
+        <Link
+          href="/trading/trade"
+          onClick={onClose}
+          className={getLinkClassName('/trading/trade')}
+        >
+          <ChartCandlestick className="h-4 w-4 shrink-0" />
+          Trading USA
+        </Link>
+      )}
+      {userSettings.tradingMxEnabled && (
+        <Link
+          href="/trading/mx"
+          onClick={onClose}
+          className={getLinkClassName('/trading/mx')}
+        >
+          <ChartCandlestick className="h-4 w-4 shrink-0" />
+          Trading México
+        </Link>
+      )}
 
       <Link
         href="/debts/statement"
@@ -178,23 +174,17 @@ export function AppNavDrawerNav({ user, onClose }: AppNavDrawerNavProps) {
               Categorías
             </Link>
 
-            <Link
-              href="/admin/account"
-              onClick={onClose}
-              className={getSubLinkClassName('/admin/account')}
-            >
-              <WalletCards className="h-4 w-4 shrink-0" />
-              Catálogo de cuentas
-            </Link>
-
-            <Link
-              href="/admin/instrument"
-              onClick={onClose}
-              className={getSubLinkClassName('/admin/instrument')}
-            >
-              <ChartNoAxesCombined className="h-4 w-4 shrink-0" />
-              Instrumentos
-            </Link>
+            {(userSettings.tradingUsEnabled ||
+              userSettings.tradingMxEnabled) && (
+              <Link
+                href="/admin/instrument"
+                onClick={onClose}
+                className={getSubLinkClassName('/admin/instrument')}
+              >
+                <ChartNoAxesCombined className="h-4 w-4 shrink-0" />
+                Instrumentos
+              </Link>
+            )}
 
             <Link
               href="/admin/profile-image"

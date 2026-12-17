@@ -2,9 +2,8 @@
 
 'use client'
 
-import { LoaderCircle, Plus, X } from 'lucide-react'
-import { useActionState, useEffect, useState } from 'react'
-import { useFormStatus } from 'react-dom'
+import { Plus as PlusIcon } from 'lucide-react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 
 import type { ActionState } from '@/core/utils/action-state'
 import {
@@ -13,13 +12,14 @@ import {
 } from '@/modules/debts/statement/actions/statement.actions'
 import type { Statement } from '@/modules/debts/statement/schemas/statement.schema'
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
-import {
-  formatStatementDate,
-  getStatementPeriodStart,
-} from '@/modules/debts/statement/utils/statement-period'
-import { DateInput } from '@/shared/inputs/date-input'
+import { getUserCardLabel } from '@/modules/debts/user-card/schemas/user-card.schema'
 import { SelectInput } from '@/shared/inputs/select-input'
 
+import { StatementPeriodFields } from './statement-period-fields.component'
+import {
+  StatementFormFieldLabel,
+  StatementFormModal,
+} from './statement-form-modal.component'
 type StatementCreateModalProps = {
   userCards: UserCard[]
   selectedUserCardId: number | null
@@ -42,11 +42,15 @@ export function StatementCreateModal({
   const [userCardId, setUserCardId] = useState(initialUserCardId)
 
   const [periodEnd, setPeriodEnd] = useState('')
-  const periodStart = getStatementPeriodStart(periodEnd)
 
   const [paymentDate, setPaymentDate] = useState('')
+  const [suggestionLoading, setSuggestionLoading] = useState(false)
+  const datesTouched = useRef({ periodEnd: false, paymentDate: false })
 
   const [state, action] = useActionState(createStatementAction, initialState)
+  const canCreate = Boolean(
+    userCardId > 0 && periodEnd && paymentDate && paymentDate > periodEnd,
+  )
 
   useEffect(() => {
     if (userCardId <= 0) {
@@ -54,21 +58,25 @@ export function StatementCreateModal({
     }
 
     let cancelled = false
+    setSuggestionLoading(true)
 
     async function loadSuggestion() {
-      const result = await getStatementDateSuggestionAction(userCardId)
+      try {
+        const result = await getStatementDateSuggestionAction(userCardId)
 
-      if (cancelled) {
-        return
+        if (cancelled) return
+
+        if (result.success && result.data) {
+          if (!datesTouched.current.periodEnd) {
+            setPeriodEnd(result.data.periodEnd ?? '')
+          }
+          if (!datesTouched.current.paymentDate) {
+            setPaymentDate(result.data.paymentDate ?? '')
+          }
+        }
+      } finally {
+        if (!cancelled) setSuggestionLoading(false)
       }
-
-      if (!result.success || result.data === null) {
-        return
-      }
-
-      setPeriodEnd(result.data.periodEnd ?? '')
-
-      setPaymentDate(result.data.paymentDate ?? '')
     }
 
     void loadSuggestion()
@@ -86,193 +94,58 @@ export function StatementCreateModal({
 
   const userCardOptions = userCards.map((userCard) => ({
     value: userCard.userCardId,
-    label: `${userCard.bank} · ${userCard.cardName}`,
+    label: getUserCardLabel(userCard),
   }))
 
   const handleUserCardChange = (value: string) => {
     const nextUserCardId = Number(value)
 
+    datesTouched.current = { periodEnd: false, paymentDate: false }
     setUserCardId(nextUserCardId)
 
     setPeriodEnd('')
     setPaymentDate('')
   }
 
+  const handlePeriodEndChange = (value: string) => {
+    datesTouched.current.periodEnd = true
+    setPeriodEnd(value)
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar modal"
-        className="absolute inset-0 cursor-default bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Plus className="h-4 w-4" />
-              </div>
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">
-                  Estado de cuenta
-                </p>
-
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-foreground">
-                  Nuevo periodo
-                </h2>
-              </div>
-            </div>
-
-            <p className="mt-3 text-sm text-text-muted">
-              El inicio del periodo se calcula automáticamente un mes antes de
-              la fecha de corte.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-text-muted transition hover:bg-surface hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form noValidate action={action}>
-          <input
-            type="hidden"
-            name="periodStart"
-            value={periodStart}
-            readOnly
-          />
-
-          <div className="space-y-5 p-6">
-            <div>
-              <FieldLabel htmlFor="create-user-card-id">Tarjeta</FieldLabel>
-
-              <SelectInput
-                id="create-user-card-id"
-                name="userCardId"
-                options={userCardOptions}
-                value={String(userCardId)}
-                onChange={handleUserCardChange}
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <DateField
-                id="create-period-end"
-                name="periodEnd"
-                label="Fecha de corte"
-                value={periodEnd}
-                onChange={setPeriodEnd}
-              />
-
-              <DateField
-                id="create-payment-date"
-                name="paymentDate"
-                label="Fecha de pago"
-                value={paymentDate}
-                onChange={setPaymentDate}
-              />
-            </div>
-
-            {periodStart && periodEnd && (
-              <div className="rounded-2xl border border-border bg-surface px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">
-                  Periodo estimado
-                </p>
-
-                <p className="mt-1 text-sm font-semibold text-foreground">
-                  Del {formatStatementDate(periodStart)} al{' '}
-                  {formatStatementDate(periodEnd)}
-                </p>
-
-                <p className="mt-1 text-xs text-text-muted">
-                  Si el mes anterior no tiene ese día, se usa su último día.
-                </p>
-              </div>
-            )}
-
-            {!state.success && state.message && (
-              <div className="rounded-xl border border-primary bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-border bg-surface/60 px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface hover:text-foreground"
-            >
-              Cancelar
-            </button>
-
-            <CreateButton />
-          </div>
-        </form>
+    <StatementFormModal
+      title="Nuevo periodo"
+      description="Define las fechas del periodo; los MSI y recurrentes activos se copian automáticamente."
+      action={action}
+      onClose={onClose}
+      icon={PlusIcon}
+      submitLabel="Crear periodo"
+      disabled={!canCreate}
+      errorMessage={!state.success ? state.message : null}
+    >
+      <div>
+        <StatementFormFieldLabel htmlFor="create-user-card-id">
+          Tarjeta
+        </StatementFormFieldLabel>
+        <SelectInput
+          id="create-user-card-id"
+          name="userCardId"
+          options={userCardOptions}
+          value={String(userCardId)}
+          onChange={handleUserCardChange}
+        />
       </div>
-    </div>
-  )
-}
 
-type DateFieldProps = {
-  id: string
-  name: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-}
-
-function DateField({ id, name, label, value, onChange }: DateFieldProps) {
-  return (
-    <div className="min-w-0">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-
-      <DateInput id={id} name={name} value={value} onChange={onChange} />
-    </div>
-  )
-}
-
-function FieldLabel({
-  htmlFor,
-  children,
-}: {
-  htmlFor: string
-  children: React.ReactNode
-}) {
-  return (
-    <label
-      htmlFor={htmlFor}
-      className="mb-2 block text-xs font-medium text-text-muted"
-    >
-      {children}
-    </label>
-  )
-}
-
-function CreateButton() {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="flex min-w-36 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      {pending ? (
-        <LoaderCircle className="h-4 w-4 animate-spin" />
-      ) : (
-        <Plus className="h-4 w-4" />
-      )}
-
-      {pending ? 'Guardando...' : 'Crear periodo'}
-    </button>
+      <StatementPeriodFields
+        periodEnd={periodEnd}
+        paymentDate={paymentDate}
+        onPeriodEndChange={handlePeriodEndChange}
+        onPaymentDateChange={(value) => {
+          datesTouched.current.paymentDate = true
+          setPaymentDate(value)
+        }}
+        suggestionLoading={suggestionLoading}
+      />
+    </StatementFormModal>
   )
 }

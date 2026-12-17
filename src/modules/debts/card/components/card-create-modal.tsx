@@ -65,7 +65,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
             <div>
               <label
                 htmlFor="bank"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Banco
               </label>
@@ -84,7 +84,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
             <div>
               <label
                 htmlFor="cardName"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Nombre de la tarjeta
               </label>
@@ -103,7 +103,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
             <div>
               <label
                 htmlFor="imagePath"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Ruta de la imagen
               </label>
@@ -113,12 +113,12 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
                 name="imagePath"
                 type="text"
                 maxLength={255}
-                placeholder="/images/cards/nu-mastercard-gold.png"
+                placeholder="/images/cards/active/nu-mastercard-gold.png"
                 className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground outline-none placeholder:text-text-muted focus:border-primary"
               />
 
               <p className="mt-2 text-xs leading-5 text-text-muted">
-                Opcional. Agrega el PNG en frontend/public/images/cards y
+                Opcional. Agrega el PNG en frontend/public/images/cards/active o inactive y
                 escribe su ruta desde public.
               </p>
             </div>
@@ -126,7 +126,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
             <div>
               <label
                 htmlFor="defaultMerchant"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comercio predeterminado
               </label>

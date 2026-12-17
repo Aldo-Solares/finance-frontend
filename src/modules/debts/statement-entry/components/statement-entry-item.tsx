@@ -35,8 +35,15 @@ export function StatementEntryItem({
 
   return (
     <tr
-      onClick={() => onSelect(entry)}
+      onClick={(event) => {
+        const target = event.target
+        if (target instanceof HTMLElement && target.closest('button, a, input, textarea, select, [role="dialog"]')) {
+          return
+        }
+        onSelect(entry)
+      }}
       onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
           onSelect(entry)
@@ -69,7 +76,7 @@ export function StatementEntryItem({
       </td>
 
       <td className="max-w-[160px] px-4 py-3 text-center">
-        <p className="truncate text-sm text-foreground">{entry.debtor}</p>
+        <p className="truncate text-sm text-foreground">{entry.debtorName}</p>
       </td>
 
       <td className="whitespace-nowrap px-4 py-3 text-center text-xs tabular-nums text-text-muted">

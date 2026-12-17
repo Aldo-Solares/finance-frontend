@@ -2,13 +2,23 @@
 
 'use client'
 
-import { Bell, LoaderCircle, Mail, Moon } from 'lucide-react'
+import {
+  Bell,
+  CandlestickChart,
+  CircleDollarSign,
+  LoaderCircle,
+  Mail,
+  Moon,
+} from 'lucide-react'
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { SelectInput } from '@/shared/inputs/select-input'
 
 import {
   updateDarkModeAction,
   updateStatementCutoffReminderAction,
+  updateTradingMarketsAction,
+  updateTradingDisplayCurrencyAction,
 } from '@/modules/user/actions/user-settings.actions'
 import type { UserSettings as UserSettingsType } from '@/modules/user/schemas/user-settings.schema'
 
@@ -33,6 +43,16 @@ export function UserSettings({ userSettings }: UserSettingsProps) {
     initialState,
   )
 
+  const [tradingState, tradingFormAction] = useActionState(
+    updateTradingMarketsAction,
+    initialState,
+  )
+
+  const [currencyState, currencyFormAction] = useActionState(
+    updateTradingDisplayCurrencyAction,
+    initialState,
+  )
+
   const statementCutoffReminder =
     reminderState.success && reminderState.data !== null
       ? reminderState.data.statementCutoffReminder
@@ -42,6 +62,21 @@ export function UserSettings({ userSettings }: UserSettingsProps) {
     darkModeState.success && darkModeState.data !== null
       ? darkModeState.data.darkMode
       : userSettings.darkMode
+
+  const tradingUsEnabled =
+    tradingState.success && tradingState.data !== null
+      ? tradingState.data.tradingUsEnabled
+      : userSettings.tradingUsEnabled
+
+  const tradingMxEnabled =
+    tradingState.success && tradingState.data !== null
+      ? tradingState.data.tradingMxEnabled
+      : userSettings.tradingMxEnabled
+
+  const tradingDisplayCurrency =
+    currencyState.success && currencyState.data !== null
+      ? currencyState.data.tradingDisplayCurrency
+      : userSettings.tradingDisplayCurrency
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
@@ -120,16 +155,134 @@ export function UserSettings({ userSettings }: UserSettingsProps) {
             <SettingsToggle enabled={statementCutoffReminder} />
           </div>
         </form>
+
+        <form noValidate action={currencyFormAction}>
+          <div className="group flex min-h-[76px] flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface/50 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted">
+                <CircleDollarSign className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  Moneda para Trading
+                </p>
+                <p className="mt-0.5 max-w-xl text-xs leading-5 text-text-muted">
+                  Se aplica a los resúmenes y proyecciones de ambos mercados.
+                </p>
+              </div>
+            </div>
+            <CurrencySelectControl
+              key={tradingDisplayCurrency}
+              defaultValue={tradingDisplayCurrency}
+            />
+          </div>
+        </form>
+
+        <form noValidate action={tradingFormAction}>
+          <input
+            type="hidden"
+            name="tradingUsEnabled"
+            value={tradingUsEnabled ? 'false' : 'true'}
+          />
+          <input
+            type="hidden"
+            name="tradingMxEnabled"
+            value={String(tradingMxEnabled)}
+          />
+          <div className="group flex min-h-[76px] items-center justify-between gap-5 px-5 py-4 transition-colors hover:bg-surface/50 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted transition-colors group-hover:text-foreground">
+                <CandlestickChart className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  Mercado USA
+                </p>
+                <p className="mt-0.5 max-w-xl text-xs leading-5 text-text-muted">
+                  Muestra Trading USA, su dashboard y sus instrumentos. Viene
+                  activado por defecto.
+                </p>
+              </div>
+            </div>
+            <SettingsToggle enabled={tradingUsEnabled} />
+          </div>
+        </form>
+
+        <form noValidate action={tradingFormAction}>
+          <input
+            type="hidden"
+            name="tradingUsEnabled"
+            value={String(tradingUsEnabled)}
+          />
+          <input
+            type="hidden"
+            name="tradingMxEnabled"
+            value={tradingMxEnabled ? 'false' : 'true'}
+          />
+          <div className="group flex min-h-[76px] items-center justify-between gap-5 px-5 py-4 transition-colors hover:bg-surface/50 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted transition-colors group-hover:text-foreground">
+                <CandlestickChart className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">
+                  Mercado México
+                </p>
+                <p className="mt-0.5 max-w-xl text-xs leading-5 text-text-muted">
+                  Muestra Trading México, su dashboard y sus instrumentos. Viene
+                  desactivado por defecto.
+                </p>
+              </div>
+            </div>
+            <SettingsToggle enabled={tradingMxEnabled} />
+          </div>
+        </form>
       </div>
 
-      {(darkModeState.message || reminderState.message) && (
+      {(darkModeState.message ||
+        reminderState.message ||
+        tradingState.message ||
+        currencyState.message) && (
         <div className="border-t border-border bg-surface/40 px-5 py-3.5 sm:px-6">
           <p className="text-xs leading-5 text-text-muted">
-            {darkModeState.message || reminderState.message}
+            {currencyState.message ||
+              tradingState.message ||
+              darkModeState.message ||
+              reminderState.message}
           </p>
         </div>
       )}
     </section>
+  )
+}
+
+function CurrencySelectControl({
+  defaultValue,
+}: {
+  defaultValue: 'MXN' | 'USD'
+}) {
+  const { pending } = useFormStatus()
+  return (
+    <div className="flex w-full items-center gap-2 sm:w-auto">
+      <SelectInput
+        id="trading-display-currency"
+        name="currency"
+        options={[
+          { value: 'MXN', label: 'MXN' },
+          { value: 'USD', label: 'USD' },
+        ]}
+        defaultValue={defaultValue}
+        disabled={pending}
+        submitOnChange
+        className="min-w-36 flex-1 sm:flex-none"
+      />
+      {pending && (
+        <LoaderCircle
+          className="size-4 animate-spin text-primary"
+          aria-label="Guardando moneda"
+        />
+      )}
+    </div>
   )
 }
 

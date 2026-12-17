@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { USER_ROLE } from '@/modules/user/constants/user.constants'
 import type { User } from '@/modules/user/schemas/user.schema'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 
 type AppNavProps = {
   user: User
@@ -33,6 +34,7 @@ export function AppNav({ user }: AppNavProps) {
   const navigationRef = useRef<HTMLElement>(null)
 
   const isAdmin = user.role === USER_ROLE.ADMIN
+  const { userSettings } = useUserSettings()
 
   // ===================
   // ACTIVE ROUTE
@@ -41,7 +43,7 @@ export function AppNav({ user }: AppNavProps) {
   const isActive = (route: string) =>
     pathname === route || pathname.startsWith(`${route}/`)
 
-  const accountsActive = isActive('/debts/card') || isActive('/trading/account')
+  const accountsActive = isActive('/debts/card')
   const adminActive = isActive('/admin')
 
   // ===================
@@ -146,59 +148,29 @@ export function AppNav({ user }: AppNavProps) {
           TRADING
           =================== */}
 
-      <Link
-        href="/trading/trade"
-        className={getLinkClassName('/trading/trade')}
-      >
-        <ChartCandlestick className="h-4 w-4" />
-        <span className={navLabelClassName}>Trading</span>
-      </Link>
+      {userSettings.tradingUsEnabled && (
+        <Link
+          href="/trading/trade"
+          className={getLinkClassName('/trading/trade')}
+        >
+          <ChartCandlestick className="h-4 w-4" />
+          <span className={navLabelClassName}>Trading USA</span>
+        </Link>
+      )}
+      {userSettings.tradingMxEnabled && (
+        <Link href="/trading/mx" className={getLinkClassName('/trading/mx')}>
+          <ChartCandlestick className="h-4 w-4" />
+          <span className={navLabelClassName}>Trading México</span>
+        </Link>
+      )}
 
       {/* ===================
-          ACCOUNTS
+          MIS TARJETAS
           =================== */}
-
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => toggleMenu('accounts')}
-          aria-expanded={openMenu === 'accounts'}
-          className={getDropdownButtonClassName(
-            accountsActive,
-            openMenu === 'accounts',
-          )}
-        >
-          <WalletCards className="h-4 w-4" />
-          <span className={navLabelClassName}>Cuentas</span>
-          <ChevronDown
-            className={[
-              'h-4 w-4 text-white/40 transition-transform duration-200',
-              openMenu === 'accounts' ? 'rotate-180' : '',
-            ].join(' ')}
-          />
-        </button>
-
-        {openMenu === 'accounts' && (
-          <div className="absolute left-0 top-[calc(100%+0.5rem)] w-60 overflow-hidden rounded-xl border border-white/[0.08] bg-[#111111] p-1.5 text-white shadow-lg shadow-black/25">
-            <Link
-              href="/debts/card"
-              onClick={closeMenu}
-              className={getDropdownLinkClassName('/debts/card')}
-            >
-              <CreditCard className="h-4 w-4" />
-              Mis tarjetas
-            </Link>
-            <Link
-              href="/trading/account"
-              onClick={closeMenu}
-              className={getDropdownLinkClassName('/trading/account')}
-            >
-              <WalletCards className="h-4 w-4" />
-              Mis cuentas de trading
-            </Link>
-          </div>
-        )}
-      </div>
+      <Link href="/debts/card" className={getLinkClassName('/debts/card')}>
+        <WalletCards className="h-4 w-4" />
+        <span className={navLabelClassName}>Mis tarjetas</span>
+      </Link>
 
       {/* ===================
           ADMINISTRATION
@@ -245,23 +217,17 @@ export function AppNav({ user }: AppNavProps) {
                 Categorías
               </Link>
 
-              <Link
-                href="/admin/account"
-                onClick={closeMenu}
-                className={getDropdownLinkClassName('/admin/account')}
-              >
-                <WalletCards className="h-4 w-4" />
-                Catálogo de cuentas
-              </Link>
-
-              <Link
-                href="/admin/instrument"
-                onClick={closeMenu}
-                className={getDropdownLinkClassName('/admin/instrument')}
-              >
-                <ChartNoAxesCombined className="h-4 w-4" />
-                Instrumentos
-              </Link>
+              {(userSettings.tradingUsEnabled ||
+                userSettings.tradingMxEnabled) && (
+                <Link
+                  href="/admin/instrument"
+                  onClick={closeMenu}
+                  className={getDropdownLinkClassName('/admin/instrument')}
+                >
+                  <ChartNoAxesCombined className="h-4 w-4" />
+                  Instrumentos
+                </Link>
+              )}
 
               <Link
                 href="/admin/profile-image"

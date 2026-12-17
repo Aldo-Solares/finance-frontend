@@ -1,16 +1,13 @@
 // @/app/(protected)/dashboard/page.tsx
 
-import { DebtDashboardPage } from '@/modules/dashboard/debts/components/debt-dashboard-page'
-import {
-  DebtDashboardStatusSchema,
-  type DebtDashboardFilter,
-} from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
+import { DebtDashboardPage } from '@/modules/dashboard/debts/views/debt-dashboard-page'
+import type { DebtDashboardFilter } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
 import { getDebtDashboard } from '@/modules/dashboard/debts/services/debt-dashboard.service'
 import { findAllConcepts } from '@/modules/debts/concept/services/concept.service'
-import { findAllCards } from '@/modules/debts/card/services/card.service'
-import { findAllStatementEntries } from '@/modules/debts/statement-entry/services/statement-entry.service'
 import { findAllStatements } from '@/modules/debts/statement/services/statement.service'
+import { findStatementNextPayments } from '@/modules/debts/statement/services/statement.service'
 import { findAllUserCards } from '@/modules/debts/user-card/services/user-card.service'
+import { findAllCards } from '@/modules/debts/card/services/card.service'
 
 type PageProps = {
   searchParams: Promise<{
@@ -18,9 +15,7 @@ type PageProps = {
     month?: string
     userCardId?: string
     categoryId?: string
-    paid?: string
-    status?: string
-    debtor?: string
+    debtorId?: string
   }>
 }
 
@@ -35,37 +30,6 @@ function parseOptionalNumber(
 
   return Number.isFinite(parsed)
     ? parsed
-    : undefined
-}
-
-function parseOptionalBoolean(
-  value: string | undefined,
-) {
-  if (value === 'true') {
-    return true
-  }
-
-  if (value === 'false') {
-    return false
-  }
-
-  return undefined
-}
-
-function parseOptionalStatus(
-  value: string | undefined,
-) {
-  if (!value) {
-    return undefined
-  }
-
-  const result =
-    DebtDashboardStatusSchema.safeParse(
-      value,
-    )
-
-  return result.success
-    ? result.data
     : undefined
 }
 
@@ -92,17 +56,7 @@ export default async function Page({
       params.categoryId,
     ),
 
-    paid: parseOptionalBoolean(
-      params.paid,
-    ),
-
-    status: parseOptionalStatus(
-      params.status,
-    ),
-
-    debtor:
-      params.debtor?.trim()
-      || undefined,
+    debtorId: parseOptionalNumber(params.debtorId),
   }
 
   const [
@@ -110,26 +64,31 @@ export default async function Page({
     userCards,
     concepts,
     statements,
-    statementEntries,
+    nextPayments,
     cards,
   ] = await Promise.all([
     getDebtDashboard(filter),
     findAllUserCards(),
     findAllConcepts(),
     findAllStatements(),
-    findAllStatementEntries(),
+    findStatementNextPayments(),
     findAllCards(),
   ])
+
+  const visibleUserCardIds = new Set(
+    userCards.filter((userCard) => userCard.visible).map((userCard) => userCard.userCardId),
+  )
 
   return (
     <DebtDashboardPage
       dashboard={dashboard}
-      userCards={userCards}
+      filter={filter}
+      userCards={userCards.filter((userCard) => userCard.visible)}
       concepts={concepts}
-      statements={statements}
-      statementEntries={
-        statementEntries
-      }
+      statements={statements.filter((statement) =>
+        visibleUserCardIds.has(statement.userCardId),
+      )}
+      nextPayments={nextPayments.filter((payment) => visibleUserCardIds.has(payment.userCardId))}
       cards={cards}
     />
   )

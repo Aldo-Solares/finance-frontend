@@ -7,6 +7,8 @@ import { parseApiResponse } from '@/core/api/api-response'
 
 import {
   CreateInstrument,
+  ExchangeRate,
+  ExchangeRateSchema,
   Instrument,
   InstrumentSchema,
   UpdateInstrument,
@@ -32,6 +34,26 @@ export const getInstruments = async (): Promise<Instrument[]> => {
     InstrumentListResponseSchema,
     'No fue posible obtener los instrumentos',
   )
+}
+
+export const refreshInstrumentPrice = async (instrumentId: number): Promise<Instrument> => {
+  const response = await fetchServer(`/instruments/${instrumentId}/price/refresh`, { method: 'POST' })
+  return parseApiResponse(response, InstrumentResponseSchema, 'No fue posible actualizar el precio del instrumento')
+}
+
+export const refreshAllInstrumentPrices = async (): Promise<number> => {
+  const response = await fetchServer('/instruments/prices/refresh-all', { method: 'POST' })
+  return parseApiResponse(response, z.number(), 'No fue posible actualizar los precios del catálogo')
+}
+
+export const getUsdMxnRate = async (): Promise<ExchangeRate> => {
+  const response = await fetchServer('/instruments/prices/usd-mxn')
+  return parseApiResponse(response, ExchangeRateSchema, 'No fue posible obtener el tipo de cambio USD/MXN')
+}
+
+export const refreshUsdMxnRate = async (): Promise<ExchangeRate> => {
+  const response = await fetchServer('/instruments/prices/usd-mxn/refresh', { method: 'POST' })
+  return parseApiResponse(response, ExchangeRateSchema, 'No fue posible actualizar el tipo de cambio USD/MXN')
 }
 
 // ===================

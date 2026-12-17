@@ -22,6 +22,7 @@ type SelectInputProps = {
   required?: boolean
   disabled?: boolean
   onChange?: (value: string) => void
+  submitOnChange?: boolean
   className?: string
 }
 
@@ -35,6 +36,7 @@ export function SelectInput({
   required = false,
   disabled = false,
   onChange,
+  submitOnChange = false,
   className = '',
 }: SelectInputProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -51,6 +53,13 @@ export function SelectInput({
 
   const [open, setOpen] = useState(false)
   const position = useDropdownPosition(open, triggerRef, 248)
+  const previousValueRef = useRef(selectedValue)
+
+  useEffect(() => {
+    if (previousValueRef.current === selectedValue) return
+    previousValueRef.current = selectedValue
+    if (submitOnChange) containerRef.current?.closest('form')?.requestSubmit()
+  }, [selectedValue, submitOnChange])
 
   useEffect(() => {
     if (!open) {

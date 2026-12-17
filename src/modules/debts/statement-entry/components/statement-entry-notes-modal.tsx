@@ -29,7 +29,7 @@ export function StatementEntryNotesModal({
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-sm" onMouseDown={onClose} onClick={(event) => event.stopPropagation()}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-sm" onMouseDown={onClose} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
       <section role="dialog" aria-modal="true" aria-labelledby={`entry-notes-title-${entry.entryId}`} onMouseDown={(event) => event.stopPropagation()} className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-background shadow-2xl">
         <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="flex min-w-0 items-start gap-3">
@@ -44,7 +44,7 @@ export function StatementEntryNotesModal({
         <form action={action}>
           <input type="hidden" name="entryId" value={entry.entryId} />
           <div className="space-y-3 px-6 py-5">
-            <label htmlFor={`entry-notes-${entry.entryId}`} className="block text-xs font-medium text-text-muted">Nota</label>
+            <label htmlFor={`entry-notes-${entry.entryId}`} className="block text-sm font-semibold text-foreground">Nota</label>
             <textarea id={`entry-notes-${entry.entryId}`} name="notes" defaultValue={entry.notes ?? ''} placeholder="Escribe una nota..." rows={5} className="w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm leading-6 text-foreground outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/[0.08]" />
             {state.message && !state.success && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600">{state.message}</p>}
           </div>

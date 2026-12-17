@@ -10,60 +10,47 @@ import { normalizeRequiredNumber } from '@/core/utils/form-data'
 import type { Instrument } from '@/modules/trading/instrument/schemas/instrument.schema'
 import { updateTradeAction } from '@/modules/trading/trade/actions/trade.actions'
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
-import type { UserTradingAccount } from '@/modules/trading/user-trading-account/schemas/user-trading-account.schema'
+import { DEFAULT_TRANSACTION_COMMISSION_RATE } from '@/modules/trading/trade/utils/trade-commission'
 import { DateInput } from '@/shared/inputs/date-input'
 import { NumberInput } from '@/shared/inputs/number-input'
 import { MoneyInput } from '@/shared/inputs/money-input'
 import { SearchableSelectInput } from '@/shared/inputs/searchable-select-input'
 
 type TradeEditModalProps = {
-  userTradingAccounts: UserTradingAccount[]
   instruments: Instrument[]
   trade: Trade
   onClose: () => void
 }
 
-function calculateCommission(quantity: string, price: string, rate: string) {
+function calculateCommission(quantity: string, price: string) {
   const parsedQuantity = Number(quantity)
   const parsedPrice = Number(price)
-  const parsedRate = Number(rate)
 
   if (
     !Number.isFinite(parsedQuantity) ||
     !Number.isFinite(parsedPrice) ||
-    !Number.isFinite(parsedRate) ||
     parsedQuantity <= 0 ||
-    parsedPrice <= 0 ||
-    parsedRate < 0
+    parsedPrice <= 0
   ) {
     return ''
   }
 
-  return (parsedQuantity * parsedPrice * (parsedRate / 100)).toFixed(8)
+  return (parsedQuantity * parsedPrice * (DEFAULT_TRANSACTION_COMMISSION_RATE / 100)).toFixed(8)
 }
 
 export function TradeEditModal({
-  userTradingAccounts,
   instruments,
   trade,
   onClose,
 }: TradeEditModalProps) {
   const router = useRouter()
 
-  const [userTradingAccountId, setUserTradingAccountId] = useState(
-    trade.userTradingAccountId,
-  )
-
   const [instrumentId, setInstrumentId] = useState(trade.instrumentId)
 
   const [quantity, setQuantity] = useState(trade.quantity.toString())
 
-  const [purchasePrice, setPurchasePrice] = useState(
-    trade.purchasePrice.toString(),
-  )
-
-  const [purchaseCommissionRate, setPurchaseCommissionRate] = useState(
-    trade.purchaseCommissionRate.toString(),
+  const [purchasePricePerShare, setPurchasePricePerShare] = useState(
+    trade.purchasePricePerShare.toString(),
   )
 
   const [purchaseCommission, setPurchaseCommission] = useState(
@@ -76,61 +63,28 @@ export function TradeEditModal({
   const [error, setError] = useState<string | null>(null)
 
   const compatibleInstruments = useMemo(() => {
-    const account = userTradingAccounts.find(
-      (item) => item.userTradingAccountId === userTradingAccountId,
-    )
-
-    if (!account) {
-      return []
-    }
-
-    return instruments.filter(
-      (instrument) => instrument.currencyId === account.currencyId,
-    )
-  }, [instruments, userTradingAccountId, userTradingAccounts])
+    return instruments.filter((instrument) => instrument.market === trade.market)
+  }, [instruments, trade.market])
 
   const updateCalculatedCommission = (
     nextQuantity: string,
     nextPrice: string,
-    nextRate: string,
   ) => {
     setPurchaseCommission(
-      calculateCommission(nextQuantity, nextPrice, nextRate),
+      calculateCommission(nextQuantity, nextPrice),
     )
   }
 
   const handleQuantityChange = (value: string) => {
     setQuantity(value)
 
-    updateCalculatedCommission(value, purchasePrice, purchaseCommissionRate)
+    updateCalculatedCommission(value, purchasePricePerShare)
   }
 
   const handlePriceChange = (value: string) => {
-    setPurchasePrice(value)
+    setPurchasePricePerShare(value)
 
-    updateCalculatedCommission(quantity, value, purchaseCommissionRate)
-  }
-
-  const handleCommissionRateChange = (value: string) => {
-    setPurchaseCommissionRate(value)
-
-    updateCalculatedCommission(quantity, purchasePrice, value)
-  }
-
-  const handleAccountChange = (value: string) => {
-    const nextAccountId = Number(value)
-
-    setUserTradingAccountId(nextAccountId)
-
-    const account = userTradingAccounts.find(
-      (item) => item.userTradingAccountId === nextAccountId,
-    )
-
-    const firstInstrument = instruments.find(
-      (instrument) => instrument.currencyId === account?.currencyId,
-    )
-
-    setInstrumentId(firstInstrument?.instrumentId ?? 0)
+    updateCalculatedCommission(quantity, value)
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -141,12 +95,10 @@ export function TradeEditModal({
 
     try {
       const result = await updateTradeAction(trade.tradeId, {
-        userTradingAccountId,
         instrumentId,
         quantity: normalizeRequiredNumber(quantity),
-        purchasePrice: normalizeRequiredNumber(purchasePrice),
+        purchasePricePerShare: normalizeRequiredNumber(purchasePricePerShare),
         purchaseCommission: normalizeRequiredNumber(purchaseCommission),
-        purchaseCommissionRate: normalizeRequiredNumber(purchaseCommissionRate),
         purchaseDate,
       })
 
@@ -162,11 +114,6 @@ export function TradeEditModal({
       setPending(false)
     }
   }
-
-  const accountOptions = userTradingAccounts.map((account) => ({
-    value: account.userTradingAccountId,
-    label: `${account.institution} · ${account.name}`,
-  }))
 
   const instrumentOptions = compatibleInstruments.map((instrument) => ({
     value: instrument.instrumentId,
@@ -201,30 +148,8 @@ export function TradeEditModal({
         <form noValidate onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
             <label
-              htmlFor="trade-edit-account"
-              className="mb-2 block text-sm font-medium text-foreground"
-            >
-              Cuenta
-            </label>
-
-            <SearchableSelectInput
-              id="trade-edit-account"
-              name="trade-account"
-              options={accountOptions}
-              value={String(userTradingAccountId)}
-              onChange={handleAccountChange}
-              placeholder="Seleccionar cuenta..."
-              searchPlaceholder="Buscar cuenta..."
-              emptyMessage="No se encontraron cuentas."
-              disabled={pending}
-              required
-            />
-          </div>
-
-          <div>
-            <label
               htmlFor="trade-edit-instrument"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Instrumento
             </label>
@@ -237,7 +162,7 @@ export function TradeEditModal({
               onChange={(value) => setInstrumentId(Number(value))}
               placeholder="Seleccionar instrumento..."
               searchPlaceholder="Buscar instrumento..."
-              emptyMessage="No hay instrumentos compatibles con la moneda de la cuenta."
+              emptyMessage="No hay instrumentos registrados para este mercado."
               disabled={pending || compatibleInstruments.length === 0}
               required
             />
@@ -247,7 +172,7 @@ export function TradeEditModal({
             <div>
               <label
                 htmlFor="trade-edit-quantity"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Cantidad
               </label>
@@ -266,18 +191,18 @@ export function TradeEditModal({
 
             <div>
               <label
-                htmlFor="trade-edit-price"
-                className="mb-2 block text-sm font-medium text-foreground"
+                htmlFor="trade-edit-unit-price"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
-                Precio de compra
+                Precio de compra por acción
               </label>
 
               <MoneyInput
-                id="trade-edit-price"
-                name="purchasePrice"
+                id="trade-edit-unit-price"
+                name="purchasePricePerShare"
                 min={0.00000001}
                 step={0.00000001}
-                value={purchasePrice}
+                value={purchasePricePerShare}
                 onChange={handlePriceChange}
                 disabled={pending}
                 required
@@ -285,13 +210,13 @@ export function TradeEditModal({
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="max-w-md">
             <div>
               <label
                 htmlFor="trade-edit-commission"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
-                Comisión
+                Comisión pagada
               </label>
 
               <MoneyInput
@@ -306,35 +231,15 @@ export function TradeEditModal({
               />
 
               <p className="mt-2 text-xs text-text-muted">
-                Se calcula automáticamente, pero puedes corregirla.
+                Estimada al {DEFAULT_TRANSACTION_COMMISSION_RATE}% del valor de compra; ajusta el importe al que cobró GBM.
               </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="trade-edit-rate"
-                className="mb-2 block text-sm font-medium text-foreground"
-              >
-                Comisión %
-              </label>
-
-              <NumberInput
-                id="trade-edit-rate"
-                name="purchaseCommissionRate"
-                min={0}
-                step={0.0001}
-                value={purchaseCommissionRate}
-                onChange={handleCommissionRateChange}
-                disabled={pending}
-                required
-              />
             </div>
           </div>
 
           <div>
             <label
               htmlFor="trade-edit-date"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Fecha de compra
             </label>
@@ -368,7 +273,6 @@ export function TradeEditModal({
               type="submit"
               disabled={
                 pending ||
-                userTradingAccountId === 0 ||
                 instrumentId === 0 ||
                 compatibleInstruments.length === 0
               }

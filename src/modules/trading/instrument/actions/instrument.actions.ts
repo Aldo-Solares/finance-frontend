@@ -17,6 +17,9 @@ import {
 import {
   createInstrument,
   deleteInstrument,
+  refreshAllInstrumentPrices,
+  refreshInstrumentPrice,
+  refreshUsdMxnRate,
   updateInstrument,
 } from '@/modules/trading/instrument/services/instrument.service'
 import { revalidatePath } from 'next/cache'
@@ -76,4 +79,31 @@ export async function deleteInstrumentAction(instrumentId: number) {
   await deleteInstrument(instrumentId)
 
   revalidatePath('/', 'layout')
+}
+
+export async function refreshInstrumentPriceAction(instrumentId: number) {
+  const instrument = await refreshInstrumentPrice(instrumentId)
+  revalidateTradingViews()
+  return instrument
+}
+
+export async function refreshAllInstrumentPricesAction() {
+  const refreshedCount = await refreshAllInstrumentPrices()
+  revalidateTradingViews()
+  return refreshedCount
+}
+
+export async function refreshUsdMxnRateAction() {
+  const rate = await refreshUsdMxnRate()
+  revalidateTradingViews()
+  return rate
+}
+
+function revalidateTradingViews() {
+  revalidatePath('/admin/instrument')
+  revalidatePath('/trading/trade')
+  revalidatePath('/trading/mx')
+  revalidatePath('/dashboard/usa')
+  revalidatePath('/dashboard/mexico')
+  revalidatePath('/main')
 }

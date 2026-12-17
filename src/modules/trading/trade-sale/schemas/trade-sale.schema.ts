@@ -6,7 +6,8 @@ import { requiredNumber, requiredString } from '@/core/utils/zod-helpers'
 
 export const TradeSaleSchema = z.object({
   tradeSaleId: z.number(),
-  tradeId: z.number(),
+  instrumentId: z.number(),
+  instrumentSymbol: z.string(),
 
   quantity: z.number(),
   salePrice: z.number(),
@@ -23,14 +24,22 @@ export const TradeSaleSchema = z.object({
   netAmount: z.number(),
   costBasis: z.number(),
   realizedProfit: z.number(),
+  allocations: z.array(z.object({
+    tradeId: z.number(),
+    purchaseDate: z.string(),
+    quantity: z.number(),
+    costBasis: z.number(),
+    saleCommission: z.number(),
+    realizedProfit: z.number(),
+  })),
 })
 
 export type TradeSale = z.infer<typeof TradeSaleSchema>
 
 export const CreateTradeSaleSchema = z.object({
-  tradeId: requiredNumber('La operación es obligatoria', 'La operación no es válida')
-    .int('La operación no es válida')
-    .positive('La operación no es válida'),
+  instrumentId: requiredNumber('El instrumento es obligatorio', 'El instrumento no es válido')
+    .int('El instrumento no es válido')
+    .positive('El instrumento no es válido'),
 
   quantity: requiredNumber('La cantidad es obligatoria', 'La cantidad debe ser válida')
     .positive('La cantidad debe ser mayor que cero'),

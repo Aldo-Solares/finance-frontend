@@ -6,10 +6,12 @@ import { fetchServer } from '@/core/api/api-server'
 import { parseApiResponse } from '@/core/api/api-response'
 import {
   StatementDateSuggestionSchema,
+  StatementNextPaymentSchema,
   StatementSchema,
   type CreateStatementRequest,
   type Statement,
   type StatementDateSuggestion,
+  type StatementNextPayment,
   type UpdateStatementRequest,
 } from '@/modules/debts/statement/schemas/statement.schema'
 
@@ -27,6 +29,11 @@ export async function findAllStatements(): Promise<Statement[]> {
     z.array(StatementSchema),
     'No fue posible obtener los estados de cuenta',
   )
+}
+
+export async function findStatementNextPayments(): Promise<StatementNextPayment[]> {
+  const response = await fetchServer('/statements/next-payments', { method: 'GET' })
+  return parseApiResponse(response, z.array(StatementNextPaymentSchema), 'No fue posible obtener los próximos pagos')
 }
 
 // ===================

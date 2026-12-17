@@ -10,6 +10,7 @@ import { RecordActionsComponent } from '@/shared/components/record-actions.compo
 type AdminCatalogItemProps = {
   title: string
   subtitle?: string
+  subtitleClassName?: string
   icon?: LucideIcon
   iconClassName?: string
   image?: {
@@ -21,12 +22,16 @@ type AdminCatalogItemProps = {
   editLabel: string
   deleteLabel: string
   onEdit: () => void
-  onDelete: () => void
+  onDelete?: () => void
+  onVisibilityToggle?: () => void
+  isVisible?: boolean
+  hideNotes?: boolean
 }
 
 export function AdminCatalogItem({
   title,
   subtitle,
+  subtitleClassName = 'mt-1 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted',
   icon: Icon,
   iconClassName = 'text-text-muted',
   image,
@@ -35,6 +40,9 @@ export function AdminCatalogItem({
   deleteLabel,
   onEdit,
   onDelete,
+  onVisibilityToggle,
+  isVisible,
+  hideNotes,
 }: AdminCatalogItemProps) {
   return (
     <article className="min-w-0 rounded-[1.5rem] border border-border bg-background p-5 transition-all duration-300 hover:border-primary/20 hover:shadow-sm">
@@ -58,11 +66,13 @@ export function AdminCatalogItem({
           </div>
 
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-foreground">
-              {title}
-            </h3>
+            <div className="flex min-w-0 items-center gap-2">
+              <h3 className="truncate text-sm font-semibold text-foreground">
+                {title}
+              </h3>
+            </div>
             {subtitle && (
-              <p className="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">
+              <p className={subtitleClassName}>
                 {subtitle}
               </p>
             )}
@@ -74,6 +84,9 @@ export function AdminCatalogItem({
           deleteLabel={deleteLabel}
           onEdit={onEdit}
           onDelete={onDelete}
+          onVisibilityToggle={onVisibilityToggle}
+          isVisible={isVisible}
+          hideNotes={hideNotes}
         />
       </div>
 

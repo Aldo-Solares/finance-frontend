@@ -78,7 +78,7 @@ export function ProfileImageCatalogEditModal({
             <div>
               <label
                 htmlFor="profileImageName"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Nombre
               </label>
@@ -104,7 +104,7 @@ export function ProfileImageCatalogEditModal({
             <div>
               <label
                 htmlFor="profileImageFileName"
-                className="mb-2 block text-xs font-medium text-text-muted"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Nombre del archivo PNG
               </label>

@@ -11,7 +11,6 @@ type NumberInputProps = {
   max?: number
   step?: number | string
   placeholder?: string
-  prefix?: string
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
@@ -28,7 +27,6 @@ export function NumberInput({
   max,
   step,
   placeholder,
-  prefix,
   required = false,
   disabled = false,
   readOnly = false,
@@ -37,12 +35,6 @@ export function NumberInput({
 }: NumberInputProps) {
   return (
     <div className="relative">
-      {prefix && (
-        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-text-muted">
-          {prefix}
-        </span>
-      )}
-
       <input
         id={id}
         name={name}
@@ -67,7 +59,6 @@ export function NumberInput({
           '[appearance:textfield]',
           '[&::-webkit-inner-spin-button]:appearance-none',
           '[&::-webkit-outer-spin-button]:appearance-none',
-          prefix ? 'pl-8' : '',
           className,
         ].join(' ')}
       />

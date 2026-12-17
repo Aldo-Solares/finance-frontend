@@ -21,26 +21,24 @@ export type TradeStatus = z.infer<typeof TradeStatusSchema>
 export const TradeSchema = z.object({
   tradeId: z.number(),
 
-  userTradingAccountId: z.number(),
-
-  tradingAccountId: z.number(),
-  tradingAccountName: z.string(),
-
   instrumentId: z.number(),
   instrumentSymbol: z.string(),
   instrumentName: z.string(),
 
   currency: z.string(),
+  market: z.enum(['US', 'MX']),
+  imagePath: z.string().nullable(),
+  currentPrice: z.number().nullable(),
+  priceUpdatedAt: z.string().nullable(),
+  currentValue: z.number().nullable(),
+  projectedProfit: z.number().nullable(),
+  projectedProfitRate: z.number().nullable(),
 
   quantity: z.number(),
 
-  purchasePrice: z.number(),
+  purchasePricePerShare: z.number(),
 
   purchaseCommission: z.number(),
-  purchaseCommissionRate: z.number(),
-
-  expectedPurchaseCommission: z.number(),
-  purchaseCommissionValid: z.boolean(),
 
   purchaseDate: z.string(),
 
@@ -68,13 +66,6 @@ export type Trade = z.infer<typeof TradeSchema>
 // ===================
 
 export const CreateTradeSchema = z.object({
-  userTradingAccountId: requiredNumber(
-    'Selecciona una cuenta de trading',
-    'La cuenta de trading no es válida',
-  )
-    .int('La cuenta de trading no es válida')
-    .positive('La cuenta de trading no es válida'),
-
   instrumentId: requiredNumber(
     'Selecciona un instrumento',
     'El instrumento no es válido',
@@ -85,20 +76,15 @@ export const CreateTradeSchema = z.object({
   quantity: requiredNumber('La cantidad es obligatoria', 'La cantidad debe ser válida')
     .positive('La cantidad debe ser mayor que cero'),
 
-  purchasePrice: requiredNumber(
-    'El precio de compra es obligatorio',
-    'El precio de compra debe ser válido',
-  ).positive('El precio de compra debe ser mayor que cero'),
+  purchasePricePerShare: requiredNumber(
+    'El precio unitario de compra es obligatorio',
+    'El precio unitario debe ser válido',
+  ).positive('El precio unitario debe ser mayor que cero'),
 
   purchaseCommission: requiredNumber(
     'La comisión es obligatoria',
     'La comisión debe ser válida',
   ).min(0, 'La comisión no puede ser negativa'),
-  purchaseCommissionRate: requiredNumber(
-    'La tasa de comisión es obligatoria',
-    'La tasa de comisión debe ser válida',
-  ).min(0, 'La tasa de comisión no puede ser negativa'),
-
   purchaseDate: requiredString('La fecha de compra es obligatoria'),
 })
 
@@ -109,13 +95,6 @@ export type CreateTrade = z.infer<typeof CreateTradeSchema>
 // ===================
 
 export const UpdateTradeSchema = z.object({
-  userTradingAccountId: requiredNumber(
-    'Selecciona una cuenta de trading',
-    'La cuenta de trading no es válida',
-  )
-    .int('La cuenta de trading no es válida')
-    .positive('La cuenta de trading no es válida'),
-
   instrumentId: requiredNumber(
     'Selecciona un instrumento',
     'El instrumento no es válido',
@@ -126,20 +105,15 @@ export const UpdateTradeSchema = z.object({
   quantity: requiredNumber('La cantidad es obligatoria', 'La cantidad debe ser válida')
     .positive('La cantidad debe ser mayor que cero'),
 
-  purchasePrice: requiredNumber(
-    'El precio de compra es obligatorio',
-    'El precio de compra debe ser válido',
-  ).positive('El precio de compra debe ser mayor que cero'),
+  purchasePricePerShare: requiredNumber(
+    'El precio unitario de compra es obligatorio',
+    'El precio unitario debe ser válido',
+  ).positive('El precio unitario debe ser mayor que cero'),
 
   purchaseCommission: requiredNumber(
     'La comisión es obligatoria',
     'La comisión debe ser válida',
   ).min(0, 'La comisión no puede ser negativa'),
-  purchaseCommissionRate: requiredNumber(
-    'La tasa de comisión es obligatoria',
-    'La tasa de comisión debe ser válida',
-  ).min(0, 'La tasa de comisión no puede ser negativa'),
-
   purchaseDate: requiredString('La fecha de compra es obligatoria'),
 })
 

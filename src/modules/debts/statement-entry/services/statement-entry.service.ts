@@ -71,15 +71,11 @@ export async function findStatementEntriesByStatementId(
 // ===================
 
 export async function findStatementEntriesByDebtor(
-  debtor: string,
+  debtorId: number,
 ): Promise<StatementEntry[]> {
-  const response = await fetchServer(
-    `/statement-entries/debtor/${encodeURIComponent(debtor)
-}`,
-    {
-      method: 'GET',
-    },
-  )
+  const response = await fetchServer(`/statement-entries/debtor/${debtorId}`, {
+    method: 'GET',
+  })
 
   return parseApiResponse(
     response,
@@ -94,14 +90,11 @@ export async function findStatementEntriesByDebtor(
 
 export async function findStatementEntriesByStatementIdAndDebtor(
   statementId: number,
-  debtor: string,
+  debtorId: number,
 ): Promise<StatementEntry[]> {
   const response = await fetchServer(
-    `/statement-entries/statement/${statementId}/debtor/${encodeURIComponent(debtor)
-}`,
-    {
-      method: 'GET',
-    },
+    `/statement-entries/statement/${statementId}/debtor/${debtorId}`,
+    { method: 'GET' },
   )
 
   return parseApiResponse(
@@ -182,6 +175,14 @@ export async function markStatementEntryPaid(
     StatementEntrySchema,
     'No fue posible marcar el movimiento como pagado',
   )
+}
+
+export async function markStatementEntriesPaid(entryIds: number[]): Promise<number> {
+  const response = await fetchServer('/statement-entries/pay', {
+    method: 'PATCH',
+    body: JSON.stringify({ entryIds }),
+  })
+  return parseApiResponse(response, z.number().int().nonnegative(), 'No fue posible marcar los movimientos como pagados')
 }
 
 // ===================

@@ -17,13 +17,13 @@ export function TradeEmptyState({ canCreate, onCreate }: TradeEmptyStateProps) {
       </div>
 
       <h2 className="text-lg font-semibold text-foreground">
-        No tienes operaciones
+        Aún no registras compras
       </h2>
 
       <p className="mt-2 max-w-md text-sm leading-6 text-text-muted">
         {canCreate
-          ? 'Agrega una compra para comenzar a registrar tus operaciones de trading.'
-          : 'Necesitas una cuenta de trading y un instrumento disponibles para registrar una operación.'}
+          ? 'Registra una compra para seguir su costo, cotización y resultado.'
+          : 'No hay instrumentos disponibles en este mercado. Revisa el catálogo de instrumentos para habilitar alguno.'}
       </p>
 
       {canCreate && (

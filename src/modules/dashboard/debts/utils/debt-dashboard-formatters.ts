@@ -1,4 +1,7 @@
 // @/modules/dashboard/debts/utils/debt-dashboard-formatters.ts
+
+import { dashboardChartColors } from '@/modules/dashboard/shared/dashboard-chart-colors'
+
 const monthNames: Record<number, string> = {
   1: 'Enero',
   2: 'Febrero',
@@ -14,16 +17,7 @@ const monthNames: Record<number, string> = {
   12: 'Diciembre',
 }
 
-export const debtDashboardChartColors = [
-  '#b86f89',
-  '#7b8fc8',
-  '#65a98b',
-  '#d2a45c',
-  '#8b78be',
-  '#6e9ab3',
-  '#d78368',
-  '#7a9f50',
-]
+export const debtDashboardChartColors = dashboardChartColors
 
 export function formatDashboardMoney(value: number) {
   return new Intl.NumberFormat('es-MX', {
@@ -49,3 +43,4 @@ export function getDashboardPeriodLabel(year: number, month: number) {
 
   return `${monthNames[month] ?? month} ${year}`
 }
+

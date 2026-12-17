@@ -9,6 +9,7 @@ import {
   UserCardSchema,
   type CreateUserCardRequest,
   type UserCard,
+  type UpdateUserCardVisibilityRequest,
 } from '@/modules/debts/user-card/schemas/user-card.schema'
 
 // ===================
@@ -75,5 +76,21 @@ export async function deleteUserCard(userCardId: number): Promise<void> {
     response,
     z.null(),
     'No fue posible eliminar la tarjeta del usuario',
+  )
+}
+
+export async function updateUserCardVisibility(
+  userCardId: number,
+  request: UpdateUserCardVisibilityRequest,
+): Promise<UserCard> {
+  const response = await fetchServer(`/user-cards/${userCardId}/visibility`, {
+    method: 'PATCH',
+    body: JSON.stringify(request),
+  })
+
+  return parseApiResponse(
+    response,
+    UserCardSchema,
+    'No fue posible actualizar la visibilidad de la tarjeta',
   )
 }

@@ -14,6 +14,7 @@ export const CardSchema = z.object({
   cardName: z.string(),
   defaultMerchant: z.string().nullable().default(null),
   imagePath: z.string().nullable().optional().default(null),
+  available: z.boolean(),
 })
 
 // ===================
@@ -37,7 +38,7 @@ export const CreateCardRequestSchema = z.object({
   imagePath: z
     .string()
     .trim()
-    .regex(/^\/images\/cards\/[\p{L}\p{N}][\p{L}\p{N} ._-]*\.png$/u, 'Usa una ruta PNG dentro de /images/cards')
+    .regex(/^\/images\/cards\/(active|inactive)\/[\p{L}\p{N}][\p{L}\p{N} ._-]*\.png$/u, 'Usa una ruta PNG dentro de /images/cards/active o /images/cards/inactive')
     .max(255, 'La ruta de imagen es demasiado larga')
     .nullable(),
 })
@@ -63,9 +64,10 @@ export const UpdateCardRequestSchema = z.object({
   imagePath: z
     .string()
     .trim()
-    .regex(/^\/images\/cards\/[\p{L}\p{N}][\p{L}\p{N} ._-]*\.png$/u, 'Usa una ruta PNG dentro de /images/cards')
+    .regex(/^\/images\/cards\/(active|inactive)\/[\p{L}\p{N}][\p{L}\p{N} ._-]*\.png$/u, 'Usa una ruta PNG dentro de /images/cards/active o /images/cards/inactive')
     .max(255, 'La ruta de imagen es demasiado larga')
     .nullable(),
+  available: z.boolean(),
 })
 
 // ===================

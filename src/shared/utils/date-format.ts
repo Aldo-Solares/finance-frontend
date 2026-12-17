@@ -37,6 +37,23 @@ export function formatDisplayDate(value: string): string {
   ].join('-')
 }
 
+export function formatDisplayDateTime(
+  value: string,
+  dateStyle: 'short' | 'medium' = 'short',
+): string {
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+
+  return new Intl.DateTimeFormat('es-MX', {
+    dateStyle,
+    timeStyle: 'short',
+    timeZone: 'America/Mexico_City',
+  }).format(date)
+}
+
 export function getSpanishMonthNumber(value: string): number | null {
   const normalizedValue = value.trim().toUpperCase()
 

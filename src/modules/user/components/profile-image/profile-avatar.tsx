@@ -16,6 +16,7 @@ type ProfileAvatarProps = {
   size: 'sm' | 'md' | 'lg' | 'fill'
   shape?: 'circle' | 'rounded'
   fallback?: string
+  zoom?: boolean
 }
 
 const sizeClasses = {
@@ -29,7 +30,7 @@ const imageSizes = {
   sm: '56px',
   md: '80px',
   lg: '112px',
-  fill: '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 20vw',
+  fill: '88px',
 } as const
 
 const shapeClasses = {
@@ -43,6 +44,7 @@ export function ProfileAvatar({
   size,
   shape = 'circle',
   fallback,
+  zoom = false,
 }: ProfileAvatarProps) {
   const backgroundClass = PROFILE_IMAGE_BACKGROUND_CLASSES[background]
   const [imageFailed, setImageFailed] = useState(false)
@@ -62,9 +64,8 @@ export function ProfileAvatar({
           src={profileImage.imagePath}
           alt={profileImage.name}
           fill
-          unoptimized
           sizes={imageSizes[size]}
-          className="object-contain"
+          className={zoom ? 'scale-110 object-contain' : 'object-contain'}
           onError={() => setImageFailed(true)}
         />
       ) : (

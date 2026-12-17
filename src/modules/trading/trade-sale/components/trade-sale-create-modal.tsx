@@ -8,16 +8,15 @@ import { useEffect, useState } from 'react'
 
 import { normalizeRequiredNumber } from '@/core/utils/form-data'
 import { createTradeSaleAction } from '@/modules/trading/trade-sale/actions/trade-sale.actions'
+import { DEFAULT_TRANSACTION_COMMISSION_RATE } from '@/modules/trading/trade/utils/trade-commission'
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
-import {
-  DateInput,
-  getLocalDateInputValue,
-} from '@/shared/inputs/date-input'
+import { DateInput, getMexicoCityDateInputValue } from '@/shared/inputs/date-input'
 import { NumberInput } from '@/shared/inputs/number-input'
 import { MoneyInput } from '@/shared/inputs/money-input'
 
 type TradeSaleCreateModalProps = {
   trade: Trade
+  availableQuantity: number
   onClose: () => void
 }
 
@@ -42,18 +41,21 @@ function calculateCommission(quantity: string, price: string, rate: string) {
 
 export function TradeSaleCreateModal({
   trade,
+  availableQuantity,
   onClose,
 }: TradeSaleCreateModalProps) {
   const router = useRouter()
 
   const [quantity, setQuantity] = useState('')
   const [salePrice, setSalePrice] = useState('')
-  const [commissionRate, setCommissionRate] = useState('0.25')
+  const [commissionRate, setCommissionRate] = useState(
+    String(DEFAULT_TRANSACTION_COMMISSION_RATE),
+  )
   const [commission, setCommission] = useState('')
   const [saleDate, setSaleDate] = useState('')
 
   useEffect(() => {
-    setSaleDate(getLocalDateInputValue())
+    setSaleDate(getMexicoCityDateInputValue())
   }, [])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -85,7 +87,7 @@ export function TradeSaleCreateModal({
   }
 
   const handleMaxQuantity = () => {
-    const value = trade.remainingQuantity.toString()
+    const value = availableQuantity.toString()
 
     setQuantity(value)
 
@@ -95,12 +97,19 @@ export function TradeSaleCreateModal({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (Number(quantity) > availableQuantity + 0.00000001) {
+      setError(
+        `Solo tienes ${availableQuantity} acciones disponibles para vender.`,
+      )
+      return
+    }
+
     setPending(true)
     setError(null)
 
     try {
       const result = await createTradeSaleAction({
-        tradeId: trade.tradeId,
+        instrumentId: trade.instrumentId,
         quantity: normalizeRequiredNumber(quantity),
         salePrice: normalizeRequiredNumber(salePrice),
         commission: normalizeRequiredNumber(commission),
@@ -131,7 +140,8 @@ export function TradeSaleCreateModal({
             </h2>
 
             <p className="mt-1 text-sm text-text-muted">
-              {trade.instrumentSymbol} · {trade.remainingQuantity} disponibles
+              {trade.instrumentSymbol} · {availableQuantity} disponibles en
+              total
             </p>
           </div>
 
@@ -151,7 +161,7 @@ export function TradeSaleCreateModal({
             <div className="mb-2 flex items-center justify-between gap-3">
               <label
                 htmlFor="trade-sale-create-quantity"
-                className="block text-sm font-medium text-foreground"
+                className="block text-sm font-semibold text-foreground"
               >
                 Cantidad a vender
               </label>
@@ -170,7 +180,7 @@ export function TradeSaleCreateModal({
               id="trade-sale-create-quantity"
               name="quantity"
               min={0.00000001}
-              max={trade.remainingQuantity}
+              max={availableQuantity}
               step={0.00000001}
               value={quantity}
               onChange={handleQuantityChange}
@@ -179,14 +189,15 @@ export function TradeSaleCreateModal({
             />
 
             <p className="mt-2 text-xs text-text-muted">
-              Disponible: {trade.remainingQuantity}
+              Disponible: {availableQuantity}. La venta se asignará primero a
+              las compras más antiguas.
             </p>
           </div>
 
           <div>
             <label
               htmlFor="trade-sale-create-price"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Precio de venta
             </label>
@@ -207,7 +218,7 @@ export function TradeSaleCreateModal({
             <div>
               <label
                 htmlFor="trade-sale-create-commission"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comisión
               </label>
@@ -231,7 +242,7 @@ export function TradeSaleCreateModal({
             <div>
               <label
                 htmlFor="trade-sale-create-commission-rate"
-                className="mb-2 block text-sm font-medium text-foreground"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Comisión %
               </label>
@@ -252,7 +263,7 @@ export function TradeSaleCreateModal({
           <div>
             <label
               htmlFor="trade-sale-create-date"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-sm font-semibold text-foreground"
             >
               Fecha de venta
             </label>
@@ -285,7 +296,7 @@ export function TradeSaleCreateModal({
             <button
               type="submit"
               disabled={pending}
-              className="h-10 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-black dark:hover:bg-emerald-400"
+              className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? 'Guardando...' : 'Registrar venta'}
             </button>

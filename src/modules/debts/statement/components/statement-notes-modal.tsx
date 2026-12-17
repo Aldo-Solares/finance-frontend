@@ -46,7 +46,7 @@ export function StatementNotesModal({
         <form action={action}>
           <input type="hidden" name="statementId" value={statement.statementId} />
           <div className="space-y-3 px-6 py-5">
-            <label htmlFor={`statement-notes-${statement.statementId}`} className="block text-xs font-medium text-text-muted">Nota</label>
+            <label htmlFor={`statement-notes-${statement.statementId}`} className="block text-sm font-semibold text-foreground">Nota</label>
             <textarea id={`statement-notes-${statement.statementId}`} name="notes" defaultValue={statement.notes ?? ''} placeholder="Escribe una nota..." rows={5} className="w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm leading-6 text-foreground outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/[0.08]" />
             {state.message && !state.success && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600">{state.message}</p>}
           </div>

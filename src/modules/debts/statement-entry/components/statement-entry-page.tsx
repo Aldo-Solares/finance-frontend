@@ -19,13 +19,13 @@ import {
 } from '@/modules/debts/statement-entry/actions/statement-entry.actions'
 
 import type { Concept } from '@/modules/debts/concept/schemas/concept.schema'
+import type { Debtor } from '@/modules/debts/debtor/schemas/debtor.schema'
 import type { StatementEntry } from '@/modules/debts/statement-entry/schemas/statement-entry.schema'
 import type { Statement } from '@/modules/debts/statement/schemas/statement.schema'
 
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
 import { DateDisplayComponent } from '@/shared/components/date-display.component'
 import { HeroComponent } from '@/shared/components/hero-component'
-import { Pagination } from '@/shared/filters/pagination'
 import { DeleteModal } from '@/shared/modals/delete-modal'
 
 import { StatementEntryCreateModal } from './statement-entry-create-modal'
@@ -44,16 +44,18 @@ type StatementEntryPageProps = {
   cardImagePath?: string | null
   entries: StatementEntry[]
   concepts: Concept[]
+  debtorCatalog: Debtor[]
+  initialDebtorId?: number
   canExport: boolean
 }
-
-const PAGE_SIZE = 10
 
 export function StatementEntryPage({
   statement,
   cardImagePath,
   entries,
   concepts,
+  debtorCatalog,
+  initialDebtorId,
   canExport,
 }: StatementEntryPageProps) {
   const router = useRouter()
@@ -73,7 +75,11 @@ export function StatementEntryPage({
 
   const [conceptFilter, setConceptFilter] = useState('ALL')
 
-  const [debtorFilter, setDebtorFilter] = useState('ALL')
+  const [debtorFilter, setDebtorFilter] = useState(
+    initialDebtorId !== undefined && entries.some((entry) => entry.debtorId === initialDebtorId)
+      ? String(initialDebtorId)
+      : 'ALL',
+  )
 
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL')
 
@@ -83,13 +89,13 @@ export function StatementEntryPage({
 
   const [dateSort, setDateSort] = useState<DateSort>('NEWEST')
 
-  const [currentPage, setCurrentPage] = useState(1)
-
   const debtors = useMemo(
-    () =>
-      Array.from(new Set(entries.map((entry) => entry.debtor))).sort((a, b) =>
-        a.localeCompare(b, 'es-MX'),
-      ),
+    () => Array.from(
+      new Map(entries.map((entry) => [entry.debtorId, {
+        debtorId: entry.debtorId,
+        name: entry.debtorName,
+      }])).values(),
+    ).sort((a, b) => a.name.localeCompare(b.name, 'es-MX')),
     [entries],
   )
 
@@ -103,7 +109,7 @@ export function StatementEntryPage({
           return false
         }
 
-        if (debtorFilter !== 'ALL' && entry.debtor !== debtorFilter) {
+        if (debtorFilter !== 'ALL' && String(entry.debtorId) !== debtorFilter) {
           return false
         }
 
@@ -164,14 +170,6 @@ export function StatementEntryPage({
     [filteredEntries],
   )
 
-  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE))
-
-  const paginatedEntries = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE
-
-    return filteredEntries.slice(start, start + PAGE_SIZE)
-  }, [filteredEntries, currentPage])
-
   const hasActiveFilters =
     conceptFilter !== 'ALL' ||
     debtorFilter !== 'ALL' ||
@@ -187,32 +185,26 @@ export function StatementEntryPage({
     setRecurringFilter('ALL')
     setMsiFilter('ALL')
     setDateSort('NEWEST')
-    setCurrentPage(1)
   }
 
   const handleConceptChange = (value: string) => {
     setConceptFilter(value)
-    setCurrentPage(1)
   }
 
   const handleDebtorChange = (value: string) => {
     setDebtorFilter(value)
-    setCurrentPage(1)
   }
 
   const handlePaymentChange = (value: PaymentFilter) => {
     setPaymentFilter(value)
-    setCurrentPage(1)
   }
 
   const handleMsiChange = (value: MsiFilter) => {
     setMsiFilter(value)
-    setCurrentPage(1)
   }
 
   const handleDateSortChange = (value: DateSort) => {
     setDateSort(value)
-    setCurrentPage(1)
   }
 
   const handleConfirmDelete = async () => {
@@ -298,8 +290,8 @@ export function StatementEntryPage({
     "
               >
                 <span className="text-text-muted">
-                  Periodo
-                  <strong className="font-medium text-foreground">
+                  Periodo:
+                  <strong className="font-medium text-foreground ml-1">
                     <DateDisplayComponent value={statement.periodStart} />
                   </strong>
                   <span className="mx-1">–</span>
@@ -311,7 +303,7 @@ export function StatementEntryPage({
                 <span className="hidden h-4 w-px bg-border sm:block" />
 
                 <span className="text-text-muted">
-                  Fecha de pago{' '}
+                  Fecha de pago:
                   <strong className="ml-1 font-medium text-foreground">
                     <DateDisplayComponent value={statement.paymentDate} />
                   </strong>
@@ -394,44 +386,34 @@ export function StatementEntryPage({
                   Limpiar filtros
                 </button>
               )}
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
             </div>
           </div>
 
-          {paginatedEntries.length > 0 ? (
-            <>
-              <StatementEntryTable
-                entries={paginatedEntries}
-                filteredCount={filteredEntries.length}
-                totalAmount={total}
-                pendingAmount={pendingTotal}
-                concepts={concepts}
-                debtors={debtors}
-                conceptFilter={conceptFilter}
-                debtorFilter={debtorFilter}
-                paymentFilter={paymentFilter}
-                recurringFilter={recurringFilter}
-                msiFilter={msiFilter}
-                dateSort={dateSort}
-                onConceptChange={handleConceptChange}
-                onDebtorChange={handleDebtorChange}
-                onPaymentChange={handlePaymentChange}
-                onRecurringChange={(value) => {
-                  setRecurringFilter(value)
-                  setCurrentPage(1)
-                }}
-                onMsiChange={handleMsiChange}
-                onDateSortChange={handleDateSortChange}
-                onSelect={setSelectedEntry}
-                onDelete={setDeleteEntry}
-                onMarkPaid={handleMarkEntryPaid}
-                markingPaidEntryId={markingPaidEntryId}
-              />
-            </>
+          {filteredEntries.length > 0 ? (
+            <StatementEntryTable
+              entries={filteredEntries}
+              filteredCount={filteredEntries.length}
+              totalAmount={total}
+              pendingAmount={pendingTotal}
+              concepts={concepts}
+              debtors={debtors}
+              conceptFilter={conceptFilter}
+              debtorFilter={debtorFilter}
+              paymentFilter={paymentFilter}
+              recurringFilter={recurringFilter}
+              msiFilter={msiFilter}
+              dateSort={dateSort}
+              onConceptChange={handleConceptChange}
+              onDebtorChange={handleDebtorChange}
+              onPaymentChange={handlePaymentChange}
+              onRecurringChange={setRecurringFilter}
+              onMsiChange={handleMsiChange}
+              onDateSortChange={handleDateSortChange}
+              onSelect={setSelectedEntry}
+              onDelete={setDeleteEntry}
+              onMarkPaid={handleMarkEntryPaid}
+              markingPaidEntryId={markingPaidEntryId}
+            />
           ) : (
             <EmptyFilteredState
               hasActiveFilters={hasActiveFilters}
@@ -446,6 +428,7 @@ export function StatementEntryPage({
           statementId={statement.statementId}
           defaultMerchant={statement.defaultMerchant}
           concepts={concepts}
+          debtors={debtorCatalog}
           onClose={() => setCreateOpen(false)}
         />
       )}
@@ -455,6 +438,7 @@ export function StatementEntryPage({
           entry={selectedEntry}
           defaultMerchant={statement.defaultMerchant}
           concepts={concepts}
+          debtors={debtorCatalog}
           onClose={() => setSelectedEntry(null)}
           onDelete={(entry) => {
             setSelectedEntry(null)

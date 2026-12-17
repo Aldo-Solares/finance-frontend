@@ -13,6 +13,8 @@ type TextInputProps = {
   value?: string
   defaultValue?: string
   placeholder?: string
+  maxLength?: number
+  list?: string
   autoComplete?: string
   required?: boolean
   disabled?: boolean
@@ -32,6 +34,8 @@ export function TextInput({
   value,
   defaultValue,
   placeholder,
+  maxLength,
+  list,
   autoComplete,
   required = false,
   disabled = false,
@@ -51,7 +55,7 @@ export function TextInput({
       {label && (
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-foreground"
+          className="block text-sm font-semibold text-foreground"
         >
           {label}
         </label>
@@ -72,6 +76,8 @@ export function TextInput({
           value={value}
           defaultValue={defaultValue}
           placeholder={placeholder}
+          maxLength={maxLength}
+          list={list}
           autoComplete={autoComplete}
           required={required}
           disabled={disabled}

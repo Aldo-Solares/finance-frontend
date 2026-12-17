@@ -14,6 +14,9 @@ export const UserSettingsSchema = z.object({
   statementCutoffReminder: z.boolean(),
   profileImageBackground: z.enum(PROFILE_IMAGE_BACKGROUNDS),
   darkMode: z.boolean(),
+  tradingUsEnabled: z.boolean(),
+  tradingMxEnabled: z.boolean(),
+  tradingDisplayCurrency: z.enum(['MXN', 'USD']),
 })
 
 export type UserSettings = z.infer<typeof UserSettingsSchema>
@@ -52,3 +55,18 @@ export const UpdateDarkModeRequestSchema = z.object({
 })
 
 export type UpdateDarkModeRequest = z.infer<typeof UpdateDarkModeRequestSchema>
+
+export const UpdateTradingMarketsRequestSchema = z.object({
+  tradingUsEnabled: z.boolean(),
+  tradingMxEnabled: z.boolean(),
+})
+
+export type UpdateTradingMarketsRequest = z.infer<typeof UpdateTradingMarketsRequestSchema>
+
+export const UpdateTradingDisplayCurrencyRequestSchema = z.object({
+  currency: z.enum(['MXN', 'USD']),
+})
+
+export type UpdateTradingDisplayCurrencyRequest = z.infer<
+  typeof UpdateTradingDisplayCurrencyRequestSchema
+>

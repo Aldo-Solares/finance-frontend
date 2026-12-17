@@ -2,24 +2,24 @@
 
 import Link from 'next/link'
 
-import { ArrowRight, Layers3, LockKeyhole, LogIn, Smartphone } from 'lucide-react'
+import { ArrowRight, ChartNoAxesCombined, Eye, Layers3, LogIn } from 'lucide-react'
 
 export function NotLoggedHeroInfo() {
   return (
     <div className="relative z-10 max-w-2xl">
       <div className="mb-7 inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-2 text-xs font-medium text-foreground">
         <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-        Finanzas personales, más simples
+        Deudas y trading, en un solo lugar
       </div>
 
       <h1 className="text-[clamp(3.5rem,6vw,6.5rem)] font-semibold leading-[0.9] tracking-[-0.065em] text-foreground">
-        Entiende tu dinero.
-        <span className="mt-3 block">Toma el control.</span>
+        Tus finanzas,
+        <span className="mt-3 block">con más claridad.</span>
       </h1>
 
       <p className="mt-8 max-w-xl text-base leading-7 text-text-muted sm:text-lg sm:leading-8">
-        Isha reúne tus tarjetas, estados de cuenta, deudas y movimientos en
-        un solo lugar para que tengas una visión clara de tus finanzas.
+        Organiza tarjetas y estados de cuenta, entiende tus gastos y lleva el
+        seguimiento de tus inversiones en México y Estados Unidos.
       </p>
 
       <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -46,39 +46,39 @@ export function NotLoggedHeroInfo() {
           </div>
 
           <p className="text-sm font-medium text-foreground">
-            Todo en un solo lugar
+            Deudas organizadas
           </p>
 
           <p className="mt-1.5 text-xs leading-5 text-text-muted">
-            Tus finanzas reunidas y organizadas.
+            Tarjetas, periodos, movimientos y MSI.
           </p>
         </div>
 
         <div className="border-l border-border px-5">
           <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-surface">
-            <LockKeyhole className="h-5 w-5 text-foreground" />
+            <Eye className="h-5 w-5 text-foreground" />
           </div>
 
           <p className="text-sm font-medium text-foreground">
-            Tus datos seguros
+            Tu historial intacto
           </p>
 
           <p className="mt-1.5 text-xs leading-5 text-text-muted">
-            Tu información siempre bajo control.
+            Oculta tarjetas sin borrar sus registros.
           </p>
         </div>
 
         <div className="border-l border-border pl-5">
           <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-surface">
-            <Smartphone className="h-5 w-5 text-foreground" />
+            <ChartNoAxesCombined className="h-5 w-5 text-foreground" />
           </div>
 
           <p className="text-sm font-medium text-foreground">
-            Desde cualquier lugar
+            Trading claro
           </p>
 
           <p className="mt-1.5 text-xs leading-5 text-text-muted">
-            Consulta tus finanzas cuando quieras.
+            Sigue compras, ventas y resultados netos.
           </p>
         </div>
       </div>

@@ -39,7 +39,6 @@ export async function createStatementAction(
 ): Promise<ActionState<Statement>> {
   const parsed = CreateStatementRequestSchema.safeParse({
     userCardId: normalizeRequiredNumber(formData.get('userCardId')),
-    periodStart: normalizeRequiredString(formData.get('periodStart')),
     periodEnd: normalizeRequiredString(formData.get('periodEnd')),
     paymentDate: normalizeRequiredString(formData.get('paymentDate')),
   })
@@ -75,7 +74,6 @@ export async function updateStatementAction(
 
   const parsed = UpdateStatementRequestSchema.safeParse({
     userCardId: normalizeRequiredNumber(formData.get('userCardId')),
-    periodStart: normalizeRequiredString(formData.get('periodStart')),
     periodEnd: normalizeRequiredString(formData.get('periodEnd')),
     paymentDate: normalizeRequiredString(formData.get('paymentDate')),
     notes: normalizeNullableString(formData.get('notes')),

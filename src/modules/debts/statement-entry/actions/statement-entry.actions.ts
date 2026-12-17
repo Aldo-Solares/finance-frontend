@@ -18,6 +18,7 @@ import {
   createStatementEntry,
   deleteStatementEntry,
   markStatementEntryPaid,
+  markStatementEntriesPaid,
   updateStatementEntry,
   updateStatementEntryNotes,
 } from '@/modules/debts/statement-entry/services/statement-entry.service'
@@ -38,7 +39,7 @@ export async function createStatementEntryAction(
   const parsed = CreateStatementEntryRequestSchema.safeParse({
     statementId: normalizeRequiredNumber(formData.get('statementId')),
     categoryId: normalizeRequiredNumber(formData.get('categoryId')),
-    debtor: formData.get('debtor'),
+    debtorId: normalizeRequiredNumber(formData.get('debtorId')),
     description: normalizeNullableString(formData.get('description')),
     merchant: normalizeNullableString(formData.get('merchant')),
     notes: normalizeNullableString(formData.get('notes')),
@@ -61,6 +62,8 @@ export async function createStatementEntryAction(
     const entry = await createStatementEntry(parsed.data)
 
     revalidatePath('/debts/statement')
+    revalidatePath(`/debts/statement/${entry.statementId}`)
+    revalidatePath('/debts/statement/[statementId]', 'page')
 
     return entry
   }, 'No fue posible crear el movimiento')
@@ -83,7 +86,7 @@ export async function updateStatementEntryAction(
   const parsed = UpdateStatementEntryRequestSchema.safeParse({
     statementId: normalizeRequiredNumber(formData.get('statementId')),
     categoryId: normalizeRequiredNumber(formData.get('categoryId')),
-    debtor: formData.get('debtor'),
+    debtorId: normalizeRequiredNumber(formData.get('debtorId')),
     description: normalizeNullableString(formData.get('description')),
     merchant: normalizeNullableString(formData.get('merchant')),
     notes: normalizeNullableString(formData.get('notes')),
@@ -93,6 +96,7 @@ export async function updateStatementEntryAction(
     isRecurring: formData.get('isRecurring') === 'true',
     monthlyPaymentNumber: normalizeNullableNumber(formData.get('monthlyPaymentNumber')),
     totalMonthlyPayments: normalizeNullableNumber(formData.get('totalMonthlyPayments')),
+    paidThroughInstallment: normalizeNullableNumber(formData.get('paidThroughInstallment')),
   })
 
   if (!parsed.success) {
@@ -106,6 +110,7 @@ export async function updateStatementEntryAction(
     const entry = await updateStatementEntry(entryId, parsed.data)
 
     revalidatePath('/debts/statement')
+    revalidatePath(`/debts/statement/${entry.statementId}`)
 
     return entry
   }, 'No fue posible actualizar el movimiento')
@@ -171,6 +176,31 @@ export async function markStatementEntryPaidAction(
         error instanceof Error
           ? error.message
           : 'No fue posible marcar el movimiento como pagado.',
+    }
+  }
+}
+
+export async function markStatementEntriesPaidAction(
+  entryIds: number[],
+): Promise<{ success: boolean; message: string; updatedCount?: number }> {
+  const validIds = [...new Set(entryIds)]
+  if (
+    validIds.length !== entryIds.length ||
+    validIds.length === 0 ||
+    validIds.length > 500 ||
+    validIds.some((id) => !Number.isInteger(id) || id <= 0)
+  ) {
+    return { success: false, message: 'La selección de movimientos no es válida.' }
+  }
+
+  try {
+    const updatedCount = await markStatementEntriesPaid(validIds)
+    revalidatePath('/debts/statement')
+    return { success: true, message: `${updatedCount} movimientos marcados como pagados.`, updatedCount }
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'No fue posible marcar los movimientos como pagados.',
     }
   }
 }

@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/charts/debt-dashboard-card-breakdown.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Link from 'next/link'
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
@@ -70,7 +71,7 @@ function CardDistribution({
         <div className="flex min-h-64 items-center justify-center">
           <div
             role="img"
-            aria-label={`Distribución de ${formatDashboardMoney(total)} entre ${cards.length} tarjetas`}
+            aria-label={`Distribución entre ${cards.length} tarjetas`}
             className={`relative ${expandedChartSize} shrink-0 rounded-full`}
             style={{
               background: slices.length
@@ -83,7 +84,7 @@ function CardDistribution({
                 Total gastado
               </span>
               <span className="mt-1 max-w-full truncate text-lg font-semibold tracking-tight text-foreground">
-                {formatDashboardMoney(total)}
+                <PrivateAmount>{formatDashboardMoney(total)}</PrivateAmount>
               </span>
               <span className="mt-1 text-xs text-text-muted">
                 {cards.length} tarjetas
@@ -94,7 +95,7 @@ function CardDistribution({
       ) : (
         <div
           role="img"
-          aria-label={`Distribución de ${formatDashboardMoney(total)} entre ${cards.length} tarjetas`}
+          aria-label={`Distribución entre ${cards.length} tarjetas`}
           className="relative size-40 shrink-0 rounded-full"
           style={{
             background: slices.length
@@ -107,7 +108,7 @@ function CardDistribution({
               Total
             </span>
             <span className="mt-0.5 max-w-full truncate text-sm font-semibold tracking-tight text-foreground">
-              {formatDashboardMoney(total)}
+              <PrivateAmount>{formatDashboardMoney(total)}</PrivateAmount>
             </span>
             <span className="mt-1 text-[10px] text-text-muted">
               {cards.length} tarjetas
@@ -163,7 +164,7 @@ function CardDistribution({
                     <span className="flex items-center gap-2 text-right tabular-nums">
                       <span>
                         <span className="block whitespace-nowrap text-sm font-semibold text-foreground">
-                          {formatDashboardMoney(card.totalExpenses)}
+                          <PrivateAmount>{formatDashboardMoney(card.totalExpenses)}</PrivateAmount>
                         </span>
                         <span className="block text-[11px] text-text-muted">
                           {share.toFixed(1)}% del total
@@ -198,7 +199,7 @@ function CardDistribution({
                     </span>
                     <span className="min-w-28 text-right tabular-nums">
                       <span className="block whitespace-nowrap text-sm font-semibold text-foreground">
-                        {formatDashboardMoney(card.totalExpenses)}
+                        <PrivateAmount>{formatDashboardMoney(card.totalExpenses)}</PrivateAmount>
                       </span>
                       <span className="block text-[11px] text-text-muted">
                         {share.toFixed(1)}% del total

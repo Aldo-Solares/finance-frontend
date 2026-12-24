@@ -2,7 +2,10 @@
 
 'use client'
 
-import { X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 
@@ -37,7 +40,11 @@ function calculateCommission(quantity: string, price: string) {
     return ''
   }
 
-  return (parsedQuantity * parsedPrice * (DEFAULT_TRANSACTION_COMMISSION_RATE / 100)).toFixed(8)
+  return (
+    parsedQuantity *
+    parsedPrice *
+    (DEFAULT_TRANSACTION_COMMISSION_RATE / 100)
+  ).toFixed(8)
 }
 
 export function TradeCreateModal({
@@ -47,7 +54,10 @@ export function TradeCreateModal({
 }: TradeCreateModalProps) {
   const router = useRouter()
 
-  const compatibleInstruments = useMemo(() => instruments.filter((item) => item.market === market), [instruments, market])
+  const compatibleInstruments = useMemo(
+    () => instruments.filter((item) => item.market === market),
+    [instruments, market],
+  )
 
   const [instrumentId, setInstrumentId] = useState(
     compatibleInstruments[0]?.instrumentId ?? 0,
@@ -59,7 +69,8 @@ export function TradeCreateModal({
   const [purchaseDate, setPurchaseDate] = useState('')
 
   useEffect(() => {
-    setPurchaseDate(getMexicoCityDateInputValue())
+    const frame = requestAnimationFrame(() => setPurchaseDate(getMexicoCityDateInputValue()))
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   const [pending, setPending] = useState(false)
@@ -69,9 +80,7 @@ export function TradeCreateModal({
     nextQuantity: string,
     nextPrice: string,
   ) => {
-    setPurchaseCommission(
-      calculateCommission(nextQuantity, nextPrice),
-    )
+    setPurchaseCommission(calculateCommission(nextQuantity, nextPrice))
   }
 
   const handleQuantityChange = (value: string) => {
@@ -120,38 +129,13 @@ export function TradeCreateModal({
   }))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
-      <div className="select-scrollbar max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-background shadow-xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Nueva compra
-            </h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              Registra la compra inicial de una posición.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={pending}
-            className="flex size-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label="Cerrar"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+    <FormWindow title="Nueva compra" description="Registra la compra inicial de una posición." mode="create" onClose={onClose}>
         <form noValidate onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
             <label
               htmlFor="trade-create-instrument"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Instrumento
-            </label>
+            >Instrumento <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <SearchableSelectInput
               id="trade-create-instrument"
@@ -172,9 +156,7 @@ export function TradeCreateModal({
               <label
                 htmlFor="trade-create-quantity"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Cantidad
-              </label>
+              >Cantidad <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <NumberInput
                 id="trade-create-quantity"
@@ -192,9 +174,7 @@ export function TradeCreateModal({
               <label
                 htmlFor="trade-create-unit-price"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Precio de compra por acción
-              </label>
+              >Precio de compra por acción <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <MoneyInput
                 id="trade-create-unit-price"
@@ -214,9 +194,7 @@ export function TradeCreateModal({
               <label
                 htmlFor="trade-create-commission"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Comisión pagada
-              </label>
+              >Comisión pagada <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <MoneyInput
                 id="trade-create-commission"
@@ -228,10 +206,6 @@ export function TradeCreateModal({
                 disabled={pending}
                 required
               />
-
-              <p className="mt-2 text-xs text-text-muted">
-                Estimada al {DEFAULT_TRANSACTION_COMMISSION_RATE}% del valor de compra; ajusta el importe al que cobró GBM.
-              </p>
             </div>
           </div>
 
@@ -239,9 +213,7 @@ export function TradeCreateModal({
             <label
               htmlFor="trade-create-date"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Fecha de compra
-            </label>
+            >Fecha de compra <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <DateInput
               id="trade-create-date"
@@ -252,11 +224,7 @@ export function TradeCreateModal({
             />
           </div>
 
-          {error && (
-            <p className="rounded-lg bg-primary-soft px-3 py-2 text-sm text-primary">
-              {error}
-            </p>
-          )}
+          {error && <FormErrorToast message={error} />}
 
           <div className="flex justify-end gap-3 border-t border-border pt-5">
             <button
@@ -281,7 +249,6 @@ export function TradeCreateModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }

@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/charts/debt-dashboard-concentration.component.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
 import type { DebtDashboardConcept } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
 import {
@@ -37,7 +38,7 @@ function CategoryList({
     >
       <div
         role="img"
-        aria-label={`Gasto por categoría: ${formatDashboardMoney(total)}`}
+        aria-label="Distribución del gasto por categoría"
         className={`${expanded ? 'size-52' : 'size-40'} relative shrink-0 rounded-full`}
         style={{ background: `conic-gradient(${slices.join(', ')})` }}
       >
@@ -46,7 +47,7 @@ function CategoryList({
             Total
           </span>
           <span className="mt-1 max-w-[8rem] truncate text-sm font-bold tabular-nums text-foreground">
-            {formatDashboardMoney(total)}
+            <PrivateAmount>{formatDashboardMoney(total)}</PrivateAmount>
           </span>
           <span className="mt-1 text-[10px] text-text-muted">
             {categories.length} categorías
@@ -73,7 +74,7 @@ function CategoryList({
                 {category.percentage.toFixed(1)}%
               </span>
               <span className="w-24 text-right text-xs font-semibold tabular-nums text-foreground">
-                {formatDashboardMoney(category.totalExpenses)}
+                <PrivateAmount>{formatDashboardMoney(category.totalExpenses)}</PrivateAmount>
               </span>
             </div>
             {expanded && (

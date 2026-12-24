@@ -1,6 +1,7 @@
 // @/modules/debts/statement-entry/components/statement-entry-metric-card.tsx
 
 import type { LucideIcon } from 'lucide-react'
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 
 type StatementEntryMetricCardProps = {
   icon: LucideIcon
@@ -22,7 +23,7 @@ export function StatementEntryMetricCard({
       <div className="min-w-0">
         <p className="text-[11px] font-medium text-text-muted">{label}</p>
         <p className="mt-1 truncate text-lg font-semibold tracking-tight tabular-nums text-foreground sm:text-xl">
-          {value}
+          <PrivateAmount>{value}</PrivateAmount>
         </p>
       </div>
     </article>

@@ -1,4 +1,5 @@
 // @/modules/dashboard/trading/components/trading-dashboard-realized-chart.component.tsx
+import { PrivateAmountTitle, PrivateAmount, PrivateSvgAmount } from '@/modules/user/components/private-amount.component'
 
 import { ChartNoAxesCombined } from 'lucide-react'
 
@@ -25,8 +26,8 @@ export function TradingDashboardRealizedChart({ dashboard }: Props) {
     return new Intl.DateTimeFormat('es-MX', { month: 'short' }).format(date).replace('.', '')
   })
   const max = Math.max(1, ...months.map((month) => Math.abs(month.realizedProfit)))
-  const baseY = 61
-  const maxBarHeight = 32
+  const baseY = 70
+  const maxBarHeight = 44
   const columnWidth = 102
   const chartWidth = columnWidth * months.length
 
@@ -45,7 +46,7 @@ export function TradingDashboardRealizedChart({ dashboard }: Props) {
         <div className="text-right">
           <p className="text-[10px] font-medium uppercase tracking-wide text-text-muted">Neto · últimos 6 meses</p>
           <p className={`mt-0.5 text-sm font-semibold tabular-nums ${sixMonthRealizedProfit >= 0 ? 'text-trading-positive' : 'text-trading-negative'}`}>
-            {money(sixMonthRealizedProfit, currency)}
+            <PrivateAmount>{money(sixMonthRealizedProfit, currency)}</PrivateAmount>
           </p>
         </div>
       </div>
@@ -53,9 +54,9 @@ export function TradingDashboardRealizedChart({ dashboard }: Props) {
       {!hasSales ? (
         <p className="px-5 py-9 text-center text-xs text-text-muted">Registra una venta para empezar a ver el rendimiento realizado.</p>
       ) : (
-        <div className="px-3 pb-3 pt-4 sm:px-5">
+        <div className="px-3 pb-4 pt-4 sm:px-5">
           <div className="overflow-x-auto">
-            <svg viewBox={`0 0 ${chartWidth} 120`} className="h-36 min-w-[520px] w-full" role="img" aria-label="Ganancia neta realizada por mes durante los últimos seis meses">
+            <svg viewBox={`0 0 ${chartWidth} 120`} className="h-48 min-w-[520px] w-full" role="img" aria-label="Ganancia neta realizada por mes durante los últimos seis meses">
               <line x1="8" x2={chartWidth - 8} y1={baseY} y2={baseY} stroke="var(--color-border)" strokeWidth="1" />
               {months.map((month, index) => {
                 const x = index * columnWidth + 20
@@ -67,10 +68,10 @@ export function TradingDashboardRealizedChart({ dashboard }: Props) {
                 return (
                   <g key={`${month.year}-${month.month}`}>
                     <rect x={x} y={y} width="62" height={height} rx="8" fill={color} opacity=".84">
-                      <title>{`${labels[index]} ${month.year}: ${money(value, currency)}`}</title>
+                      <PrivateAmountTitle>{`${labels[index]} ${month.year}: ${money(value, currency)}`}</PrivateAmountTitle>
                     </rect>
-                    <text x={x + 31} y={positive ? Math.max(13, y - 6) : y + height + 12} textAnchor="middle" fill="var(--color-text-muted)" fontSize="9">{value === 0 ? '—' : money(value, currency)}</text>
-                    <text x={x + 31} y="114" textAnchor="middle" fill="var(--color-text-muted)" fontSize="10">{labels[index]}</text>
+                    <PrivateSvgAmount x={x + 31} y={positive ? Math.max(13, y - 6) : y + height + 12} textAnchor="middle" fill="var(--color-text-muted)" fontSize="11">{value === 0 ? '—' : money(value, currency)}</PrivateSvgAmount>
+                    <text x={x + 31} y="114" textAnchor="middle" fill="var(--color-text-muted)" fontSize="12">{labels[index]}</text>
                   </g>
                 )
               })}

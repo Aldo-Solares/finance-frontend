@@ -2,6 +2,8 @@
 
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
@@ -64,19 +66,21 @@ function DebtorPaymentRow({
   const paying = payingDebtorId === debtor.debtorId
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2.5 transition-colors hover:bg-foreground/[0.025]">
-      <div className="min-w-0 flex-1">
-        <Link href={href} className="group inline-flex max-w-full items-center gap-1 truncate text-sm font-medium text-foreground transition hover:text-primary">
-          {debtor.debtorName}
-          <NavigationHint className="size-3.5" />
-        </Link>
-        <p className="text-xs text-text-muted">
-          {debtor.pendingEntries} {debtor.pendingEntries === 1 ? 'movimiento pendiente' : 'movimientos pendientes'}
-        </p>
-      </div>
-      <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-        {formatMoney(debtor.totalPending)}
-      </p>
+    <div className="relative z-10 flex min-w-0 items-center gap-2 rounded-xl transition-colors hover:bg-foreground/[0.025]">
+      <Link href={href} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-2.5 focus-visible:outline-2 focus-visible:outline-primary">
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-primary">
+            {debtor.debtorName}
+            <NavigationHint className="size-3.5" />
+          </span>
+          <span className="block text-xs text-text-muted">
+            {debtor.pendingEntries} {debtor.pendingEntries === 1 ? 'movimiento pendiente' : 'movimientos pendientes'}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+          <PrivateAmount>{formatMoney(debtor.totalPending)}</PrivateAmount>
+        </span>
+      </Link>
       <button
         type="button"
         disabled={pending}
@@ -141,7 +145,7 @@ function PaymentSummaryRow({
             {payment.pendingEntries} {payment.pendingEntries === 1 ? 'mov. pendiente' : 'movs. pendientes'}
           </span>
           <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
-            {formatMoney(payment.totalPending)}
+            <PrivateAmount>{formatMoney(payment.totalPending)}</PrivateAmount>
           </span>
         </div>
         <div className="grid min-w-0 grid-cols-2 gap-x-2">
@@ -156,7 +160,7 @@ function PaymentSummaryRow({
                 {debtor.debtorName}
               </span>
               <span className="shrink-0 text-[10px] font-medium tabular-nums text-foreground">
-                {formatMoney(debtor.totalPending)}
+                <PrivateAmount>{formatMoney(debtor.totalPending)}</PrivateAmount>
               </span>
               <NavigationHint className="size-3" />
             </Link>
@@ -212,7 +216,7 @@ export function StatementNextPayments({
         </div>
       )}
 
-      {error && <p role="alert" className="rounded-xl border border-trading-negative/20 bg-trading-negative-soft px-4 py-3 text-sm text-trading-negative">{error}</p>}
+      {error && <FormErrorToast message={error} />}
 
       {payments.length === 0 ? (
         <div className="flex min-h-32 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface/40 px-6 py-6 text-center">
@@ -239,11 +243,11 @@ export function StatementNextPayments({
           {payments.map((payment) => (
             <article
               key={payment.userCardId}
-              className="grid min-w-0 grid-cols-1 items-center gap-4 rounded-2xl border border-border bg-background p-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-6 sm:p-5"
+              className="relative grid min-w-0 grid-cols-1 items-center gap-4 rounded-2xl border border-border bg-background p-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-6 sm:p-5"
             >
               <Link
                 href={`/debts/statement/${payment.statementId}`}
-                className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl p-1 transition hover:bg-primary-soft/20"
+                className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl p-1 transition after:absolute after:inset-0 after:rounded-2xl hover:bg-primary-soft/20 focus-visible:outline-2 focus-visible:outline-primary"
                 aria-label={`Abrir estado de cuenta de ${payment.cardName}`}
               >
                 <CardArtwork
@@ -269,7 +273,7 @@ export function StatementNextPayments({
                       {payment.pendingEntries} {payment.pendingEntries === 1 ? 'movimiento pendiente' : 'movimientos pendientes'}
                     </span>
                     <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                      {formatMoney(payment.totalPending)}
+                      <PrivateAmount>{formatMoney(payment.totalPending)}</PrivateAmount>
                     </span>
                   </span>
                 </span>
@@ -289,7 +293,7 @@ export function StatementNextPayments({
               </div>
 
               <span className="sr-only">
-                {payment.pendingEntries} movimientos pendientes por {formatMoney(payment.totalPending)}
+                {payment.pendingEntries} movimientos pendientes por <PrivateAmount>{formatMoney(payment.totalPending)}</PrivateAmount>
               </span>
 
             </article>

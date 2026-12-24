@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -44,9 +46,7 @@ export async function createStatementAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ?? 'Los datos no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos no son válidos')
   }
 
   return withActionState(async () => {
@@ -80,9 +80,7 @@ export async function updateStatementAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ?? 'Los datos no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos no son válidos')
   }
 
   return withActionState(async () => {

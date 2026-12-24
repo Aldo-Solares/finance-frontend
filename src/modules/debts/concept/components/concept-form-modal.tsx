@@ -2,9 +2,13 @@
 
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+import { FieldLabel } from '@/shared/inputs/field-label.component'
 import { useActionState, useEffect, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { LoaderCircle, Plus, Save, X } from 'lucide-react'
+import { LoaderCircle, Plus, Save } from 'lucide-react'
 
 import type { ActionState } from '@/core/utils/action-state'
 import {
@@ -51,50 +55,14 @@ export function ConceptFormModal({ concept, onClose }: ConceptFormModalProps) {
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar modal"
-        className="absolute inset-0 bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {editing ? 'Editar categoría' : 'Nueva categoría'}
-            </h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              {editing
-                ? 'Actualiza el nombre de la categoría.'
-                : 'Agrega una nueva clasificación para tus movimientos.'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-muted hover:bg-surface hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
+    <FormWindow title={editing ? 'Editar categoría' : 'Nueva categoría'} description={editing ? 'Actualiza el nombre de la categoría.' : 'Agrega una nueva clasificación para tus movimientos.'} mode={editing ? 'edit' : 'create'} onClose={onClose}>
         <form noValidate action={action}>
           {editing && (
             <input type="hidden" name="categoryId" value={concept.categoryId} />
           )}
 
           <div className="p-6">
-            <label
-              htmlFor="name"
-              className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Nombre
-            </label>
+            <FieldLabel htmlFor="name" required>Nombre</FieldLabel>
 
             <div className="relative">
               <CategoryIconView
@@ -105,6 +73,7 @@ export function ConceptFormModal({ concept, onClose }: ConceptFormModalProps) {
               <input
                 id="name"
                 name="name"
+                required
                 type="text"
                 maxLength={100}
                 value={name}
@@ -114,11 +83,7 @@ export function ConceptFormModal({ concept, onClose }: ConceptFormModalProps) {
               />
             </div>
 
-            {!state.success && state.message && (
-              <div className="mt-4 rounded-xl border border-primary bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border bg-surface/60 px-6 py-4">
@@ -133,8 +98,7 @@ export function ConceptFormModal({ concept, onClose }: ConceptFormModalProps) {
             <ConceptSaveButton editing={editing} />
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }
 

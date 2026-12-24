@@ -1,6 +1,7 @@
 // @/modules/debts/statement-entry/components/statement-entry-item.tsx
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { Check, Clock3, LoaderCircle, Repeat2 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -136,7 +137,7 @@ export function StatementEntryItem({
 
       <td className="whitespace-nowrap px-4 py-3 text-right">
         <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
-          {formatMoney(entry.amount)}
+          <PrivateAmount>{formatMoney(entry.amount)}</PrivateAmount>
         </p>
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-center">

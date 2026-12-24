@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -52,13 +54,10 @@ export async function createStatementEntryAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos del movimiento no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos del movimiento no son válidos')
   }
 
-  return withActionState(async () => {
+  const result = await withActionState(async () => {
     const entry = await createStatementEntry(parsed.data)
 
     revalidatePath('/debts/statement')
@@ -67,6 +66,7 @@ export async function createStatementEntryAction(
 
     return entry
   }, 'No fue posible crear el movimiento')
+  return withDateFieldError(result)
 }
 
 // ===================
@@ -100,13 +100,10 @@ export async function updateStatementEntryAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos del movimiento no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos del movimiento no son válidos')
   }
 
-  return withActionState(async () => {
+  const result = await withActionState(async () => {
     const entry = await updateStatementEntry(entryId, parsed.data)
 
     revalidatePath('/debts/statement')
@@ -114,6 +111,14 @@ export async function updateStatementEntryAction(
 
     return entry
   }, 'No fue posible actualizar el movimiento')
+  return withDateFieldError(result)
+}
+
+function withDateFieldError<T>(result: ActionState<T>): ActionState<T> {
+  if (!result.success && result.message?.includes('fecha de compra debe estar dentro del periodo de corte')) {
+    return { ...result, fieldErrors: { date: result.message } }
+  }
+  return result
 }
 
 export async function updateStatementEntryNotesAction(

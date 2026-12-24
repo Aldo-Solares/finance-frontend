@@ -2,6 +2,7 @@
 import Link from 'next/link'
 
 import { Check, Clock3 } from 'lucide-react'
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
 import type { DebtDashboardStatement } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
@@ -113,7 +114,7 @@ export function UserCardItem({
           </span>
           <span className="mt-1 block truncate text-sm font-semibold tabular-nums text-foreground">
             {userCard.visible && latestStatement
-              ? formatMoney(latestStatement.totalPending)
+              ? <PrivateAmount>{formatMoney(latestStatement.totalPending)}</PrivateAmount>
               : '—'}
           </span>
         </div>

@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/charts/debt-dashboard-card-categories.component.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
 import type { DebtDashboardCardCategory } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
@@ -132,7 +133,7 @@ function CardCategoryBreakdown({
                     {card.bank}
                   </p>
                   <p className={`${expanded ? 'mt-2 text-lg' : 'mt-0.5 text-xs'} font-semibold tabular-nums text-foreground`}>
-                    {formatDashboardMoney(card.total)}
+                    <PrivateAmount>{formatDashboardMoney(card.total)}</PrivateAmount>
                   </p>
                 </div>
               </div>
@@ -169,7 +170,7 @@ function CardCategoryBreakdown({
                         %
                       </span>
                       <span className={`${expanded ? 'w-24 text-sm' : 'w-20'} shrink-0 text-right font-medium tabular-nums text-foreground`}>
-                        {formatDashboardMoney(amount)}
+                        <PrivateAmount>{formatDashboardMoney(amount)}</PrivateAmount>
                       </span>
                     </div>
                   )
@@ -184,7 +185,7 @@ function CardCategoryBreakdown({
                       {((otherAmount / card.total) * 100).toFixed(1)}%
                     </span>
                     <span className={`${expanded ? 'w-24 text-sm' : 'w-20'} shrink-0 text-right font-medium tabular-nums text-foreground`}>
-                      {formatDashboardMoney(otherAmount)}
+                      <PrivateAmount>{formatDashboardMoney(otherAmount)}</PrivateAmount>
                     </span>
                   </div>
                 )}

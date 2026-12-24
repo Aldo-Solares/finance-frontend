@@ -32,6 +32,7 @@ export function ResendVerificationForm() {
         placeholder="correo@ejemplo.com"
         icon={Mail}
         required
+        hideRequiredIndicator
       />
 
       {state.message && !state.success && (

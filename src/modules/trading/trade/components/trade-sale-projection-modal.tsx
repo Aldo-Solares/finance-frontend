@@ -2,7 +2,10 @@
 
 'use client'
 
-import { X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
+
 import { useMemo, useState } from 'react'
 
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
@@ -107,7 +110,6 @@ export function TradeSaleProjectionModal({
     (selected?.availableQuantity ?? 0) - (valid ? selectedQuantity : 0),
   )
   const currency = (selected?.currency ?? 'USD') as TradingCurrency
-  const convertedNet = convertTradingAmount(net, currency, displayCurrency, usdMxnRate)
   const displayAmount = (amount: number) => {
     const converted = convertTradingAmount(amount, currency, displayCurrency, usdMxnRate)
     return money(converted ?? amount, converted === null ? currency : displayCurrency)
@@ -130,52 +132,14 @@ export function TradeSaleProjectionModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="trade-sale-projection-title"
-        className="select-scrollbar max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-background shadow-xl"
-      >
-        <header className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2
-              id="trade-sale-projection-title"
-              className="text-lg font-semibold text-foreground"
-            >
-              Proyección de venta
-            </h2>
-            <p className="mt-1 text-sm text-text-muted">
-              Estima cuánto recibirías y tu resultado después de comisiones. No
-              registra una venta.
-            </p>
-            {currency !== displayCurrency && (usdMxnRate === null || usdMxnRate <= 0) && (
-              <p className="mt-2 text-xs text-text-muted">
-                No hay un tipo de cambio guardado. La proyección se muestra en {currency}.
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex size-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface"
-            aria-label="Cerrar"
-          >
-            <X className="size-5" />
-          </button>
-        </header>
-
+    <FormWindow title="Proyección de venta" description="Estima cuánto recibirías y tu resultado después de comisiones. No registra una venta." mode="view" onClose={onClose}>
         <div className="space-y-5 p-6">
+          {currency !== displayCurrency && (usdMxnRate === null || usdMxnRate <= 0) && <p className="text-xs text-text-muted">No hay un tipo de cambio guardado. La proyección se muestra en {currency}.</p>}
           <div>
             <label
               htmlFor="trade-projection-instrument"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Instrumento
-            </label>
+            >Instrumento <span className="text-trading-negative" aria-hidden="true">*</span></label>
             <SearchableSelectInput
               id="trade-projection-instrument"
               name="instrumentId"
@@ -194,9 +158,7 @@ export function TradeSaleProjectionModal({
                 <label
                   htmlFor="trade-projection-quantity"
                   className="text-sm font-semibold text-foreground"
-                >
-                  Acciones a vender
-                </label>
+                >Acciones a vender <span className="text-trading-negative" aria-hidden="true">*</span></label>
                 <button
                   type="button"
                   onClick={handleUseAll}
@@ -222,9 +184,7 @@ export function TradeSaleProjectionModal({
               <label
                 htmlFor="trade-projection-price"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Precio por acción
-              </label>
+              >Precio por acción <span className="text-trading-negative" aria-hidden="true">*</span></label>
               <MoneyInput
                 id="trade-projection-price"
                 name="salePrice"
@@ -236,7 +196,7 @@ export function TradeSaleProjectionModal({
               {selected?.currentPrice !== null &&
                 selected?.currentPrice !== undefined && (
                   <p className="mt-1.5 text-xs text-text-muted">
-                    Cotización actual: {money(selected.currentPrice, currency)}
+                    Cotización actual: <PrivateAmount>{money(selected.currentPrice, currency)}</PrivateAmount>
                   </p>
                 )}
             </div>
@@ -244,9 +204,7 @@ export function TradeSaleProjectionModal({
               <label
                 htmlFor="trade-projection-commission-rate"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Comisión estimada (%)
-              </label>
+              >Comisión estimada (%) <span className="text-trading-negative" aria-hidden="true">*</span></label>
               <NumberInput
                 id="trade-projection-commission-rate"
                 name="commissionRate"
@@ -315,8 +273,7 @@ export function TradeSaleProjectionModal({
             venta se estima con la tasa indicada.
           </p>
         </div>
-      </section>
-    </div>
+      </FormWindow>
   )
 }
 

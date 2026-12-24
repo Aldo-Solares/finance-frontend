@@ -36,6 +36,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         autoComplete="new-password"
         placeholder="Crea una nueva contraseña"
         required
+        hideRequiredIndicator
       />
 
       {state.message && !state.success && (

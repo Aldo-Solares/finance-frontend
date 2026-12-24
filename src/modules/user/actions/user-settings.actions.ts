@@ -2,13 +2,11 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
-import {
-  actionError,
-  type ActionState,
-  withActionState,
-} from '@/core/utils/action-state'
+import { type ActionState, withActionState } from '@/core/utils/action-state'
 
 import {
   UpdateDarkModeRequestSchema,
@@ -16,6 +14,7 @@ import {
   UpdateStatementCutoffReminderRequestSchema,
   UpdateTradingMarketsRequestSchema,
   UpdateTradingDisplayCurrencyRequestSchema,
+  UpdateDebtPreferencesRequestSchema,
   type UserSettings,
 } from '@/modules/user/schemas/user-settings.schema'
 
@@ -25,6 +24,7 @@ import {
   updateStatementCutoffReminder,
   updateTradingMarkets,
   updateTradingDisplayCurrency,
+  updateDebtPreferences,
 } from '@/modules/user/services/user-settings.service'
 
 // ===================
@@ -40,9 +40,9 @@ export async function updateStatementCutoffReminderAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'La preferencia de recordatorio no es válida',
+    return validationActionError(
+      parsed.error.issues,
+      'La preferencia de recordatorio no es válida',
     )
   }
 
@@ -68,9 +68,9 @@ export async function updateProfileImageBackgroundAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'El fondo de la imagen de perfil no es válido',
+    return validationActionError(
+      parsed.error.issues,
+      'El fondo de la imagen de perfil no es válido',
     )
   }
 
@@ -95,9 +95,9 @@ export async function updateDarkModeAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'La preferencia de modo oscuro no es válida',
+    return validationActionError(
+      parsed.error.issues,
+      'La preferencia de modo oscuro no es válida',
     )
   }
 
@@ -118,7 +118,10 @@ export async function updateTradingMarketsAction(
   })
 
   if (!parsed.success) {
-    return actionError(parsed.error.issues[0]?.message ?? 'Las preferencias de trading no son válidas')
+    return validationActionError(
+      parsed.error.issues,
+      'Las preferencias de trading no son válidas',
+    )
   }
 
   return withActionState(async () => {
@@ -138,7 +141,7 @@ export async function updateTradingDisplayCurrencyAction(
   })
 
   if (!parsed.success) {
-    return actionError(parsed.error.issues[0]?.message ?? 'La moneda no es válida')
+    return validationActionError(parsed.error.issues, 'La moneda no es válida')
   }
 
   return withActionState(async () => {
@@ -151,4 +154,30 @@ export async function updateTradingDisplayCurrencyAction(
     revalidatePath('/main')
     return result
   }, 'No fue posible actualizar la moneda de trading')
+}
+
+export async function updateDebtPreferencesAction(
+  _previousState: ActionState<UserSettings>,
+  formData: FormData,
+): Promise<ActionState<UserSettings>> {
+  const nullableId = (key: string) => {
+    const value = formData.get(key)
+    return value === null || value === '' ? null : Number(value)
+  }
+  const parsed = UpdateDebtPreferencesRequestSchema.safeParse({
+    defaultDebtorId: nullableId('defaultDebtorId'),
+    defaultUserCardId: nullableId('defaultUserCardId'),
+    paymentReminderDays: Number(formData.get('paymentReminderDays')),
+    overduePaymentNotifications:
+      formData.get('overduePaymentNotifications') === 'true',
+    hideAmounts: formData.get('hideAmounts') === 'true',
+  })
+  if (!parsed.success) return { success: false, message: null, data: null }
+  try {
+    const data = await updateDebtPreferences(parsed.data)
+    revalidatePath('/', 'layout')
+    return { success: true, message: null, data }
+  } catch {
+    return { success: false, message: null, data: null }
+  }
 }

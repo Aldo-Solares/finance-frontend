@@ -164,7 +164,7 @@ export function DateInput({
           'group flex h-11 w-full items-center justify-between gap-3 rounded-xl border bg-surface px-4 text-left text-sm',
           'transition duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/[0.09]',
           error
-            ? 'border-primary/60 bg-primary-soft/20'
+            ? 'border-trading-negative/60 bg-trading-negative-soft/30'
             : 'border-border hover:border-primary/30 focus-visible:border-primary',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
         ].join(' ')}

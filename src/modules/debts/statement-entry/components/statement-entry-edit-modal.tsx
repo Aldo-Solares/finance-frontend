@@ -2,17 +2,19 @@
 
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+import { FieldLabel } from '@/shared/inputs/field-label.component'
 import {
   CalendarDays,
   ChevronDown,
   ChevronUp,
   CreditCard,
-  Info,
   LoaderCircle,
   ReceiptText,
   Save,
   Trash2,
-  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useActionState, useEffect, useState } from 'react'
@@ -107,59 +109,11 @@ export function StatementEntryEditModal({
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 select-scrollbar">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar formulario"
-        className="absolute inset-0 cursor-default bg-foreground/60 backdrop-blur-sm"
-      />
-
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="edit-entry-title"
-        className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl"
-      >
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5 sm:px-7">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <ReceiptText className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">
-                  Editar movimiento
-                </p>
-                <h2
-                  id="edit-entry-title"
-                  className="mt-0.5 text-xl font-semibold tracking-tight text-foreground"
-                >
-                  Editar movimiento
-                </h2>
-              </div>
-            </div>
-            <p className="mt-3 text-sm text-text-muted">
-              Ajusta los datos del movimiento.
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <PaidStateToggle
+    <FormWindow wide mode="edit" title="Editar movimiento" description="Ajusta los datos del movimiento." onClose={onClose} aside={<PaidStateToggle
               compact
               paid={paid}
               onToggle={() => setPaid((current) => !current)}
-            />
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surface hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </header>
-
+            />}>
         <form action={action} className="flex min-h-0 flex-1 flex-col">
           <input type="hidden" name="entryId" value={entry.entryId} />
           <input type="hidden" name="statementId" value={entry.statementId} />
@@ -177,7 +131,7 @@ export function StatementEntryEditModal({
               description="Los datos principales de este cargo."
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Categoría" htmlFor="categoryId">
+                <Field label="Categoría" htmlFor="categoryId" required>
                   <SearchableSelectInput
                     id="categoryId"
                     name="categoryId"
@@ -241,13 +195,6 @@ export function StatementEntryEditModal({
                   <span className="block text-sm font-medium text-foreground">
                     Movimiento recurrente
                   </span>
-                  <span className="mt-0.5 block text-xs text-text-muted">
-                    {hasPersistedMsi && !isRecurring
-                      ? 'No se puede marcar recurrente porque pertenece a una compra MSI.'
-                      : isRecurring
-                        ? 'Se repite de forma periódica.'
-                        : 'Actívalo si este cargo se repite.'}
-                  </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2.5">
                   <span
@@ -285,6 +232,7 @@ export function StatementEntryEditModal({
                 <Field
                   label={hasPersistedMsi ? 'Fecha de compra' : 'Fecha'}
                   htmlFor="date"
+                  required={!isRecurring}
                 >
                   <DateInput
                     id="date"
@@ -296,6 +244,7 @@ export function StatementEntryEditModal({
                 <Field
                   label={isMsi ? 'Importe de esta mensualidad' : 'Importe'}
                   htmlFor="amount"
+                  required
                 >
                   <MoneyInput
                     id="amount"
@@ -329,6 +278,7 @@ export function StatementEntryEditModal({
                   <Field
                     label="Mensualidad actual"
                     htmlFor="monthlyPaymentNumber"
+                    required={isMsi}
                   >
                     <NumberInput
                       id="monthlyPaymentNumber"
@@ -349,6 +299,7 @@ export function StatementEntryEditModal({
                   <Field
                     label="Total de mensualidades"
                     htmlFor="totalMonthlyPayments"
+                    required={isMsi}
                   >
                     <NumberInput
                       id="totalMonthlyPayments"
@@ -406,7 +357,10 @@ export function StatementEntryEditModal({
             )}
 
             {state.message && !state.success && (
-              <ErrorMessage message={state.message} />
+              <FormErrorToast
+                message={state.message}
+                fieldErrors={state.fieldErrors}
+              />
             )}
           </div>
 
@@ -431,8 +385,7 @@ export function StatementEntryEditModal({
             </div>
           </footer>
         </form>
-      </section>
-    </div>
+    </FormWindow>
   )
 }
 
@@ -528,20 +481,19 @@ function CollapsibleSection({
 function Field({
   label,
   htmlFor,
+  required = false,
   children,
 }: {
   label: string
   htmlFor: string
+  required?: boolean
   children: ReactNode
 }) {
   return (
     <div>
-      <label
-        htmlFor={htmlFor}
-        className="mb-2 block text-sm font-semibold text-foreground"
-      >
+      <FieldLabel htmlFor={htmlFor} required={required}>
         {label}
-      </label>
+      </FieldLabel>
       {children}
     </div>
   )
@@ -562,16 +514,5 @@ function SubmitButton() {
       )}
       {pending ? 'Guardando…' : 'Guardar cambios'}
     </button>
-  )
-}
-
-function ErrorMessage({ message }: { message: string }) {
-  return (
-    <p
-      role="alert"
-      className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-600"
-    >
-      {message}
-    </p>
   )
 }

@@ -1,5 +1,6 @@
 // @/modules/dashboard/shared/monthly-series-details.component.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { formatDashboardMoney } from '@/modules/dashboard/debts/utils/debt-dashboard-formatters'
 
 export type MonthlySeriesPoint = {
@@ -57,9 +58,9 @@ export function MonthlySeriesDetails({
                 className="flex h-full min-w-0 flex-col items-center justify-end gap-2"
               >
                 <span className="max-w-full truncate text-[9px] font-medium tabular-nums text-text-muted sm:text-[10px]">
-                  {point.amount > 0
+                  <PrivateAmount>{point.amount > 0
                     ? compactCurrency.format(point.amount)
-                    : '—'}
+                    : '—'}</PrivateAmount>
                 </span>
                 <div className="flex h-32 w-full items-end rounded-t-lg border-b border-border bg-background/80 px-0.5 sm:px-1">
                   {point.amount > 0 && (
@@ -69,7 +70,7 @@ export function MonthlySeriesDetails({
                         height: `${height}%`,
                         backgroundColor: accentColor,
                       }}
-                      title={`${point.label}: ${formatDashboardMoney(point.amount)}`}
+                      title={point.label}
                     />
                   )}
                 </div>
@@ -103,7 +104,7 @@ export function MonthlySeriesDetails({
                 {point.label}
               </span>
               <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
-                {formatDashboardMoney(point.amount)}
+                <PrivateAmount>{formatDashboardMoney(point.amount)}</PrivateAmount>
               </span>
             </div>
           ))}

@@ -2,7 +2,6 @@
 
 'use client'
 
-import { Save as SaveIcon } from 'lucide-react'
 import { useActionState, useEffect, useState } from 'react'
 
 import type { ActionState } from '@/core/utils/action-state'
@@ -21,6 +20,7 @@ import {
 
 type StatementEditModalProps = {
   statement: Statement
+  statements: Statement[]
   userCards: UserCard[]
   onClose: () => void
 }
@@ -33,6 +33,7 @@ const initialState: ActionState<Statement> = {
 
 export function StatementEditModal({
   statement,
+  statements,
   userCards,
   onClose,
 }: StatementEditModalProps) {
@@ -43,8 +44,12 @@ export function StatementEditModal({
   const [paymentDate, setPaymentDate] = useState(statement.paymentDate ?? '')
 
   const [state, action] = useActionState(updateStatementAction, initialState)
+  const duplicatePeriod = Boolean(periodEnd && statements.some((other) =>
+    other.statementId !== statement.statementId && other.userCardId === userCardId &&
+    other.year === Number(periodEnd.slice(0, 4)) && other.month === Number(periodEnd.slice(5, 7)),
+  ))
   const canSave = Boolean(
-    periodEnd && paymentDate && paymentDate > periodEnd,
+    periodEnd && paymentDate && paymentDate > periodEnd && !duplicatePeriod,
   )
 
   useEffect(() => {
@@ -68,18 +73,20 @@ export function StatementEditModal({
       description="Actualiza tarjeta, fechas del periodo o notas."
       action={action}
       onClose={onClose}
-      icon={SaveIcon}
+      mode="edit"
       submitLabel="Guardar cambios"
       disabled={!canSave}
       errorMessage={!state.success ? state.message : null}
+      fieldErrors={state.fieldErrors}
     >
       <input type="hidden" name="statementId" value={statement.statementId} />
 
       <div>
-        <StatementFormFieldLabel htmlFor="edit-user-card-id">Tarjeta</StatementFormFieldLabel>
+        <StatementFormFieldLabel htmlFor="edit-user-card-id" required>Tarjeta</StatementFormFieldLabel>
         <SelectInput
           id="edit-user-card-id"
           name="userCardId"
+          required
           options={userCardOptions}
           value={String(userCardId)}
           onChange={(value) => setUserCardId(Number(value))}
@@ -87,6 +94,7 @@ export function StatementEditModal({
       </div>
 
       <StatementPeriodFields
+        duplicatePeriod={duplicatePeriod}
         periodEnd={periodEnd}
         paymentDate={paymentDate}
         onPeriodEndChange={handlePeriodEndChange}

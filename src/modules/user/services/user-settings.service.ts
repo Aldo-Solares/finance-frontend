@@ -1,6 +1,7 @@
 // @/modules/user/services/user-settings.service.ts
 
 import { fetchServer } from '@/core/api/api-server'
+import { z } from 'zod'
 import { parseApiResponse } from '@/core/api/api-response'
 
 import {
@@ -11,6 +12,7 @@ import {
   type UpdateTradingMarketsRequest,
   type UpdateTradingDisplayCurrencyRequest,
   type UserSettings,
+  type DebtPreferences,
 } from '@/modules/user/schemas/user-settings.schema'
 
 // ===================
@@ -27,6 +29,26 @@ export async function getCurrentUserSettings(): Promise<UserSettings> {
     UserSettingsSchema,
     'No fue posible obtener la configuración del usuario',
   )
+}
+
+export async function updateDebtPreferences(request: DebtPreferences): Promise<UserSettings> {
+  const response = await fetchServer('/user-settings/me/debt-preferences', {
+    method: 'PATCH',
+    body: JSON.stringify(request),
+  })
+  return parseApiResponse(response, UserSettingsSchema, 'No fue posible guardar las preferencias')
+}
+
+const PaymentRemindersSchema = z.array(z.object({
+  statementId: z.number().int(),
+  cardName: z.string(),
+  paymentDate: z.string(),
+  daysUntilPayment: z.number().int(),
+}))
+
+export async function getPaymentReminders() {
+  const response = await fetchServer('/user-settings/me/payment-reminders', { method: 'GET' })
+  return parseApiResponse(response, PaymentRemindersSchema, 'No fue posible obtener los avisos')
 }
 
 // ===================

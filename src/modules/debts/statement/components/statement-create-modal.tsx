@@ -2,7 +2,6 @@
 
 'use client'
 
-import { Plus as PlusIcon } from 'lucide-react'
 import { useActionState, useEffect, useRef, useState } from 'react'
 
 import type { ActionState } from '@/core/utils/action-state'
@@ -14,6 +13,7 @@ import type { Statement } from '@/modules/debts/statement/schemas/statement.sche
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
 import { getUserCardLabel } from '@/modules/debts/user-card/schemas/user-card.schema'
 import { SelectInput } from '@/shared/inputs/select-input'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 
 import { StatementPeriodFields } from './statement-period-fields.component'
 import {
@@ -22,6 +22,7 @@ import {
 } from './statement-form-modal.component'
 type StatementCreateModalProps = {
   userCards: UserCard[]
+  statements: Statement[]
   selectedUserCardId: number | null
   onClose: () => void
 }
@@ -34,22 +35,47 @@ const initialState: ActionState<Statement> = {
 
 export function StatementCreateModal({
   userCards,
+  statements,
   selectedUserCardId,
   onClose,
 }: StatementCreateModalProps) {
-  const initialUserCardId = selectedUserCardId ?? userCards[0]?.userCardId ?? 0
+  const { userSettings } = useUserSettings()
+  const preferredCard = userCards.find(
+    (card) =>
+      card.visible && card.userCardId === userSettings.defaultUserCardId,
+  )
+  const initialUserCardId =
+    selectedUserCardId ??
+    preferredCard?.userCardId ??
+    userCards.find((card) => card.visible)?.userCardId ??
+    0
 
   const [userCardId, setUserCardId] = useState(initialUserCardId)
 
   const [periodEnd, setPeriodEnd] = useState('')
 
   const [paymentDate, setPaymentDate] = useState('')
-  const [suggestionLoading, setSuggestionLoading] = useState(false)
+  const [suggestionLoading, setSuggestionLoading] = useState(
+    initialUserCardId > 0,
+  )
   const datesTouched = useRef({ periodEnd: false, paymentDate: false })
 
   const [state, action] = useActionState(createStatementAction, initialState)
+  const duplicatePeriod = Boolean(
+    periodEnd &&
+    statements.some(
+      (statement) =>
+        statement.userCardId === userCardId &&
+        statement.year === Number(periodEnd.slice(0, 4)) &&
+        statement.month === Number(periodEnd.slice(5, 7)),
+    ),
+  )
   const canCreate = Boolean(
-    userCardId > 0 && periodEnd && paymentDate && paymentDate > periodEnd,
+    userCardId > 0 &&
+    periodEnd &&
+    paymentDate &&
+    paymentDate > periodEnd &&
+    !duplicatePeriod,
   )
 
   useEffect(() => {
@@ -58,7 +84,6 @@ export function StatementCreateModal({
     }
 
     let cancelled = false
-    setSuggestionLoading(true)
 
     async function loadSuggestion() {
       try {
@@ -101,6 +126,7 @@ export function StatementCreateModal({
     const nextUserCardId = Number(value)
 
     datesTouched.current = { periodEnd: false, paymentDate: false }
+    setSuggestionLoading(nextUserCardId > 0)
     setUserCardId(nextUserCardId)
 
     setPeriodEnd('')
@@ -115,21 +141,23 @@ export function StatementCreateModal({
   return (
     <StatementFormModal
       title="Nuevo periodo"
-      description="Define las fechas del periodo; los MSI y recurrentes activos se copian automáticamente."
+      description="Define las fechas del periodo."
       action={action}
       onClose={onClose}
-      icon={PlusIcon}
+      mode="create"
       submitLabel="Crear periodo"
       disabled={!canCreate}
       errorMessage={!state.success ? state.message : null}
+      fieldErrors={state.fieldErrors}
     >
       <div>
-        <StatementFormFieldLabel htmlFor="create-user-card-id">
+        <StatementFormFieldLabel htmlFor="create-user-card-id" required>
           Tarjeta
         </StatementFormFieldLabel>
         <SelectInput
           id="create-user-card-id"
           name="userCardId"
+          required
           options={userCardOptions}
           value={String(userCardId)}
           onChange={handleUserCardChange}
@@ -137,6 +165,7 @@ export function StatementCreateModal({
       </div>
 
       <StatementPeriodFields
+        duplicatePeriod={duplicatePeriod}
         periodEnd={periodEnd}
         paymentDate={paymentDate}
         onPeriodEndChange={handlePeriodEndChange}

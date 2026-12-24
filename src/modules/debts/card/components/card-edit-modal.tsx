@@ -2,11 +2,14 @@
 
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 import { useActionState, useEffect } from 'react'
 
 import { useFormStatus } from 'react-dom'
 
-import { LoaderCircle, Save, X } from 'lucide-react'
+import { LoaderCircle, Save } from 'lucide-react'
 
 import type { ActionState } from '@/core/utils/action-state'
 
@@ -35,32 +38,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute inset-0 bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-semibold text-foreground">Editar tarjeta</h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              Modifica la información de la tarjeta del catálogo.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-muted hover:bg-surface"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
+    <FormWindow title="Editar tarjeta" description="Modifica la información de la tarjeta del catálogo." mode="edit" onClose={onClose}>
         <form noValidate action={action}>
           <input type="hidden" name="cardId" value={card.cardId} />
 
@@ -69,9 +47,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
               <label
                 htmlFor="bank"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Banco
-              </label>
+              >Banco <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <input
                 id="bank"
@@ -89,9 +65,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
               <label
                 htmlFor="cardName"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Nombre de la tarjeta
-              </label>
+              >Nombre de la tarjeta <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <input
                 id="cardName"
@@ -166,11 +140,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
               </span>
             </label>
 
-            {!state.success && state.message && (
-              <div className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border bg-surface/60 px-6 py-4">
@@ -185,8 +155,7 @@ export function CardEditModal({ card, onClose }: CardEditModalProps) {
             <SaveButton />
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }
 

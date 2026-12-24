@@ -2,11 +2,14 @@
 
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 import { useActionState, useEffect } from 'react'
 
 import { useFormStatus } from 'react-dom'
 
-import { LoaderCircle, Plus, X } from 'lucide-react'
+import { LoaderCircle, Plus } from 'lucide-react'
 
 import type { ActionState } from '@/core/utils/action-state'
 
@@ -34,41 +37,14 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute inset-0 bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-semibold text-foreground">Nueva tarjeta</h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              Agrega una tarjeta al catálogo global.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-muted hover:bg-surface"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
+    <FormWindow title="Nueva tarjeta" description="Agrega una tarjeta al catálogo global." mode="create" onClose={onClose}>
         <form noValidate action={action}>
           <div className="space-y-5 p-6">
             <div>
               <label
                 htmlFor="bank"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Banco
-              </label>
+              >Banco <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <input
                 id="bank"
@@ -85,9 +61,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
               <label
                 htmlFor="cardName"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Nombre de la tarjeta
-              </label>
+              >Nombre de la tarjeta <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <input
                 id="cardName"
@@ -146,11 +120,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
               </p>
             </div>
 
-            {!state.success && state.message && (
-              <div className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border bg-surface/60 px-6 py-4">
@@ -165,8 +135,7 @@ export function CardCreateModal({ onClose }: CardCreateModalProps) {
             <CreateButton />
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }
 

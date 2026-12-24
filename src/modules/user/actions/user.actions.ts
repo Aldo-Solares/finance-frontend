@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import { setAuthTokenCookie } from '@/core/auth/auth-token-cookie'
@@ -40,9 +42,7 @@ export async function updateCurrentUserAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ?? 'Los datos del usuario no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos del usuario no son válidos')
   }
 
   return withActionState(async () => {
@@ -118,10 +118,7 @@ export async function changePasswordAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos de contraseña no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos de contraseña no son válidos')
   }
 
   return withActionState(async () => {

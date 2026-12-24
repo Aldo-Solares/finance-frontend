@@ -63,6 +63,7 @@ export function RegisterForm() {
         placeholder="Tu nombre"
         icon={UserRound}
         required
+        hideRequiredIndicator
       />
 
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -75,6 +76,7 @@ export function RegisterForm() {
           placeholder="Apellido"
           icon={UserRound}
           required
+          hideRequiredIndicator
         />
 
         <TextInput
@@ -85,6 +87,7 @@ export function RegisterForm() {
           placeholder="Segundo apellido"
           icon={UserRound}
           required
+          hideRequiredIndicator
         />
       </div>
 
@@ -97,6 +100,7 @@ export function RegisterForm() {
         placeholder="correo@ejemplo.com"
         icon={Mail}
         required
+        hideRequiredIndicator
       />
 
       <PasswordField
@@ -106,6 +110,7 @@ export function RegisterForm() {
         autoComplete="new-password"
         placeholder="Crea una contraseña"
         required
+        hideRequiredIndicator
         showRequirements
       />
 

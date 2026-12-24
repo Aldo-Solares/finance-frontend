@@ -1,6 +1,7 @@
 // @/modules/trading/trade/components/trade-item.tsx
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import {
@@ -167,7 +168,7 @@ export function TradeItem({
             </p>
 
             <p className="mt-1 text-xs text-text-muted">
-              {formatMoney(trade.purchasePricePerShare, trade.currency)} por acción
+              <PrivateAmount>{formatMoney(trade.purchasePricePerShare, trade.currency)}</PrivateAmount> por acción
             </p>
 
             <div className="mt-4 space-y-2 border-t border-border pt-3">
@@ -234,7 +235,7 @@ export function TradeItem({
             {trade.projectedProfit !== null ? (
               <>
                 <p className={['mt-3 text-xl font-semibold leading-tight tabular-nums', trade.projectedProfit >= 0 ? 'text-trading-positive' : 'text-trading-negative'].join(' ')}>
-                  {trade.projectedProfit >= 0 ? '+' : ''}{formatMoney(projectedAmount ?? trade.projectedProfit, projectedCurrency)}
+                  {trade.projectedProfit >= 0 ? '+' : ''}<PrivateAmount>{formatMoney(projectedAmount ?? trade.projectedProfit, projectedCurrency)}</PrivateAmount>
                 </p>
                 <p className="mt-1 text-xs text-text-muted">Descuenta compra y venta estimada</p>
               </>
@@ -249,7 +250,7 @@ export function TradeItem({
                   ].join(' ')}
                 >
                   {trade.realizedProfit >= 0 ? '+' : ''}
-                  {formatMoney(trade.realizedProfit, trade.currency)}
+                  <PrivateAmount>{formatMoney(trade.realizedProfit, trade.currency)}</PrivateAmount>
                 </p>
                 <p className="mt-1 text-xs text-text-muted">
                   Ganancia o pérdida realizada
@@ -329,7 +330,7 @@ export function TradeItem({
                         <p className="mt-0.5 text-xs text-text-muted">
                           {formatDate(sale.saleDate)} ·{' '}
                           {formatShares(sale.quantity)} ·{' '}
-                          {formatMoney(sale.salePrice, trade.currency)} por
+                          <PrivateAmount>{formatMoney(sale.salePrice, trade.currency)}</PrivateAmount> por
                           acción
                         </p>
                       </div>
@@ -340,7 +341,7 @@ export function TradeItem({
                         Recibiste
                       </p>
                       <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
-                        {formatMoney(sale.netAmount, trade.currency)}
+                        <PrivateAmount>{formatMoney(sale.netAmount, trade.currency)}</PrivateAmount>
                       </p>
                     </div>
                   </div>
@@ -426,7 +427,7 @@ function ProjectedResultBadge({ trade, amount, currency }: { trade: Trade; amoun
       ].join(' ')}
     >
       {isProfit || isLoss ? <Icon className="size-3.5" aria-hidden="true" /> : null}
-      {label}
+      <PrivateAmount>{label}</PrivateAmount>
       {trade.projectedProfitRate !== null && (isProfit || isLoss) && (
         <span className="opacity-75">
           · {Math.abs(trade.projectedProfitRate).toFixed(2)}%
@@ -476,7 +477,7 @@ function MetricRow({ label, value, strong = false }: MetricRowProps) {
           strong ? 'font-semibold' : 'font-medium',
         ].join(' ')}
       >
-        {value}
+        <PrivateAmount>{value}</PrivateAmount>
       </span>
     </div>
   )
@@ -547,13 +548,13 @@ function CommissionComparison({
         <div className="min-w-0">
           <p className="text-[10px] text-text-muted">Registrada</p>
           <p className="mt-0.5 break-words text-xs font-semibold tabular-nums text-foreground">
-            {formatMoney(actual, currency)}
+            <PrivateAmount>{formatMoney(actual, currency)}</PrivateAmount>
           </p>
         </div>
         <div className="min-w-0">
           <p className="text-[10px] text-text-muted">Estimada · {rate}%</p>
           <p className="mt-0.5 break-words text-xs font-semibold tabular-nums text-foreground">
-            {formatMoney(expected, currency)}
+            <PrivateAmount>{formatMoney(expected, currency)}</PrivateAmount>
           </p>
         </div>
       </div>

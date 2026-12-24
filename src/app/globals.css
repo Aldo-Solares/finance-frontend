@@ -153,3 +153,10 @@ select {
 .custom-scrollbar-arrow-bottom {
   border-top-color: var(--foreground);
 }
+/* Validation markers also cover custom selects and date pickers. */
+[data-form-invalid="true"]:not([type="hidden"]),
+div:has(> input[data-form-invalid="true"]) > button,
+div:has(> input[data-form-invalid="true"]) > input:not([type="hidden"]) {
+  border-color: var(--trading-negative, #c54b57) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--trading-negative, #c54b57) 15%, transparent);
+}

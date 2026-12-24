@@ -1,3 +1,4 @@
+import { PrivateAmountTitle, PrivateSvgAmount } from '@/modules/user/components/private-amount.component'
 // @/modules/dashboard/debts/charts/debt-dashboard-monthly-trend.component.tsx
 
 import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
@@ -66,7 +67,7 @@ function MonthlyExpensesChart({ months }: Props) {
               strokeWidth="1"
               strokeDasharray={ratio === 0 ? undefined : '4 5'}
             />
-            <text
+            <PrivateSvgAmount
               x={left - 7}
               y={y + 3}
               textAnchor="end"
@@ -74,7 +75,7 @@ function MonthlyExpensesChart({ months }: Props) {
               fontSize="9"
             >
               {compactMoney.format(maxValue * ratio)}
-            </text>
+            </PrivateSvgAmount>
           </g>
         )
       })}
@@ -92,9 +93,9 @@ function MonthlyExpensesChart({ months }: Props) {
         return (
           <g key={`${month.year}-${month.month}`}>
             <circle cx={x} cy={y} r="4" fill={expenseColor}>
-              <title>{`${periodLabel(month)} · Gastado: ${formatDashboardMoney(month.totalExpenses)}`}</title>
+              <PrivateAmountTitle>{`${periodLabel(month)} · Gastado: ${formatDashboardMoney(month.totalExpenses)}`}</PrivateAmountTitle>
             </circle>
-            <text
+            <PrivateSvgAmount
               x={x}
               y={labelY}
               textAnchor="middle"
@@ -102,7 +103,7 @@ function MonthlyExpensesChart({ months }: Props) {
               fontSize="8"
             >
               {compactMoney.format(month.totalExpenses)}
-            </text>
+            </PrivateSvgAmount>
             <text
               x={x}
               y={height - 10}

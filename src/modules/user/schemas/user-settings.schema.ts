@@ -17,7 +17,22 @@ export const UserSettingsSchema = z.object({
   tradingUsEnabled: z.boolean(),
   tradingMxEnabled: z.boolean(),
   tradingDisplayCurrency: z.enum(['MXN', 'USD']),
+  defaultDebtorId: z.number().int().nullable(),
+  defaultUserCardId: z.number().int().nullable(),
+  paymentReminderDays: z.number().int(),
+  overduePaymentNotifications: z.boolean(),
+  hideAmounts: z.boolean(),
 })
+
+export const UpdateDebtPreferencesRequestSchema = UserSettingsSchema.pick({
+  defaultDebtorId: true,
+  defaultUserCardId: true,
+  paymentReminderDays: true,
+  overduePaymentNotifications: true,
+  hideAmounts: true,
+})
+
+export type DebtPreferences = z.infer<typeof UpdateDebtPreferencesRequestSchema>
 
 export type UserSettings = z.infer<typeof UserSettingsSchema>
 

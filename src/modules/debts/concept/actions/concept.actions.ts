@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -33,10 +35,7 @@ export async function createConceptAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos del categoría no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos del categoría no son válidos')
   }
 
   return withActionState(async () => {
@@ -67,10 +66,7 @@ export async function updateConceptAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos del categoría no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos del categoría no son válidos')
   }
 
   return withActionState(async () => {

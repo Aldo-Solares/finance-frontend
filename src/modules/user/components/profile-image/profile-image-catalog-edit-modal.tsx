@@ -2,10 +2,13 @@
 
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 import Image from 'next/image'
 import { useActionState, useEffect } from 'react'
 import { useFormStatus } from 'react-dom'
-import { LoaderCircle, Pencil, X } from 'lucide-react'
+import { LoaderCircle, Pencil } from 'lucide-react'
 
 import type { ActionState } from '@/core/utils/action-state'
 import { updateProfileImageAction } from '@/modules/user/actions/profile-image.actions'
@@ -35,38 +38,7 @@ export function ProfileImageCatalogEditModal({
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute inset-0 bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-semibold text-foreground">
-              Editar imagen de perfil
-            </h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              Actualiza el nombre o el archivo PNG asociado.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className={[
-              'flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl',
-              'text-text-muted transition-colors',
-              'hover:bg-surface hover:text-foreground',
-            ].join(' ')}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
+    <FormWindow title="Editar imagen de perfil" description="Actualiza los datos de la imagen de perfil." mode="edit" onClose={onClose}>
         <form noValidate action={action}>
           <div className="space-y-5 p-6">
             <input
@@ -79,9 +51,7 @@ export function ProfileImageCatalogEditModal({
               <label
                 htmlFor="profileImageName"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Nombre
-              </label>
+              >Nombre <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <input
                 id="profileImageName"
@@ -105,9 +75,7 @@ export function ProfileImageCatalogEditModal({
               <label
                 htmlFor="profileImageFileName"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Nombre del archivo PNG
-              </label>
+              >Nombre del archivo PNG <span className="text-trading-negative" aria-hidden="true">*</span></label>
               <input
                 id="profileImageFileName"
                 name="fileName"
@@ -148,11 +116,7 @@ export function ProfileImageCatalogEditModal({
               </div>
             </div>
 
-            {!state.success && state.message && (
-              <div className="rounded-xl border border-primary bg-primary-soft px-4 py-3 text-sm text-primary border-primary/60 bg-primary-soft/30 text-primary">
-                {state.message}
-              </div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border bg-surface/50 px-6 py-4">
@@ -171,8 +135,7 @@ export function ProfileImageCatalogEditModal({
             <SubmitButton />
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }
 

@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/views/debt-dashboard-statements.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Link from 'next/link'
 
 import { CalendarDays, CircleCheck, Clock3 } from 'lucide-react'
@@ -141,7 +142,7 @@ export function DebtDashboardStatements({
                     </p>
 
                     <p className="mt-1 text-xl font-semibold tracking-tight text-foreground">
-                      {formatMoney(statement.totalExpenses)}
+                      <PrivateAmount>{formatMoney(statement.totalExpenses)}</PrivateAmount>
                     </p>
                   </div>
 
@@ -162,7 +163,7 @@ export function DebtDashboardStatements({
                     <p className="text-[10px] text-text-muted">Pagado</p>
 
                     <p className="mt-1 truncate text-xs font-semibold text-foreground">
-                      {formatMoney(statement.totalPaid)}
+                      <PrivateAmount>{formatMoney(statement.totalPaid)}</PrivateAmount>
                     </p>
                   </div>
 
@@ -170,7 +171,7 @@ export function DebtDashboardStatements({
                     <p className="text-[10px] text-text-muted">Pendiente</p>
 
                     <p className="mt-1 truncate text-xs font-semibold text-foreground">
-                      {formatMoney(statement.totalPending)}
+                      <PrivateAmount>{formatMoney(statement.totalPending)}</PrivateAmount>
                     </p>
                   </div>
 

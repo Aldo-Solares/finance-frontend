@@ -2,8 +2,9 @@
 
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Image from 'next/image'
-import { ChevronDown, TrendingDown } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronDown, TrendingDown } from 'lucide-react'
 
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
 import { convertTradingAmount, type TradingCurrency } from '@/modules/trading/utils/currency-conversion'
@@ -90,7 +91,7 @@ function PositionMetric({ label, value, emphasis = false, valueClassName = 'text
     <div className="min-w-0">
       <p className="text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">{label}</p>
       <p className={['mt-1 truncate tabular-nums', emphasis ? 'text-base font-semibold' : 'text-sm font-medium', valueClassName].join(' ')}>
-        {value}
+        <PrivateAmount>{value}</PrivateAmount>
       </p>
     </div>
   )
@@ -113,7 +114,7 @@ export function TradePositionList({ trades, displayCurrency, usdMxnRate, onEdit,
         </span>
       </div>
 
-      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+      <div className="grid gap-4 lg:grid-cols-2">
         {positions.map((position) => {
           const displayValue = position.currentValue === null ? null : convertTradingAmount(position.currentValue, position.currency, displayCurrency, usdMxnRate)
           const displayCost = convertTradingAmount(position.remainingCost, position.currency, displayCurrency, usdMxnRate)
@@ -127,26 +128,26 @@ export function TradePositionList({ trades, displayCurrency, usdMxnRate, onEdit,
           const representativeTrade = position.trades[0]
 
           return (
-            <article key={position.symbol} className="p-4 sm:p-5">
-              <div className="flex flex-wrap items-start gap-4">
+            <article key={position.symbol} className="min-w-0 rounded-2xl border border-border bg-background p-4 sm:p-5">
+              <div className="flex flex-wrap items-start gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface text-xs font-bold text-primary">
+                  <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-surface text-xs font-bold text-primary">
                     {position.imagePath
-                      ? <Image src={position.imagePath} alt={position.name} fill sizes="44px" className="object-contain p-1" />
+                      ? <Image src={position.imagePath} alt={position.name} fill sizes="56px" className="object-contain p-1" />
                       : position.symbol.slice(0, 4)}
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <h3 className="text-base font-semibold text-foreground">{position.symbol}</h3>
+                      <h3 className="text-lg font-semibold tracking-tight text-foreground">{position.symbol}</h3>
                       <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-text-muted">
                         {representativeTrade.market === 'US' ? 'USA' : 'México'} · {position.currency}
                       </span>
                     </div>
                     <p className="truncate text-sm text-text-muted">{position.name}</p>
                     <p className="mt-0.5 text-xs text-text-muted">
-                      {position.currentPrice === null
+                      <PrivateAmount>{position.currentPrice === null
                         ? 'Sin cotización disponible'
-                        : `Precio ${formatMoney(position.currentPrice, position.currency)}`}
+                        : `Precio ${formatMoney(position.currentPrice, position.currency)}`}</PrivateAmount>
                       {position.priceUpdatedAt ? ` · Actualizado ${formatDisplayDateTime(position.priceUpdatedAt)}` : ''}
                     </p>
                   </div>
@@ -155,14 +156,19 @@ export function TradePositionList({ trades, displayCurrency, usdMxnRate, onEdit,
                 <button
                   type="button"
                   onClick={() => onSell(representativeTrade)}
-                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-primary/25 bg-primary-soft px-3 text-sm font-semibold text-primary transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   <TrendingDown className="size-4" aria-hidden="true" />
                   Vender
                 </button>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-surface/60 p-3 sm:grid-cols-4 sm:px-4">
+              {shownProfit !== null && <div className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${isPositive ? 'bg-trading-positive-soft text-trading-positive' : 'bg-trading-negative-soft text-trading-negative'}`}>
+                {isPositive ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
+                {position.remainingCost > 0 ? `${(100 * (position.projectedProfit ?? 0) / position.remainingCost).toFixed(2)}% proyectado` : 'Resultado proyectado'}
+              </div>}
+
+              <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl border border-border/60 bg-surface/60 p-4">
                 <PositionMetric label="Acciones disponibles" value={formatQuantity(position.remainingQuantity)} emphasis />
                 <PositionMetric label="Costo restante" value={formatMoney(displayCost ?? position.remainingCost, costCurrency)} />
                   <PositionMetric label="Valor actual" value={shownValue === null ? '—' : formatMoney(shownValue, valueCurrency)} />

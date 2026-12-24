@@ -4,6 +4,7 @@ export type ActionState<T = null> = {
   success: boolean
   message: string | null
   data: T | null
+  fieldErrors?: Record<string, string>
 }
 
 // ===================
@@ -19,11 +20,24 @@ export const actionSuccess = <T>(
   data,
 })
 
-export const actionError = <T = null>(message: string): ActionState<T> => ({
+export const actionError = <T = null>(message: string, fieldErrors?: Record<string, string>): ActionState<T> => ({
   success: false,
   message,
   data: null,
+  ...(fieldErrors ? { fieldErrors } : {}),
 })
+
+export function validationActionError<T = null>(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+  fallback: string,
+): ActionState<T> {
+  const fieldErrors: Record<string, string> = {}
+  for (const issue of issues) {
+    const field = issue.path[0]
+    if (typeof field === 'string' && !fieldErrors[field]) fieldErrors[field] = issue.message
+  }
+  return actionError(issues[0]?.message ?? fallback, fieldErrors)
+}
 
 // ===================
 // ACTION WRAPPER

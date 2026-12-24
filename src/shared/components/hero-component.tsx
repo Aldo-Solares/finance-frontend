@@ -2,6 +2,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 
 type HeroComponentAction = {
   label: string
@@ -23,7 +24,7 @@ type HeroRightContent = {
   type: 'actions'
   items?: HeroComponentAction[]
   content?: ReactNode
-  info?: { label: string; value: string | number; icon: LucideIcon }[]
+  info?: { label: string; value: string | number; icon: LucideIcon; isAmount?: boolean }[]
 }
 
 type HeroComponentProps = {
@@ -99,10 +100,12 @@ function HeroInfo({
   label,
   value,
   icon: Icon,
+  isAmount,
 }: {
   label: string
   value: string
   icon: LucideIcon
+  isAmount?: boolean
 }) {
   return (
     <div className="flex h-11 min-w-50 items-center gap-2.5 rounded-xl border border-white/[0.14] bg-[#292629] px-4">
@@ -114,7 +117,7 @@ function HeroInfo({
           {label}
         </p>
         <p className="mt-0.5 truncate text-sm font-semibold leading-none tracking-tight text-white">
-          {value}
+          {isAmount ? <PrivateAmount>{value}</PrivateAmount> : value}
         </p>
       </div>
     </div>

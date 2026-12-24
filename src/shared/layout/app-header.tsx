@@ -9,6 +9,7 @@ import { ChevronDown, LogOut, Menu, Settings, UserRound } from 'lucide-react'
 import { logoutAction } from '@/modules/auth/actions/auth.actions'
 import { ProfileAvatar } from '@/modules/user/components/profile-image/profile-avatar'
 import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
+import { PaymentReminders } from '@/modules/user/components/payment-reminders.component'
 import type { User } from '@/modules/user/schemas/user.schema'
 
 import { AppNav } from '@/shared/layout/app-nav'
@@ -74,6 +75,7 @@ export function AppHeader({ user }: AppHeaderProps) {
             <AppNav user={user} />
           </div>
 
+          <PaymentReminders />
           <div ref={userMenuRef} className="relative shrink-0">
             <button
               type="button"

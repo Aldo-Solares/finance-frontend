@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -34,9 +36,7 @@ export async function createProfileImageAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ?? 'Los datos de la imagen no son válidos',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos de la imagen no son válidos')
   }
 
   return withActionState(async () => {
@@ -69,10 +69,7 @@ export async function updateProfileImageAction(
   })
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'El nombre de la imagen de perfil no es válido',
-    )
+    return validationActionError(parsed.error.issues, 'El nombre de la imagen de perfil no es válido')
   }
 
   return withActionState(async () => {

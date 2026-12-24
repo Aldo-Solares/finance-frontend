@@ -30,6 +30,7 @@ export function LoginForm() {
         placeholder="correo@ejemplo.com"
         icon={Mail}
         required
+        hideRequiredIndicator
       />
 
       <div className="space-y-2">
@@ -40,6 +41,7 @@ export function LoginForm() {
           autoComplete="current-password"
           placeholder="Tu contraseña"
           required
+          hideRequiredIndicator
         />
         <div className="flex justify-end">
           <Link

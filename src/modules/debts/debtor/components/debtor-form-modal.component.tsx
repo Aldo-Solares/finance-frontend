@@ -2,7 +2,11 @@
 
 'use client'
 
-import { Check, LoaderCircle, Plus, Save, X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+import { FieldLabel } from '@/shared/inputs/field-label.component'
+import { Check, LoaderCircle } from 'lucide-react'
 import { useActionState, useEffect, useState, useSyncExternalStore } from 'react'
 import { useFormStatus } from 'react-dom'
 import { createPortal } from 'react-dom'
@@ -56,31 +60,18 @@ export function DebtorFormModalComponent({
   if (!mounted) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-4">
-      <button type="button" onClick={onClose} aria-label="Cerrar modal" className="absolute inset-0 bg-foreground/55 backdrop-blur-sm" />
-      <section role="dialog" aria-modal="true" aria-labelledby="debtor-modal-title" className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
-          <div>
-            <h2 id="debtor-modal-title" className="text-base font-semibold text-foreground">{editing ? 'Editar deudor' : 'Nuevo deudor'}</h2>
-            <p className="mt-1 max-w-sm text-sm leading-5 text-text-muted">
-              {editing ? 'Actualiza el nombre o su disponibilidad para movimientos nuevos.' : 'Agrega una persona al catálogo de deudores.'}
-            </p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-muted hover:bg-surface hover:text-foreground">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form noValidate action={editing ? updateAction : createAction}>
+    <FormWindow title={editing ? 'Editar deudor' : 'Nuevo deudor'} description={editing ? 'Actualiza el nombre o su disponibilidad para movimientos nuevos.' : 'Agrega una persona al catálogo de deudores.'} mode={editing ? 'edit' : 'create'} onClose={onClose}>
+        <form noValidate action={editing ? updateAction : createAction} className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {editing && <input type="hidden" name="debtorId" value={debtor.debtorId} />}
           {editing && <input type="hidden" name="active" value={active ? 'true' : 'false'} />}
-          <div className="space-y-5 p-5 sm:p-6">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-7">
             <div>
-              <label htmlFor="debtor-name" className="mb-2 block text-sm font-semibold text-foreground">Nombre</label>
+              <FieldLabel htmlFor="debtor-name" required>Nombre</FieldLabel>
               <input
                 id="debtor-name"
                 name="name"
                 type="text"
+                required
                 maxLength={150}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -110,18 +101,15 @@ export function DebtorFormModalComponent({
               </div>
             )}
 
-            {!state.success && state.message && (
-              <div role="alert" className="rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary">{state.message}</div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-border bg-surface/60 px-5 py-4 sm:px-6">
-            <button type="button" onClick={onClose} className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-medium text-text-muted hover:bg-surface">Cancelar</button>
+          <footer className="flex shrink-0 items-center justify-end gap-3 border-t border-border bg-background px-5 py-4 sm:px-7">
+            <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface hover:text-foreground">Cancelar</button>
             <DebtorSaveButton editing={editing} />
-          </div>
+          </footer>
         </form>
-      </section>
-    </div>,
+    </FormWindow>,
     document.body,
   )
 }
@@ -131,7 +119,7 @@ function DebtorSaveButton({ editing }: { editing: boolean }) {
 
   return (
     <button type="submit" disabled={pending} className="flex min-w-36 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
-      {pending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : editing ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+      {pending && <LoaderCircle className="h-4 w-4 animate-spin" />}
       {pending ? 'Guardando...' : editing ? 'Guardar cambios' : 'Agregar deudor'}
     </button>
   )

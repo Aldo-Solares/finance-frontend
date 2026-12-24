@@ -16,6 +16,7 @@ type TextInputProps = {
   maxLength?: number
   list?: string
   autoComplete?: string
+  hideRequiredIndicator?: boolean
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
@@ -38,6 +39,7 @@ export function TextInput({
   list,
   autoComplete,
   required = false,
+  hideRequiredIndicator = false,
   disabled = false,
   readOnly = false,
   icon: Icon,
@@ -57,7 +59,7 @@ export function TextInput({
           htmlFor={id}
           className="block text-sm font-semibold text-foreground"
         >
-          {label}
+          {label}{required && !hideRequiredIndicator && <span className="ml-1 text-trading-negative" aria-hidden="true">*</span>}
         </label>
       )}
 

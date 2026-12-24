@@ -1,9 +1,13 @@
 // @/modules/user/components/profile-image/profile-image-catalog-create-modal.tsx
 'use client'
 
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+import { FieldLabel } from '@/shared/inputs/field-label.component'
 import { useActionState, useEffect } from 'react'
 import { useFormStatus } from 'react-dom'
-import { ImagePlus, LoaderCircle, X } from 'lucide-react'
+import { ImagePlus, LoaderCircle } from 'lucide-react'
 
 import type { ActionState } from '@/core/utils/action-state'
 import { createProfileImageAction } from '@/modules/user/actions/profile-image.actions'
@@ -29,32 +33,7 @@ export function ProfileImageCatalogCreateModal({
   }, [state.success, onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar"
-        className="absolute inset-0 bg-foreground/55 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-semibold text-foreground">Agregar imagen de perfil</h2>
-            <p className="mt-1 text-sm text-text-muted">
-              Registra un PNG que ya esté en el proyecto.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
+    <FormWindow title="Agregar imagen de perfil" description="Registra un PNG que ya esté en el proyecto." mode="create" onClose={onClose}>
         <form noValidate action={action}>
           <div className="space-y-5 p-6">
             <Field label="Nombre visible" id="profileImageName" name="name" placeholder="Nombre del avatar" />
@@ -65,11 +44,7 @@ export function ProfileImageCatalogCreateModal({
               Aquí registra solo su nombre, incluyendo <code>.png</code>.
             </p>
 
-            {!state.success && state.message && (
-              <div role="alert" className="rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary">
-                {state.message}
-              </div>
-            )}
+            {!state.success && state.message && <FormErrorToast message={state.message} fieldErrors={state.fieldErrors} />}
           </div>
 
           <div className="flex justify-end gap-3 border-t border-border bg-surface/50 px-6 py-4">
@@ -83,8 +58,7 @@ export function ProfileImageCatalogCreateModal({
             <SubmitButton />
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }
 
@@ -101,9 +75,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-foreground">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id} required>{label}</FieldLabel>
       <input
         id={id}
         name={name}

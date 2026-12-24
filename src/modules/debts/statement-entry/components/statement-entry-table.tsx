@@ -2,6 +2,7 @@
 
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { ArrowDown } from 'lucide-react'
 
 import type { Concept } from '@/modules/debts/concept/schemas/concept.schema'
@@ -274,12 +275,12 @@ export function StatementEntryTable({
                   </span>
                 </span>
                 <span className="text-xs text-text-muted">
-                  Pendiente {formatMoney(pendingAmount)}
+                  Pendiente <PrivateAmount>{formatMoney(pendingAmount)}</PrivateAmount>
                 </span>
               </div>
             </td>
             <td className="sticky bottom-0 z-20 whitespace-nowrap border-t-2 border-primary/15 bg-background/95 px-4 py-4 text-right text-sm font-semibold tabular-nums text-foreground shadow-[0_-4px_8px_rgba(0,0,0,0.04)] backdrop-blur">
-              {formatMoney(totalAmount)}
+              <PrivateAmount>{formatMoney(totalAmount)}</PrivateAmount>
             </td>
             <td className="sticky bottom-0 z-20 border-t-2 border-primary/15 bg-background/95 shadow-[0_-4px_8px_rgba(0,0,0,0.04)] backdrop-blur" />
           </tr>

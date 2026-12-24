@@ -2,6 +2,8 @@
 
 'use client'
 
+import { PortfolioOverview } from '@/modules/dashboard/trading/components/portfolio-overview.component'
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import {
   BriefcaseBusiness,
   Calculator,
@@ -26,7 +28,7 @@ import { TradeSaleEditModal } from '@/modules/trading/trade-sale/components/trad
 import type { TradeSale } from '@/modules/trading/trade-sale/schemas/trade-sale.schema'
 
 import type { Trade } from '@/modules/trading/trade/schemas/trade.schema'
-import type { TradingCurrency } from '@/modules/trading/utils/currency-conversion'
+import { convertTradingAmount, type TradingCurrency } from '@/modules/trading/utils/currency-conversion'
 
 import { HeroComponent } from '@/shared/components/hero-component'
 import { RecordActionsComponent } from '@/shared/components/record-actions.component'
@@ -69,6 +71,9 @@ export function TradePage({ trades, market, instruments, displayCurrency, usdMxn
   const canCreate = marketInstruments.length > 0
   const currency = market === 'US' ? 'USD' : 'MXN'
   const positions = trades.filter((trade) => trade.remainingQuantity > 0)
+  const converted = (amount: number) => convertTradingAmount(amount, currency, displayCurrency, usdMxnRate)
+  const overviewCurrency = converted(1) === null ? currency : displayCurrency
+  const overviewAmount = (amount: number) => converted(amount) ?? amount
   const money = (amount: number) =>
     new Intl.NumberFormat('es-MX', { style: 'currency', currency }).format(
       amount,
@@ -151,6 +156,15 @@ export function TradePage({ trades, market, instruments, displayCurrency, usdMxn
             ],
           }}
         />
+        {trades.length > 0 && (
+          <PortfolioOverview currency={overviewCurrency}
+            currentValue={overviewAmount(positions.reduce((sum, trade) => sum + (trade.currentValue ?? 0), 0))}
+            remainingCost={overviewAmount(positions.reduce((sum, trade) => sum + trade.remainingCost, 0))}
+            projectedProfit={overviewAmount(positions.reduce((sum, trade) => sum + (trade.projectedProfit ?? 0), 0))}
+            realizedProfit={overviewAmount(trades.reduce((sum, trade) => sum + trade.realizedProfit, 0))}
+            hasQuotes={positions.length > 0 && positions.every((trade) => trade.currentValue !== null && trade.projectedProfit !== null)}
+            hasSales={saleHistory.length > 0} />
+        )}
         {trades.length === 0 ? (
           <TradeEmptyState canCreate={canCreate} onCreate={handleCreate} />
         ) : (
@@ -313,7 +327,7 @@ function TradeSaleHistory({
                     {sale.saleDate.split('-').reverse().join('/')}
                   </span>
                   <span className="text-sm text-text-muted">
-                    {sale.quantity} acciones · {money(sale.salePrice)} por
+                    {sale.quantity} acciones · <PrivateAmount>{money(sale.salePrice)}</PrivateAmount> por
                     acción
                   </span>
                 </div>
@@ -337,11 +351,11 @@ function TradeSaleHistory({
                     className={`text-sm font-semibold tabular-nums ${sale.realizedProfit >= 0 ? 'text-trading-positive' : 'text-trading-negative'}`}
                   >
                     {sale.realizedProfit >= 0 ? '+' : ''}
-                    {money(sale.realizedProfit)}
+                    <PrivateAmount>{money(sale.realizedProfit)}</PrivateAmount>
                   </p>
                   <p className="text-xs text-text-muted">
-                    Neto {money(sale.netAmount)} · costo {money(sale.costBasis)}{' '}
-                    · comisión {money(sale.commission)} {currency}
+                    Neto <PrivateAmount>{money(sale.netAmount)}</PrivateAmount> · costo <PrivateAmount>{money(sale.costBasis)}</PrivateAmount>{' '}
+                    · comisión <PrivateAmount>{money(sale.commission)}</PrivateAmount> {currency}
                   </p>
                 </div>
                 <RecordActionsComponent

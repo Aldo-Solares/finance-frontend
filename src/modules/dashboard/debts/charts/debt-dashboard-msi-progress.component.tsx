@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/charts/debt-dashboard-msi-progress.component.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { CalendarDays } from 'lucide-react'
 
 import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
@@ -152,7 +153,7 @@ function MsiPurchaseList({
                       <span
                         className={`${expanded ? 'text-sm' : 'text-[11px]'} shrink-0 font-semibold tabular-nums text-foreground`}
                       >
-                        {formatDashboardMoney(purchase.monthlyAmount)} / mes
+                        <PrivateAmount>{formatDashboardMoney(purchase.monthlyAmount)}</PrivateAmount> / mes
                       </span>
                     </div>
 

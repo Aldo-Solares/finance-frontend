@@ -2,6 +2,8 @@
 
 'use server'
 
+import { validationActionError } from '@/core/utils/action-state'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -32,10 +34,7 @@ export async function createTradeAction(
   const parsed = CreateTradeSchema.safeParse(input)
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos de la compra no son válidos.',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos de la compra no son válidos.')
   }
 
   return withActionState(async () => {
@@ -58,10 +57,7 @@ export async function updateTradeAction(
   const parsed = UpdateTradeSchema.safeParse(input)
 
   if (!parsed.success) {
-    return actionError(
-      parsed.error.issues[0]?.message ??
-        'Los datos de la compra no son válidos.',
-    )
+    return validationActionError(parsed.error.issues, 'Los datos de la compra no son válidos.')
   }
 
   return withActionState(async () => {

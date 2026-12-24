@@ -2,6 +2,7 @@
 
 'use client'
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import {
   ArrowLeft,
   Clock3,

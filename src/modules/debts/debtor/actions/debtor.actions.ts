@@ -5,6 +5,7 @@
 import { revalidatePath } from 'next/cache'
 
 import {
+  validationActionError,
   actionError,
   type ActionState,
   withActionState,
@@ -37,7 +38,7 @@ export async function createDebtorAction(
   })
 
   if (!parsed.success) {
-    return actionError(parsed.error.issues[0]?.message ?? 'El nombre no es válido')
+    return validationActionError(parsed.error.issues, 'El nombre no es válido')
   }
 
   return withActionState(async () => {
@@ -64,7 +65,7 @@ export async function updateDebtorAction(
     active: formData.get('active') === 'true',
   })
   if (!parsed.success) {
-    return actionError(parsed.error.issues[0]?.message ?? 'Los datos no son válidos')
+    return validationActionError(parsed.error.issues, 'Los datos no son válidos')
   }
 
   return withActionState(async () => {

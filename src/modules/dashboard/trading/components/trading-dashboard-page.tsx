@@ -1,9 +1,10 @@
 // @/modules/dashboard/trading/components/trading-dashboard-page.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Link from 'next/link'
-import { ArrowUpRight, BriefcaseBusiness, CircleCheck, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness } from 'lucide-react'
 
-import { DashboardMetricCard } from '@/modules/dashboard/shared/dashboard-metric-card'
+import { PortfolioOverview } from '@/modules/dashboard/trading/components/portfolio-overview.component'
 import { DashboardSwitcher } from '@/modules/dashboard/shared/dashboard-switcher'
 import { TradingDashboardAllocationChart } from '@/modules/dashboard/trading/components/trading-dashboard-allocation-chart.component'
 import { TradingDashboardPerformanceChart } from '@/modules/dashboard/trading/components/trading-dashboard-performance-chart.component'
@@ -49,13 +50,12 @@ export function TradingDashboardPage({ dashboard, requestedDisplayCurrency }: Tr
         </p>
       )}
 
-      <section aria-label={`Resumen de trading en ${marketName}`} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <DashboardMetricCard icon={BriefcaseBusiness} label="Costo restante" value={formatMoney(dashboard.remainingCost, currency)} description="Capital asignado a las acciones que conservas." />
-        <DashboardMetricCard icon={TrendingUp} label="Ganancia proyectada neta" value={formatMoney(dashboard.projectedProfit, currency)} description="Estimación de venta después de comisiones." />
-        <DashboardMetricCard icon={CircleCheck} label="Ganancia realizada" value={formatMoney(dashboard.realizedProfit, currency)} description="Resultado neto de las ventas registradas." />
-      </section>
+      <PortfolioOverview currency={currency} currentValue={dashboard.currentValue}
+        remainingCost={dashboard.remainingCost} projectedProfit={dashboard.projectedProfit}
+        realizedProfit={dashboard.realizedProfit} hasSales={dashboard.hasSales}
+        hasQuotes={dashboard.positions.length > 0 && dashboard.positionsWithoutQuote === 0} />
 
-      <TradingDashboardRealizedChart dashboard={dashboard} />
+
 
       {dashboard.positionsWithoutQuote > 0 && (
         <p role="status" className="rounded-xl border border-trading-warning/20 bg-trading-warning-soft px-4 py-3 text-sm text-trading-warning">
@@ -67,6 +67,8 @@ export function TradingDashboardPage({ dashboard, requestedDisplayCurrency }: Tr
         <TradingDashboardPerformanceChart positions={dashboard.positions} currency={currency} />
         <TradingDashboardAllocationChart positions={dashboard.positions} currency={currency} />
       </div>
+
+      <TradingDashboardRealizedChart dashboard={dashboard} />
 
       <section className="overflow-hidden rounded-2xl border border-border bg-background">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
@@ -80,7 +82,7 @@ export function TradingDashboardPage({ dashboard, requestedDisplayCurrency }: Tr
             {recentPurchases.map((trade) => (
               <div key={trade.tradeId} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                 <div className="min-w-0"><p className="truncate text-sm font-semibold text-foreground">{trade.symbol}</p><p className="mt-0.5 text-xs text-text-muted">Compra · {formatDisplayDate(trade.purchaseDate)}</p></div>
-                <div className="shrink-0 text-right"><p className="text-sm font-medium tabular-nums text-foreground">{formatMoney(trade.purchaseTotalCost, currency)}</p><p className="mt-0.5 text-[11px] text-text-muted">{formatQuantity(trade.quantity)} acciones</p></div>
+                <div className="shrink-0 text-right"><p className="text-sm font-medium tabular-nums text-foreground"><PrivateAmount>{formatMoney(trade.purchaseTotalCost, currency)}</PrivateAmount></p><p className="mt-0.5 text-[11px] text-text-muted">{formatQuantity(trade.quantity)} acciones</p></div>
               </div>
             ))}
           </div>

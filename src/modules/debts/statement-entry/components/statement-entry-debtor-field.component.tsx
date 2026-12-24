@@ -45,7 +45,7 @@ export function StatementEntryDebtorField({
         {disabled && <input type="hidden" name={id} value={debtorId} />}
         <div className="mb-2 flex h-5 items-center justify-between gap-2">
           <label htmlFor={id} className="text-sm font-semibold leading-5 text-foreground">
-            Deudor
+            Deudor <span className="text-trading-negative" aria-hidden="true">*</span>
           </label>
           {!disabled && <button
             type="button"

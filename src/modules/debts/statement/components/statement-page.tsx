@@ -14,6 +14,7 @@ import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schem
 import { HeroComponent } from '@/shared/components/hero-component'
 import { DeleteModal } from '@/shared/modals/delete-modal'
 import { NavigationHint } from '@/shared/components/navigation-hint.component'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 
 import { StatementCreateModal } from './statement-create-modal'
 import { StatementEditModal } from './statement-edit-modal'
@@ -32,6 +33,7 @@ export function StatementPage({
   cards,
 }: StatementPageProps) {
   const searchParams = useSearchParams()
+  const { userSettings } = useUserSettings()
   const [formStatement, setFormStatement] = useState<Statement | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [deleteStatement, setDeleteStatement] = useState<Statement | null>(null)
@@ -42,7 +44,7 @@ export function StatementPage({
   const selectedUserCard =
       visibleUserCards.find(
       (userCard) => String(userCard.userCardId) === requestedUserCardId,
-    ) ?? visibleUserCards[0]
+    ) ?? visibleUserCards.find(card => card.userCardId === userSettings.defaultUserCardId) ?? visibleUserCards[0]
   const selectedUserCardId = selectedUserCard
     ? String(selectedUserCard.userCardId)
     : ''
@@ -204,6 +206,7 @@ export function StatementPage({
       {formOpen && formStatement === null && selectedUserCard && (
         <StatementCreateModal
           userCards={visibleUserCards}
+          statements={statements}
           selectedUserCardId={Number(selectedUserCardId)}
           onClose={handleCloseForm}
         />
@@ -212,6 +215,7 @@ export function StatementPage({
       {formOpen && formStatement !== null && (
         <StatementEditModal
           statement={formStatement}
+          statements={statements}
           userCards={visibleUserCards}
           onClose={handleCloseForm}
         />

@@ -92,6 +92,7 @@ export function UserCardPage({
                 icon: Wallet,
                 label: 'Pendiente en últimos estados',
                 value: formatMoney(pendingTotal),
+                isAmount: true,
               },
               {
                 icon: CalendarClock,

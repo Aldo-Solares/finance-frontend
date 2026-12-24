@@ -2,7 +2,10 @@
 
 'use client'
 
-import { X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useMemo, useState } from 'react'
 
@@ -121,38 +124,13 @@ export function TradeEditModal({
   }))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
-      <div className="select-scrollbar max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-background shadow-xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Editar compra
-            </h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              Modifica los datos de esta compra.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={pending}
-            aria-label="Cerrar"
-            className="flex size-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+    <FormWindow title="Editar compra" description="Actualiza los datos de la compra." mode="edit" onClose={onClose}>
         <form noValidate onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
             <label
               htmlFor="trade-edit-instrument"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Instrumento
-            </label>
+            >Instrumento <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <SearchableSelectInput
               id="trade-edit-instrument"
@@ -173,9 +151,7 @@ export function TradeEditModal({
               <label
                 htmlFor="trade-edit-quantity"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Cantidad
-              </label>
+              >Cantidad <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <NumberInput
                 id="trade-edit-quantity"
@@ -193,9 +169,7 @@ export function TradeEditModal({
               <label
                 htmlFor="trade-edit-unit-price"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Precio de compra por acción
-              </label>
+              >Precio de compra por acción <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <MoneyInput
                 id="trade-edit-unit-price"
@@ -215,9 +189,7 @@ export function TradeEditModal({
               <label
                 htmlFor="trade-edit-commission"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Comisión pagada
-              </label>
+              >Comisión pagada <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <MoneyInput
                 id="trade-edit-commission"
@@ -230,9 +202,6 @@ export function TradeEditModal({
                 required
               />
 
-              <p className="mt-2 text-xs text-text-muted">
-                Estimada al {DEFAULT_TRANSACTION_COMMISSION_RATE}% del valor de compra; ajusta el importe al que cobró GBM.
-              </p>
             </div>
           </div>
 
@@ -240,9 +209,7 @@ export function TradeEditModal({
             <label
               htmlFor="trade-edit-date"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Fecha de compra
-            </label>
+            >Fecha de compra <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <DateInput
               id="trade-edit-date"
@@ -253,11 +220,7 @@ export function TradeEditModal({
             />
           </div>
 
-          {error && (
-            <p className="rounded-lg bg-primary-soft px-3 py-2 text-sm text-primary">
-              {error}
-            </p>
-          )}
+          {error && <FormErrorToast message={error} />}
 
           <div className="flex justify-end gap-3 border-t border-border pt-5">
             <button
@@ -282,7 +245,6 @@ export function TradeEditModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }

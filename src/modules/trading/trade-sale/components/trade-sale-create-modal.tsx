@@ -2,7 +2,10 @@
 
 'use client'
 
-import { X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -55,7 +58,8 @@ export function TradeSaleCreateModal({
   const [saleDate, setSaleDate] = useState('')
 
   useEffect(() => {
-    setSaleDate(getMexicoCityDateInputValue())
+    const frame = requestAnimationFrame(() => setSaleDate(getMexicoCityDateInputValue()))
+    return () => cancelAnimationFrame(frame)
   }, [])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -131,40 +135,14 @@ export function TradeSaleCreateModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
-      <div className="select-scrollbar max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-background shadow-xl">
-        <div className="flex items-start justify-between border-b border-border px-6 py-5">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Registrar venta
-            </h2>
-
-            <p className="mt-1 text-sm text-text-muted">
-              {trade.instrumentSymbol} · {availableQuantity} disponibles en
-              total
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={pending}
-            aria-label="Cerrar"
-            className="flex size-9 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+    <FormWindow title="Registrar venta" description={`${trade.instrumentSymbol} · ${availableQuantity} disponibles en total`} mode="create" onClose={onClose}>
         <form noValidate onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
               <label
                 htmlFor="trade-sale-create-quantity"
                 className="block text-sm font-semibold text-foreground"
-              >
-                Cantidad a vender
-              </label>
+              >Cantidad a vender <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <button
                 type="button"
@@ -198,9 +176,7 @@ export function TradeSaleCreateModal({
             <label
               htmlFor="trade-sale-create-price"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Precio de venta
-            </label>
+            >Precio de venta <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <MoneyInput
               id="trade-sale-create-price"
@@ -219,9 +195,7 @@ export function TradeSaleCreateModal({
               <label
                 htmlFor="trade-sale-create-commission"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Comisión
-              </label>
+              >Comisión <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <MoneyInput
                 id="trade-sale-create-commission"
@@ -243,9 +217,7 @@ export function TradeSaleCreateModal({
               <label
                 htmlFor="trade-sale-create-commission-rate"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >
-                Comisión %
-              </label>
+              >Comisión % <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
               <NumberInput
                 id="trade-sale-create-commission-rate"
@@ -264,9 +236,7 @@ export function TradeSaleCreateModal({
             <label
               htmlFor="trade-sale-create-date"
               className="mb-2 block text-sm font-semibold text-foreground"
-            >
-              Fecha de venta
-            </label>
+            >Fecha de venta <span className="text-trading-negative" aria-hidden="true">*</span></label>
 
             <DateInput
               id="trade-sale-create-date"
@@ -277,11 +247,7 @@ export function TradeSaleCreateModal({
             />
           </div>
 
-          {error && (
-            <p className="rounded-lg bg-primary-soft px-3 py-2 text-sm text-primary">
-              {error}
-            </p>
-          )}
+          {error && <FormErrorToast message={error} />}
 
           <div className="flex justify-end gap-3 border-t border-border pt-5">
             <button
@@ -302,7 +268,6 @@ export function TradeSaleCreateModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }

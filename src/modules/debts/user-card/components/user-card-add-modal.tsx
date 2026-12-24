@@ -2,14 +2,16 @@
 
 'use client'
 
-import { CreditCard, Plus, X } from 'lucide-react'
+import { FormWindow } from '@/shared/modals/form-window.component'
+
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
+import { CreditCard, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
 import { createUserCardAction } from '@/modules/debts/user-card/actions/user-card.action'
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
 import { CardArtwork } from '@/modules/debts/card/components/card-artwork'
-import { TextInput } from '@/shared/inputs/text-input'
 
 type UserCardAddModalProps = {
   cards: Card[]
@@ -68,57 +70,7 @@ export function UserCardAddModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={onClose}
-        disabled={pending}
-        aria-label="Cerrar"
-        className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl">
-        {/* HEADER */}
-
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div className="flex min-w-0 gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <CreditCard className="h-5 w-5" />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">
-                Tarjetas
-              </p>
-
-              <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
-                Agregar tarjeta
-              </h2>
-
-              <p className="mt-1 text-sm leading-5 text-text-muted">
-                Registra una tarjeta principal o una extensión que administras.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={pending}
-            aria-label="Cerrar"
-            className={[
-              'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl',
-              'text-text-muted transition-colors',
-              'hover:bg-surface hover:text-foreground',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-            ].join(' ')}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* FORM */}
-
+    <FormWindow title="Agregar tarjeta" description="Registra una tarjeta principal o una extensión que administras." mode="create" onClose={onClose}>
         <form noValidate onSubmit={handleSubmit}>
           <div className="space-y-4 p-5 sm:p-6">
             <div>
@@ -247,14 +199,7 @@ export function UserCardAddModal({
               )}
             </fieldset>
 
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm text-primary"
-              >
-                {error}
-              </div>
-            )}
+            {error && <FormErrorToast message={error} />}
           </div>
 
           {/* FOOTER */}
@@ -293,7 +238,6 @@ export function UserCardAddModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormWindow>
   )
 }

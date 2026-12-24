@@ -1,5 +1,6 @@
 // @/modules/dashboard/trading/components/trading-dashboard-allocation-chart.component.tsx
 
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Image from 'next/image'
 
 import { TradingDashboardChartPanel } from '@/modules/dashboard/trading/components/trading-dashboard-chart-panel.component'
@@ -36,7 +37,7 @@ function AllocationView({
     (sum, position) => sum + position.remainingCost,
     0,
   )
-  const visible = expanded ? holdings : holdings.slice(0, 5)
+  const visible = expanded ? holdings : holdings.slice(0, 3)
   const sliceResult = visible.reduce<{ angle: number; slices: string[] }>(
     (result, position, index) => {
       const nextAngle =
@@ -63,12 +64,12 @@ function AllocationView({
 
   return (
     <div
-      className={`flex flex-col items-center gap-5 ${expanded ? 'sm:grid sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-start' : 'sm:grid sm:grid-cols-[10rem_minmax(0,1fr)]'}`}
+      className={`flex flex-col items-center gap-5 ${expanded ? 'sm:grid sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-start' : 'sm:grid sm:grid-cols-[9rem_minmax(0,1fr)]'}`}
     >
       <div
         role="img"
-        aria-label={`Inversión de ${money(totalInvested, currency)} entre ${holdings.length} instrumentos`}
-        className={`${expanded ? 'size-52' : 'size-40'} relative shrink-0 rounded-full`}
+        aria-label={`Distribución de ${holdings.length} instrumentos`}
+        className={`${expanded ? 'size-52' : 'size-36'} relative shrink-0 rounded-full`}
         style={{
           background: sliceResult.slices.length
             ? `conic-gradient(${[...sliceResult.slices, ...remainderSlice].join(', ')})`
@@ -80,7 +81,7 @@ function AllocationView({
             Invertido
           </span>
           <span className="mt-0.5 max-w-full truncate text-sm font-semibold tracking-tight text-foreground">
-            {money(totalInvested, currency)}
+            <PrivateAmount>{money(totalInvested, currency)}</PrivateAmount>
           </span>
           <span className="mt-1 text-[10px] text-text-muted">
             {holdings.length}{' '}
@@ -98,7 +99,7 @@ function AllocationView({
           return (
             <li
               key={position.instrumentId}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-primary-soft/35"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-1.5 py-2.5 transition-colors hover:bg-primary-soft/35"
             >
               <span className="flex min-w-0 items-center gap-3">
                 <span
@@ -118,7 +119,7 @@ function AllocationView({
               </span>
               <span className="min-w-28 text-right tabular-nums">
                 <span className="block whitespace-nowrap text-sm font-semibold text-foreground">
-                  {money(position.remainingCost, currency)}{' '}
+                  <PrivateAmount>{money(position.remainingCost, currency)}</PrivateAmount>{' '}
                 </span>
                 <span
                   className={`mt-0.5 block whitespace-nowrap text-[11px] font-medium ${
@@ -129,9 +130,9 @@ function AllocationView({
                         : 'text-trading-negative'
                   }`}
                 >
-                  {projection === null
+                  <PrivateAmount>{projection === null
                     ? 'Proyección: —'
-                    : `Proyección: ${signedMoney(projection, currency)}`}
+                    : `Proyección: ${signedMoney(projection, currency)}`}</PrivateAmount>
                 </span>
               </span>
             </li>
@@ -195,7 +196,7 @@ export function TradingDashboardAllocationChart({
   return (
     <TradingDashboardChartPanel
       title="Distribución del portafolio"
-      description="Cada segmento representa el capital invertido en un instrumento. La lista muestra su proyección neta."
+      description="Participación del costo invertido por instrumento."
       icon="allocation"
       expandedContent={
         hasHoldings ? (

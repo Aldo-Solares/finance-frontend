@@ -1,8 +1,8 @@
 // @/modules/dashboard/debts/charts/debt-dashboard-msi-forecast.component.tsx
+import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 
 import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
 import type { DebtDashboardMsiPurchase } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
-import { formatDashboardMoney } from '@/modules/dashboard/debts/utils/debt-dashboard-formatters'
 import { dashboardChartColors } from '@/modules/dashboard/shared/dashboard-chart-colors'
 import { MonthlySeriesDetails } from '@/modules/dashboard/shared/monthly-series-details.component'
 
@@ -84,17 +84,17 @@ function ForecastContent({ purchases }: Props) {
               className="flex h-full min-w-0 flex-col items-center justify-end gap-2"
             >
               <span className="max-w-full truncate text-[9px] font-medium tabular-nums text-text-muted sm:text-[10px]">
-                {month.total > 0
+                <PrivateAmount>{month.total > 0
                   ? compactMoneyFormatter.format(month.total)
-                  : '—'}
+                  : '—'}</PrivateAmount>
               </span>
               <div className="flex h-28 w-full items-end rounded-t-md border-b border-border bg-surface/45 px-0.5 sm:px-1">
                 {month.total > 0 && (
                   <div
-                    className="w-full rounded-t-md bg-primary/75 transition-[height]"
-                    style={{ height: `${barHeight}%` }}
-                    title={`${label} ${month.year}: ${formatDashboardMoney(month.total)}`}
-                    aria-label={`${label} ${month.year}: ${formatDashboardMoney(month.total)}`}
+                    className="w-full rounded-t-md transition-[height]"
+                    style={{ height: `${barHeight}%`, backgroundColor: dashboardChartColors[2] }}
+                    title={`${label} ${month.year}`}
+                    aria-label={`${label} ${month.year}`}
                   />
                 )}
               </div>
@@ -139,7 +139,7 @@ export function DebtDashboardMsiForecast({ purchases }: Props) {
               label: `${monthFormatter.format(new Date(Date.UTC(month.year, month.month - 1, 1)))} ${month.year}`,
               amount: month.total,
             }))}
-            accentColor={dashboardChartColors[0]}
+            accentColor={dashboardChartColors[2]}
             seriesLabel="MSI estimado"
           />
         )

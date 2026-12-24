@@ -11,6 +11,7 @@ type PasswordFieldProps = {
   label: string
   placeholder?: string
   autoComplete?: string
+  hideRequiredIndicator?: boolean
   required?: boolean
   showRequirements?: boolean
 }
@@ -22,6 +23,7 @@ export function PasswordField({
   placeholder,
   autoComplete,
   required = false,
+  hideRequiredIndicator = false,
   showRequirements = false,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
@@ -49,7 +51,7 @@ export function PasswordField({
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-semibold text-foreground">
-        {label}
+        {label}{required && !hideRequiredIndicator && <span className="ml-1 text-trading-negative" aria-hidden="true">*</span>}
       </label>
 
       <div className="relative">

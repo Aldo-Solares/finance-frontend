@@ -5,6 +5,7 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
+import { useSelectedOptionScroll } from '@/shared/inputs/use-selected-option-scroll'
 import { useDropdownPosition } from '@/shared/inputs/use-dropdown-position'
 
 type SelectOption = {
@@ -53,6 +54,7 @@ export function SelectInput({
 
   const [open, setOpen] = useState(false)
   const position = useDropdownPosition(open, triggerRef, 248)
+  const listRef = useSelectedOptionScroll(Boolean(open && position) , selectedValue)
   const previousValueRef = useRef(selectedValue)
 
   useEffect(() => {
@@ -174,6 +176,7 @@ export function SelectInput({
             ].join(' ')}
           >
           <div
+            ref={listRef}
             role="listbox"
             aria-labelledby={id}
             style={{ maxHeight: position.maxHeight }}

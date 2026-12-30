@@ -2,13 +2,12 @@
 
 import { DebtDashboardFilters } from '@/modules/dashboard/debts/filters/debt-dashboard-filters'
 import { DebtDashboardSummary } from '@/modules/dashboard/debts/views/debt-dashboard-summary'
-import { DebtDashboardCardCategories } from '@/modules/dashboard/debts/charts/debt-dashboard-card-categories.component'
+import { DebtDashboardConcentration } from '@/modules/dashboard/debts/charts/debt-dashboard-concentration.component'
 import { DebtDashboardMonthlyTrend } from '@/modules/dashboard/debts/charts/debt-dashboard-monthly-trend.component'
 import { DebtDashboardMsiProgress } from '@/modules/dashboard/debts/charts/debt-dashboard-msi-progress.component'
 import { DebtDashboardMsiForecast } from '@/modules/dashboard/debts/charts/debt-dashboard-msi-forecast.component'
 import { DebtDashboardNextPayments } from '@/modules/dashboard/debts/charts/debt-dashboard-next-payments.component'
 import { DebtDashboardCardBreakdown } from '@/modules/dashboard/debts/charts/debt-dashboard-card-breakdown'
-import { DashboardSwitcher } from '@/modules/dashboard/shared/dashboard-switcher'
 
 import type {
   DebtDashboard,
@@ -17,7 +16,6 @@ import type {
 
 import type { Concept } from '@/modules/debts/concept/schemas/concept.schema'
 import type { Statement } from '@/modules/debts/statement/schemas/statement.schema'
-import type { StatementNextPayment } from '@/modules/debts/statement/schemas/statement.schema'
 import type { Card } from '@/modules/debts/card/schemas/card.schema'
 import type { UserCard } from '@/modules/debts/user-card/schemas/user-card.schema'
 
@@ -30,7 +28,6 @@ type DebtDashboardPageProps = {
   userCards: UserCard[]
   concepts: Concept[]
   statements: Statement[]
-  nextPayments: StatementNextPayment[]
   cards: Card[]
 }
 
@@ -40,7 +37,6 @@ export function DebtDashboardPage({
   userCards,
   concepts,
   statements,
-  nextPayments,
   cards,
 }: DebtDashboardPageProps) {
   const hasSelectedPeriod = dashboard.year !== 0 || dashboard.month !== 0
@@ -66,7 +62,6 @@ export function DebtDashboardPage({
               icon: SlidersHorizontal,
             },
           ],
-          content: <DashboardSwitcher active="debts" />,
         }}
       />
 
@@ -82,15 +77,22 @@ export function DebtDashboardPage({
       <DebtDashboardSummary dashboard={dashboard} />
 
       <div className="grid items-stretch gap-4 xl:grid-cols-2">
-        <DebtDashboardCardCategories data={dashboard.cardCategories} />
-        <DebtDashboardMonthlyTrend months={dashboard.monthlyExpenses} />
-        <DebtDashboardMsiForecast purchases={dashboard.msiPurchases} />
+        <DebtDashboardMonthlyTrend
+          key={`${dashboard.year}-${dashboard.month}`}
+          months={dashboard.monthlyExpenses}
+        />
+        <DebtDashboardNextPayments
+          statements={dashboard.statements}
+          debtors={dashboard.debtors}
+          cards={cards}
+        />
         <DebtDashboardMsiProgress purchases={dashboard.msiPurchases} />
-        <DebtDashboardNextPayments payments={nextPayments} cards={cards} />
+        <DebtDashboardMsiForecast purchases={dashboard.msiPurchases} />
         <DebtDashboardCardBreakdown
           cards={dashboard.cards}
           catalogCards={cards}
         />
+        <DebtDashboardConcentration categories={dashboard.categories} data={dashboard.cardCategories} />
       </div>
     </div>
   )

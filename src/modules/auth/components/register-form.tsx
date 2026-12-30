@@ -131,10 +131,10 @@ export function RegisterForm() {
           <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
 
           <div className="min-w-0">
-            <p className="text-xs font-medium">Cuenta creada correctamente</p>
+            <p className="text-xs font-medium">Solicitud recibida</p>
 
             <p className="text-[11px] leading-4 text-text-muted">
-              Revisa tu correo electrónico para verificar tu cuenta.
+              Si el correo está disponible, recibirás un enlace de verificación.
             </p>
           </div>
         </div>

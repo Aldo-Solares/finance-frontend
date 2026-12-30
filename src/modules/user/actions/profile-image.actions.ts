@@ -2,6 +2,8 @@
 
 'use server'
 
+import { requireAdmin } from '@/core/auth/require-admin'
+
 import { validationActionError } from '@/core/utils/action-state'
 
 import { revalidatePath } from 'next/cache'
@@ -30,6 +32,8 @@ export async function createProfileImageAction(
   _previousState: ActionState<ProfileImage>,
   formData: FormData,
 ): Promise<ActionState<ProfileImage>> {
+  await requireAdmin()
+
   const parsed = CreateProfileImageRequestSchema.safeParse({
     name: formData.get('name'),
     fileName: formData.get('fileName'),
@@ -56,6 +60,8 @@ export async function updateProfileImageAction(
   _previousState: ActionState<ProfileImage>,
   formData: FormData,
 ): Promise<ActionState<ProfileImage>> {
+  await requireAdmin()
+
   const profileImageId = Number(formData.get('profileImageId'))
   const name = formData.get('name')
 
@@ -86,6 +92,8 @@ export async function updateProfileImageAction(
 // ===================
 
 export async function deleteProfileImageAction(profileImageId: number) {
+  await requireAdmin()
+
   await deleteProfileImage(profileImageId)
 
   revalidatePath('/', 'layout')

@@ -1,244 +1,156 @@
 // @/shared/layout/app-nav.tsx
-
 'use client'
 
 import {
-  ChartCandlestick,
-  ChartNoAxesCombined,
-  ChartPie,
-  ChevronDown,
-  CreditCard,
-  FileText,
-  ImageIcon,
-  ListTree,
-  Settings2,
-  WalletCards,
+  ChartCandlestick, ChartNoAxesCombined, ChartPie, ChevronDown, FileText,
+  HandCoins, House, Settings,
+  Settings2, UsersRound, WalletCards, type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
+import { getAdminLinks } from '@/shared/admin/admin-links'
 import { USER_ROLE } from '@/modules/user/constants/user.constants'
-import type { User } from '@/modules/user/schemas/user.schema'
 import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
+import type { User } from '@/modules/user/schemas/user.schema'
 
-type AppNavProps = {
-  user: User
+type NavLink = { href: string; label: string; icon: LucideIcon }
+type NavGroup = { id: string; label: string; icon: LucideIcon; links: NavLink[] }
+type AppNavProps = { user: User; onClose?: () => void }
+
+const directLinks: NavLink[] = [
+  { href: '/main', label: 'Inicio', icon: House },
+  { href: '/dashboard', label: 'Dashboard', icon: ChartPie },
+]
+
+const cards: NavGroup = {
+  id: 'debts',
+  label: 'Tarjetas',
+  icon: WalletCards,
+  links: [
+    { href: '/debts/statement', label: 'Estados de cuenta', icon: FileText },
+    { href: '/debts/payments', label: 'Próximos pagos', icon: HandCoins },
+    { href: '/debts/card', label: 'Mis tarjetas', icon: WalletCards },
+    { href: '/debts/debtors', label: 'Deudores', icon: UsersRound },
+  ],
 }
 
-type OpenMenu = 'accounts' | 'admin' | null
+function getGroups(admin: boolean, us: boolean, mx: boolean): NavGroup[] {
+  const groups = [cards]
+  if (us || mx) {
+    const links: NavLink[] = []
+    if (us) links.push({ href: '/trading/trade', label: 'Estados Unidos', icon: ChartCandlestick })
+    if (mx) links.push({ href: '/trading/mx', label: 'México', icon: ChartCandlestick })
+    groups.push({ id: 'trading', label: 'Trading', icon: ChartNoAxesCombined, links })
+  }
+  if (admin) {
+    const links = getAdminLinks(us || mx)
+    groups.push({ id: 'admin', label: 'Administración', icon: Settings2, links })
+  }
+  return groups
+}
 
-export function AppNav({ user }: AppNavProps) {
+export function AppNav({ user, onClose }: AppNavProps) {
   const pathname = usePathname()
-  const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
-  const navigationRef = useRef<HTMLElement>(null)
-
-  const isAdmin = user.role === USER_ROLE.ADMIN
   const { userSettings } = useUserSettings()
-
-  // ===================
-  // ACTIVE ROUTE
-  // ===================
-
-  const isActive = (route: string) =>
-    pathname === route || pathname.startsWith(`${route}/`)
-
-  const accountsActive = isActive('/debts/card')
-  const adminActive = isActive('/admin')
-
-  // ===================
-  // CLASSES
-  // ===================
-
-  const navItemTypography = 'font-sans text-[15px] font-medium leading-5'
-  const navLabelClassName = navItemTypography
-
-  const getLinkClassName = (route: string) =>
-    [
-      'flex h-9 items-center gap-1.5 rounded-lg px-2.5',
-      navItemTypography,
-      'transition-all duration-200',
-      isActive(route)
-        ? 'bg-primary/[0.12] text-primary'
-        : 'text-white/60 hover:bg-white/[0.05] hover:text-white',
-    ].join(' ')
-
-  const getDropdownButtonClassName = (active: boolean, opened: boolean) =>
-    [
-      'flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5',
-      navItemTypography,
-      'transition-all duration-200',
-      active || opened
-        ? 'bg-primary/[0.12] text-primary'
-        : 'text-white/60 hover:bg-white/[0.05] hover:text-white',
-    ].join(' ')
-
-  const getDropdownLinkClassName = (route: string) =>
-    [
-      'flex items-center gap-3 rounded-lg px-3 py-2 text-[13px]',
-      'transition-all duration-200',
-      isActive(route)
-        ? 'bg-primary/[0.12] font-medium text-primary'
-        : 'text-white/60 hover:bg-white/[0.05] hover:text-white',
-    ].join(' ')
-
-  // ===================
-  // MENU
-  // ===================
-
-  const toggleMenu = (menu: Exclude<OpenMenu, null>) => {
-    setOpenMenu((current) => (current === menu ? null : menu))
-  }
-
-  const closeMenu = () => {
-    setOpenMenu(null)
-  }
-
-  // ===================
-  // CLICK OUTSIDE
-  // ===================
+  const groups = getGroups(user.role === USER_ROLE.ADMIN, userSettings.tradingUsEnabled, userSettings.tradingMxEnabled)
+  const drawer = Boolean(onClose)
+  const nav = useRef<HTMLElement>(null)
+  const prefix = useId()
+  const active = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  const current = groups.find(group => group.links.length > 1 && group.links.some(link => active(link.href)))?.id
+  const [open, setOpen] = useState<string | null>(drawer ? current ?? null : null)
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node
-
-      if (navigationRef.current && !navigationRef.current.contains(target)) {
-        setOpenMenu(null)
-      }
+    if (drawer || !open) return
+    function outside(event: PointerEvent) {
+      if (!nav.current?.contains(event.target as Node)) setOpen(null)
     }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [drawer, open])
 
-    document.addEventListener('mousedown', handleClickOutside)
+  function itemClass(selected: boolean, nested = false) {
+    return [
+      'flex cursor-pointer items-center rounded-lg font-medium transition-colors focus-visible:outline-primary',
+      drawer || nested ? 'w-full gap-3 px-3 py-2.5 text-sm' : 'h-10 gap-2 px-3 text-sm',
+      selected ? 'bg-primary/15 text-[#efb9cc]' : 'text-white/75 hover:bg-white/[0.05] hover:text-white',
+    ].join(' ')
+  }
 
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [])
+  function renderLink({ href, label, icon: Icon }: NavLink, nested = false) {
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active(href) ? 'page' : undefined}
+        className={itemClass(active(href), nested)}
+        onClick={() => {
+          setOpen(null)
+          onClose?.()
+        }}
+      >
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {label}
+      </Link>
+    )
+  }
 
   return (
-    <nav ref={navigationRef} className="hidden items-center gap-1 lg:flex">
-      {/* ===================
-          HOME
-          =================== */}
-
-      <Link href="/main" className={getLinkClassName('/main')}>
-        <span className={navLabelClassName}>Inicio</span>
-      </Link>
-
-      {/* ===================
-          DASHBOARD
-          =================== */}
-
-      <Link href="/dashboard" className={getLinkClassName('/dashboard')}>
-        <ChartPie className="h-4 w-4" />
-        <span className={navLabelClassName}>Dashboard</span>
-      </Link>
-
-      {/* ===================
-          ESTADOS DE CUENTA
-          =================== */}
-      <Link
-        href="/debts/statement"
-        className={getLinkClassName('/debts/statement')}
-      >
-        <FileText className="h-4 w-4" />
-        <span className={navLabelClassName}>Estados de cuenta</span>
-      </Link>
-
-      {/* ===================
-          TRADING
-          =================== */}
-
-      {userSettings.tradingUsEnabled && (
-        <Link
-          href="/trading/trade"
-          className={getLinkClassName('/trading/trade')}
-        >
-          <ChartCandlestick className="h-4 w-4" />
-          <span className={navLabelClassName}>Trading USA</span>
-        </Link>
-      )}
-      {userSettings.tradingMxEnabled && (
-        <Link href="/trading/mx" className={getLinkClassName('/trading/mx')}>
-          <ChartCandlestick className="h-4 w-4" />
-          <span className={navLabelClassName}>Trading México</span>
-        </Link>
-      )}
-
-      {/* ===================
-          MIS TARJETAS
-          =================== */}
-      <Link href="/debts/card" className={getLinkClassName('/debts/card')}>
-        <WalletCards className="h-4 w-4" />
-        <span className={navLabelClassName}>Mis tarjetas</span>
-      </Link>
-
-      {/* ===================
-          ADMINISTRATION
-          =================== */}
-
-      {isAdmin && (
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => toggleMenu('admin')}
-            aria-expanded={openMenu === 'admin'}
-            className={getDropdownButtonClassName(
-              adminActive,
-              openMenu === 'admin',
-            )}
-          >
-            <Settings2 className="h-4 w-4" />
-            <span className={navLabelClassName}>Administración</span>
-            <ChevronDown
-              className={[
-                'h-4 w-4 text-white/40 transition-transform duration-200',
-                openMenu === 'admin' ? 'rotate-180' : '',
-              ].join(' ')}
-            />
-          </button>
-
-          {openMenu === 'admin' && (
-            <div className="absolute right-0 top-[calc(100%+0.5rem)] w-60 overflow-hidden rounded-xl border border-white/[0.08] bg-[#111111] p-1.5 text-white shadow-lg shadow-black/25">
-              <Link
-                href="/admin/card"
-                onClick={closeMenu}
-                className={getDropdownLinkClassName('/admin/card')}
-              >
-                <WalletCards className="h-4 w-4" />
-                Catálogo de tarjetas
-              </Link>
-
-              <Link
-                href="/admin/concept"
-                onClick={closeMenu}
-                className={getDropdownLinkClassName('/admin/concept')}
-              >
-                <ListTree className="h-4 w-4" />
-                Categorías
-              </Link>
-
-              {(userSettings.tradingUsEnabled ||
-                userSettings.tradingMxEnabled) && (
-                <Link
-                  href="/admin/instrument"
-                  onClick={closeMenu}
-                  className={getDropdownLinkClassName('/admin/instrument')}
-                >
-                  <ChartNoAxesCombined className="h-4 w-4" />
-                  Instrumentos
-                </Link>
-              )}
-
-              <Link
-                href="/admin/profile-image"
-                onClick={closeMenu}
-                className={getDropdownLinkClassName('/admin/profile-image')}
-              >
-                <ImageIcon className="h-4 w-4" />
-                Imágenes de perfil
-              </Link>
+    <nav
+      ref={nav}
+      aria-label="Principal"
+      className={drawer ? 'mt-5 space-y-1' : 'hidden items-center gap-1 xl:flex'}
+      onBlur={event => {
+        if (!drawer && !event.currentTarget.contains(event.relatedTarget)) setOpen(null)
+      }}
+      onKeyDown={event => {
+        if (event.key !== 'Escape') return
+        if (open) {
+          event.preventDefault()
+          nav.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus()
+          setOpen(null)
+        } else {
+          onClose?.()
+        }
+      }}
+    >
+      {directLinks.map(link => renderLink(link))}
+      {groups.map(({ id, icon: Icon, label, links }) => {
+        if (id === 'trading' && links.length === 1) {
+          return renderLink({ ...links[0], label: 'Trading ' + (userSettings.tradingUsEnabled ? 'USA' : 'México') })
+        }
+        const expanded = open === id
+        const panelId = prefix + '-' + id
+        return (
+          <div key={id} className="relative">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              className={itemClass(expanded || current === id)}
+              onClick={() => setOpen(expanded ? null : id)}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              {label}
+              <ChevronDown aria-hidden="true" className={'ml-auto size-4 opacity-60 transition-transform ' + (expanded ? 'rotate-180' : '')} />
+            </button>
+            <div
+              id={panelId}
+              hidden={!expanded}
+              className={drawer
+                ? 'my-1 ml-5 space-y-0.5 border-l border-white/10 pl-2'
+                : 'absolute left-0 top-full z-50 mt-2 w-60 rounded-xl border border-white/10 bg-[#111111] p-1.5 shadow-lg shadow-black/25'}
+            >
+              {links.map(link => renderLink(link, true))}
             </div>
-          )}
+          </div>
+        )
+      })}
+      {drawer && (
+        <div className="mt-3 border-t border-white/10 pt-3">
+          {renderLink({ href: '/user/settings', label: 'Configuración', icon: Settings })}
         </div>
       )}
     </nav>

@@ -64,7 +64,7 @@ function CardDistribution({
       className={
         expanded
           ? 'grid min-h-full grid-cols-1 items-center gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-8'
-          : 'h-full min-h-0 flex flex-col items-center gap-5 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)]'
+          : 'h-full min-h-0 flex flex-col items-center gap-5 md:grid md:grid-cols-[9rem_minmax(0,1fr)]'
       }
     >
       {expanded ? (
@@ -96,7 +96,7 @@ function CardDistribution({
         <div
           role="img"
           aria-label={`Distribución entre ${cards.length} tarjetas`}
-          className="relative size-40 shrink-0 rounded-full"
+          className="relative size-36 shrink-0 rounded-full"
           style={{
             background: slices.length
               ? `conic-gradient(${slices.join(', ')})`
@@ -107,7 +107,7 @@ function CardDistribution({
             <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Total
             </span>
-            <span className="mt-0.5 max-w-full truncate text-sm font-semibold tracking-tight text-foreground">
+            <span className="mt-0.5 max-w-full wrap-anywhere text-sm font-semibold tracking-tight text-foreground">
               <PrivateAmount>{formatDashboardMoney(total)}</PrivateAmount>
             </span>
             <span className="mt-1 text-[10px] text-text-muted">
@@ -126,7 +126,7 @@ function CardDistribution({
           return (
             <li
               key={card.userCardId}
-              className={expanded ? 'py-2 first:pt-0 last:pb-0' : 'flex min-h-0 flex-1 items-center border-b border-border/70 last:border-b-0'}
+              className={expanded ? 'py-2 first:pt-0 last:pb-0' : 'flex min-h-20 flex-1 items-center border-b border-border/70 last:border-b-0'}
             >
               <Link
                 href={`/debts/statement?userCardId=${card.userCardId}`}
@@ -134,7 +134,7 @@ function CardDistribution({
                 className={
                   expanded
                     ? 'group block rounded-xl px-2 py-2.5 transition-colors hover:bg-primary-soft/25 sm:px-3'
-                    : 'group grid h-full w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-primary-soft/35'
+                    : 'group grid h-full w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl py-2.5 transition-colors hover:bg-primary-soft/35'
                 }
               >
                 {expanded ? (
@@ -186,7 +186,7 @@ function CardDistribution({
                         cardName={card.cardName}
                         imagePath={imageByCardId.get(card.cardId)}
                         size="dashboard-compact"
-                        className="shadow-none"
+                        className="hidden shadow-none sm:block"
                       />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium text-foreground group-hover:text-primary">
@@ -197,7 +197,7 @@ function CardDistribution({
                         </span>
                       </span>
                     </span>
-                    <span className="min-w-28 text-right tabular-nums">
+                    <span className="text-right tabular-nums">
                       <span className="block whitespace-nowrap text-sm font-semibold text-foreground">
                         <PrivateAmount>{formatDashboardMoney(card.totalExpenses)}</PrivateAmount>
                       </span>
@@ -205,7 +205,6 @@ function CardDistribution({
                         {share.toFixed(1)}% del total
                       </span>
                     </span>
-                    <NavigationHint />
                   </>
                 )}
               </Link>
@@ -235,9 +234,8 @@ export function DebtDashboardCardBreakdown({ cards, catalogCards }: Props) {
     <DebtDashboardChartPanel
       eyebrow="Distribución"
       title="Gastos por tarjeta"
-      description="Cada segmento representa la proporción del gasto acumulado en esa tarjeta."
+      description="Selecciona una tarjeta para ver sus estados de cuenta."
       icon="credit-card"
-      fixedHeight
       expandedContent={
         empty ? (
           emptyState

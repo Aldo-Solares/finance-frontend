@@ -9,11 +9,13 @@ const MIN_THUMB_HEIGHT = 56
 
 type ScrollbarState = {
   height: number
+  progress: number
   top: number
 }
 
 export function CustomScrollbar() {
   const [scrollbar, setScrollbar] = useState<ScrollbarState>({
+    progress: 0,
     height: 0,
     top: ARROW_SPACE,
   })
@@ -37,6 +39,7 @@ export function CustomScrollbar() {
 
         if (documentHeight <= viewportHeight) {
           setScrollbar({
+            progress: 0,
             height: 0,
             top: ARROW_SPACE,
           })
@@ -63,6 +66,7 @@ export function CustomScrollbar() {
         const top = ARROW_SPACE + progress * maxThumbTop
 
         setScrollbar({
+          progress,
           height: thumbHeight,
           top,
         })
@@ -168,7 +172,6 @@ export function CustomScrollbar() {
 
   return (
     <div
-      aria-hidden="true"
       className="pointer-events-none fixed inset-y-0 right-0 z-[9999] w-5"
     >
       {/* Punta superior */}
@@ -185,6 +188,9 @@ export function CustomScrollbar() {
       {/* Thumb */}
       <div
         role="scrollbar"
+        aria-label="Desplazamiento vertical"
+        aria-controls="page-content"
+        aria-valuenow={Math.round(scrollbar.progress * 100)}
         tabIndex={0}
         className={[
           'pointer-events-auto absolute right-[3px]',

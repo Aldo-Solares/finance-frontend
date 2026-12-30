@@ -37,13 +37,13 @@ export function PaymentReminders() {
     return () => document.removeEventListener('mousedown', close)
   }, [])
   return (
-    <div ref={ref} className="relative mr-2">
+    <div ref={ref} className="relative">
       <button type="button" aria-label="Avisos de pago" aria-expanded={open} onClick={() => setOpen(!open)}
         className="relative flex size-10 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">
         <Bell className="size-5" />
         {items.length > 0 && <span className="absolute right-1 top-1 size-2.5 rounded-full bg-primary" />}
       </button>
-      {open && <div className="absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-border bg-background p-3 text-foreground shadow-xl">
+      {open && <div className="absolute -right-12 top-full z-50 mt-3 w-72 max-w-[calc(100vw-2rem)] sm:right-0 rounded-2xl border border-border bg-background p-3 text-foreground shadow-xl">
         <p className="px-2 py-2 text-sm font-semibold">Avisos de pago</p>
         {failed ? <p className="px-2 py-3 text-xs text-text-muted">No fue posible cargar los avisos.</p> :
           items.length === 0 ? <p className="px-2 py-3 text-xs text-text-muted">No hay pagos próximos o vencidos para mostrar.</p> :

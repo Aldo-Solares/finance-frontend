@@ -11,7 +11,7 @@ import { useFormStatus } from 'react-dom'
 import { SelectInput } from '@/shared/inputs/select-input'
 import {
   updateDarkModeAction, updateDebtPreferencesAction,
-  updateStatementCutoffReminderAction, updateTradingMarketsAction,
+  updateTradingMarketsAction,
   updateTradingDisplayCurrencyAction,
 } from '@/modules/user/actions/user-settings.actions'
 import type { UserSettings as UserSettingsType, DebtPreferences } from '@/modules/user/schemas/user-settings.schema'
@@ -27,11 +27,9 @@ type UserSettingsProps = {
 const initialState = { success: false, message: null, data: null }
 
 export function UserSettings({ userSettings, debtors, cards }: UserSettingsProps) {
-  const [reminderState, reminderAction] = useActionState(updateStatementCutoffReminderAction, initialState)
   const [darkState, darkAction] = useActionState(updateDarkModeAction, initialState)
   const [tradingState, tradingAction] = useActionState(updateTradingMarketsAction, initialState)
   const [currencyState, currencyAction] = useActionState(updateTradingDisplayCurrencyAction, initialState)
-  const reminder = reminderState.data?.statementCutoffReminder ?? userSettings.statementCutoffReminder
   const dark = darkState.data?.darkMode ?? userSettings.darkMode
   const us = tradingState.data?.tradingUsEnabled ?? userSettings.tradingUsEnabled
   const mx = tradingState.data?.tradingMxEnabled ?? userSettings.tradingMxEnabled
@@ -48,17 +46,9 @@ export function UserSettings({ userSettings, debtors, cards }: UserSettingsProps
           </SettingsRow>
         </form>
       </SettingsSection>
-      <SettingsSection title="Notificaciones" icon={Bell}>
-        <form noValidate action={reminderAction}>
-          <input type="hidden" name="statementCutoffReminder" value={String(!reminder)} />
-          <SettingsRow icon={Mail} title="Fecha de corte de tarjetas" description="Recibe un correo cuando se aproxime la fecha de corte.">
-            <SettingsToggle enabled={reminder} />
-          </SettingsRow>
-        </form>
-      </SettingsSection>
       <SettingsSection title="Trading" icon={CandlestickChart}>
         <form noValidate action={currencyAction}>
-          <SettingsRow icon={CircleDollarSign} title="Moneda para Trading" description="Se aplica a los resúmenes y proyecciones de ambos mercados.">
+          <SettingsRow icon={CircleDollarSign} title="Moneda de las proyecciones" description="Solo cambia las proyecciones. Los demás importes se muestran en USD para Estados Unidos y MXN para México.">
             <CurrencySelect key={currency} value={currency} />
           </SettingsRow>
         </form>
@@ -94,7 +84,7 @@ function SettingsRow({ icon: Icon, title, description, children }: {
 }) {
   return (
     <div className="flex min-h-[76px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-surface/40 sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+      <div className="flex min-w-[min(100%,14rem)] flex-1 items-center gap-3.5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-muted">
           <Icon className="size-4" aria-hidden="true" />
         </span>
@@ -109,12 +99,13 @@ function SettingsRow({ icon: Icon, title, description, children }: {
 }
 
 function DebtPreferencesControls({ userSettings, debtors, cards }: UserSettingsProps) {
-  const [state, action] = useActionState(updateDebtPreferencesAction, initialState)
+  const [state, action, saving] = useActionState(updateDebtPreferencesAction, initialState)
   const current = state.data ?? userSettings
   const preferences: DebtPreferences = {
     defaultDebtorId: current.defaultDebtorId,
     defaultUserCardId: current.defaultUserCardId,
     paymentReminderDays: current.paymentReminderDays,
+    paymentEmailReminderDays: current.paymentEmailReminderDays,
     overduePaymentNotifications: current.overduePaymentNotifications,
     hideAmounts: current.hideAmounts,
   }
@@ -123,27 +114,44 @@ function DebtPreferencesControls({ userSettings, debtors, cards }: UserSettingsP
       options: [{ value: '', label: 'Sin preferencia' }, ...debtors.filter(d => d.active).map(d => ({ value: String(d.debtorId), label: d.name }))] },
     { key: 'defaultUserCardId', icon: CreditCard, title: 'Tarjeta predeterminada', description: 'Se usa al crear un periodo sin tarjeta seleccionada.',
       options: [{ value: '', label: 'Sin preferencia' }, ...cards.filter(c => c.visible).map(c => ({ value: String(c.userCardId), label: getUserCardLabel(c) }))] },
-    { key: 'paymentReminderDays', icon: CalendarClock, title: 'Recordatorio de pago', description: 'Anticipación de los avisos dentro de la aplicación.',
-      options: [1, 3, 5, 7].map(n => ({ value: String(n), label: n + (n === 1 ? ' día' : ' días') })) },
+  ] as const
+  const options = [
+    { value: '0', label: 'No avisar' },
+    ...[1, 3, 5, 7].map(n => ({ value: String(n), label: n === 1 ? '1 día' : n + ' días' })),
+  ]
+  const reminders = [
+    { key: 'paymentReminderDays', icon: CalendarClock, title: 'Próximos pagos en la app',
+      description: 'La campana muestra los pagos pendientes desde el plazo elegido hasta el vencimiento.', options },
+    { key: 'paymentEmailReminderDays', icon: Mail, title: 'Próximos pagos por correo',
+      description: 'Recibe un correo por estado de cuenta dentro del plazo elegido, sin incluir importes.', options },
   ] as const
 
-  return (
-    <>
-      <SettingsSection title="Deudas" icon={WalletCards}>
-        {rows.map(row => (
-          <form key={row.key} action={action}>
-            {Object.entries(preferences).filter(([key]) => key !== row.key).map(([key, value]) =>
-              <input key={key} type="hidden" name={key} value={value === null ? '' : String(value)} />)}
-            <SettingsRow icon={row.icon} title={row.title} description={row.description}>
-              <PreferenceSelect key={String(preferences[row.key])} name={row.key} options={row.options}
-                value={String(preferences[row.key] ?? '')} />
-            </SettingsRow>
-          </form>
+  function renderPreference(row: (typeof rows)[number] | (typeof reminders)[number]) {
+    return (
+      <form key={row.key} action={action}>
+        {Object.entries(preferences).filter(([key]) => key !== row.key).map(([key, value]) => (
+          <input key={key} type="hidden" name={key} value={value === null ? '' : String(value)} />
         ))}
+        <SettingsRow icon={row.icon} title={row.title} description={row.description}>
+          <PreferenceSelect key={String(preferences[row.key])} name={row.key} options={row.options}
+            value={String(preferences[row.key] ?? '')} />
+        </SettingsRow>
+      </form>
+    )
+  }
+
+  return (
+    <fieldset className="min-w-0 space-y-5" disabled={saving}>
+      {state.message && <p role="alert" className="text-sm text-red-600">{state.message}</p>}
+      <SettingsSection title="Deudas" icon={WalletCards}>
+        {rows.map(renderPreference)}
+      </SettingsSection>
+      <SettingsSection title="Notificaciones" icon={Bell}>
+        {reminders.map(renderPreference)}
         <form action={action}>
           {Object.entries(preferences).map(([field, value]) =>
             <input key={field} type="hidden" name={field} value={field === 'overduePaymentNotifications' ? String(!preferences.overduePaymentNotifications) : value === null ? '' : String(value)} />)}
-          <SettingsRow icon={BellRing} title="Pagos vencidos" description="Muestra avisos de periodos con pagos pendientes después del vencimiento.">
+          <SettingsRow icon={BellRing} title="Pagos vencidos en la app" description="Muestra avisos de periodos con pagos pendientes después del vencimiento.">
             <SettingsToggle enabled={preferences.overduePaymentNotifications} />
           </SettingsRow>
         </form>
@@ -157,7 +165,7 @@ function DebtPreferencesControls({ userSettings, debtors, cards }: UserSettingsP
           </SettingsRow>
         </form>
       </SettingsSection>
-    </>
+    </fieldset>
   )
 }
 

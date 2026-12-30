@@ -3,8 +3,6 @@ import { cookies } from 'next/headers'
 
 import { AUTH_TOKEN_COOKIE } from '@/core/constants/auth.constants'
 
-const DEFAULT_TOKEN_LIFETIME_SECONDS = 60 * 60 * 24 * 30
-
 export async function setAuthTokenCookie(token: string): Promise<void> {
   const cookieStore = await cookies()
 
@@ -18,20 +16,14 @@ export async function setAuthTokenCookie(token: string): Promise<void> {
 }
 
 function getTokenLifetimeSeconds(token: string): number {
-  const payload = token.split('.')[1]
-  if (!payload) return DEFAULT_TOKEN_LIFETIME_SECONDS
-
-  try {
-    const claims = JSON.parse(
-      Buffer.from(payload, 'base64url').toString('utf8'),
-    ) as { exp?: unknown }
-
-    if (typeof claims.exp === 'number') {
-      return Math.max(0, claims.exp - Math.floor(Date.now() / 1000))
-    }
-  } catch {
-    // Keep the configured default if the token payload cannot be decoded.
+  const parts = token.split('.')
+  if (parts.length !== 3) throw new Error('Sesión inválida')
+  const { exp } = JSON.parse(
+    Buffer.from(parts[1], 'base64url').toString('utf8'),
+  ) as { exp?: unknown }
+  const now = Math.floor(Date.now() / 1000)
+  if (typeof exp !== 'number' || !Number.isSafeInteger(exp) || exp <= now) {
+    throw new Error('Sesión inválida o vencida')
   }
-
-  return DEFAULT_TOKEN_LIFETIME_SECONDS
+  return exp - now
 }

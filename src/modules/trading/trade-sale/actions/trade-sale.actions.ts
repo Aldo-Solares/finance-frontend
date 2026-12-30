@@ -4,10 +4,9 @@
 
 import { validationActionError } from '@/core/utils/action-state'
 
-import { revalidatePath } from 'next/cache'
+import { revalidateTrading } from '@/modules/trading/utils/revalidate-trading'
 
 import {
-  actionError,
   type ActionState,
   withActionState,
 } from '@/core/utils/action-state'
@@ -40,7 +39,7 @@ export async function createTradeSaleAction(
   return withActionState(async () => {
     const sale = await createTradeSale(parsed.data)
 
-    revalidatePath('/trading/trade')
+    revalidateTrading()
 
     return sale
   }, 'No fue posible registrar la venta.', 'Venta registrada correctamente.')
@@ -63,7 +62,7 @@ export async function updateTradeSaleAction(
   return withActionState(async () => {
     const sale = await updateTradeSale(tradeSaleId, parsed.data)
 
-    revalidatePath('/trading/trade')
+    revalidateTrading()
 
     return sale
   }, 'No fue posible actualizar la venta.', 'Venta actualizada correctamente.')
@@ -76,5 +75,5 @@ export async function updateTradeSaleAction(
 export async function deleteTradeSaleAction(tradeSaleId: number) {
   await deleteTradeSale(tradeSaleId)
 
-  revalidatePath('/trading/trade')
+  revalidateTrading()
 }

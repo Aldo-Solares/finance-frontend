@@ -2,8 +2,7 @@
 
 'use client'
 
-import { useActionState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { Check, LoaderCircle, Mail, UserRound } from 'lucide-react'
 
@@ -13,6 +12,7 @@ import type {
   UpdateUserResponse,
   User,
 } from '@/modules/user/schemas/user.schema'
+import { PasswordField } from '@/shared/inputs/password-field'
 import { TextInput } from '@/shared/inputs/text-input'
 
 type UserProfileFormProps = {
@@ -26,20 +26,17 @@ const initialState: ActionState<UpdateUserResponse> = {
 }
 
 export function UserProfileForm({ user }: UserProfileFormProps) {
-  const router = useRouter()
+  const [email, setEmail] = useState(user.email)
+  const changingEmail = email.trim().toLowerCase() !== user.email.toLowerCase()
 
   const [state, formAction] = useActionState(
-    updateCurrentUserAction,
+    async (previousState: ActionState<UpdateUserResponse>, formData: FormData) => {
+      const result = await updateCurrentUserAction(previousState, formData)
+      if (result.success && result.data) setEmail(result.data.user.email)
+      return result
+    },
     initialState,
   )
-
-  useEffect(() => {
-    if (!state.success) {
-      return
-    }
-
-    router.refresh()
-  }, [state.success, router])
 
   return (
     <form noValidate action={formAction} className="overflow-hidden">
@@ -135,17 +132,30 @@ export function UserProfileForm({ user }: UserProfileFormProps) {
           name="email"
           label="Correo electrónico"
           type="email"
-          defaultValue={user.email}
+          value={email}
+          onChange={setEmail}
           autoComplete="email"
           icon={Mail}
-          description="Si cambias tu correo electrónico tendrás que verificar la nueva dirección."
+          description="Seguirás usando tu correo actual hasta que confirmes el nuevo."
         />
 
         {/* ===================
             RESPONSE
             =================== */}
 
-        {state.message && (
+        {changingEmail && (
+          <div className="mt-5">
+            <PasswordField
+              id="currentPassword"
+              name="currentPassword"
+              label="Contraseña actual"
+              autoComplete="current-password"
+              required
+            />
+          </div>
+        )}
+
+        {(state.message || state.success) && (
           <div
             className={[
               'mt-6 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm',
@@ -155,7 +165,11 @@ export function UserProfileForm({ user }: UserProfileFormProps) {
             ].join(' ')}
           >
             {state.success && <Check className="h-4 w-4 shrink-0" />}
-            <span>{state.message}</span>
+            <span>
+              {state.data?.emailChangePending
+                ? 'Revisa el nuevo correo. Al confirmar el cambio tendrás que volver a iniciar sesión.'
+                : state.message ?? 'Datos actualizados'}
+            </span>
           </div>
         )}
       </div>

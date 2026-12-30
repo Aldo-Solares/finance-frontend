@@ -2,14 +2,18 @@
 
 import { z } from 'zod'
 
+export class ApiError extends Error {}
+
 const ErrorResponseSchema = z.object({
-  message: z.string().nullable().optional(),
+  message: z.string().max(500).nullable().optional(),
 })
 
 export const extractErrorMessage = async (
   response: Response,
 ): Promise<string> => {
   const fallbackMessage = `No fue posible completar la solicitud (código ${response.status})`
+
+  if (response.status < 400 || response.status >= 500) return fallbackMessage
 
   const text = await response.text()
 
@@ -26,7 +30,7 @@ export const extractErrorMessage = async (
       return result.data.message
     }
   } catch {
-    return text
+    return fallbackMessage
   }
 
   return fallbackMessage

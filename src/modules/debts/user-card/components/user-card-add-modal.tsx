@@ -33,7 +33,6 @@ export function UserCardAddModal({
       ? 'EXTENSION'
       : 'PRIMARY',
   )
-  const [titularName, setTitularName] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,8 +46,7 @@ export function UserCardAddModal({
       const result = await createUserCardAction({
         cardId,
         cardType,
-        titularName:
-          cardType === 'EXTENSION' ? titularName.trim() || null : null,
+        titularName: null,
       })
 
       if (!result.success) {

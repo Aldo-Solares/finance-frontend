@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { AUTH_TOKEN_COOKIE } from '@/core/constants/auth.constants'
-import { extractErrorMessage } from '@/core/utils/extract-error-message'
+import { ApiError, extractErrorMessage } from '@/core/utils/extract-error-message'
 
 const getApiUrl = (): string => {
   const apiUrl = process.env.API_URL
@@ -25,7 +25,7 @@ export const fetchServer = async (
   const token = cookieStore.get(AUTH_TOKEN_COOKIE)?.value
 
   if (!token) {
-    redirect('/login')
+    redirect('/auth/login')
   }
 
   const normalizedEndpoint = endpoint.startsWith('/')
@@ -48,16 +48,18 @@ export const fetchServer = async (
     ...options,
     headers,
     cache: 'no-store',
+    redirect: 'error',
   })
 
-  if (response.status === 401 || response.status === 403) {
-    redirect('/login')
+  if (response.status === 403) redirect('/forbidden')
+  if (response.status === 401) {
+    redirect('/auth/login')
   }
 
   if (!response.ok) {
     const message = await extractErrorMessage(response)
 
-    throw new Error(message)
+    throw new ApiError(message)
   }
 
   return response

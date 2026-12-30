@@ -1,6 +1,7 @@
 // @/modules/trading/instrument/components/instrument-page.tsx
 'use client'
 
+import { formatExchangeRate } from '@/shared/utils/number-format'
 import { ChartCandlestick, RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -20,13 +21,6 @@ type InstrumentPageProps = {
   instruments: Instrument[]
   enabledMarkets: ('US' | 'MX')[]
   exchangeRate: ExchangeRate
-}
-
-function formatExchangeRate(rate: number) {
-  return new Intl.NumberFormat('es-MX', {
-    minimumFractionDigits: 4,
-    maximumFractionDigits: 4,
-  }).format(rate)
 }
 
 export const InstrumentPage = ({ instruments, enabledMarkets, exchangeRate: initialExchangeRate }: InstrumentPageProps) => {
@@ -100,7 +94,7 @@ export const InstrumentPage = ({ instruments, enabledMarkets, exchangeRate: init
   return (
     <AdminCatalogPage
       title="Instrumentos"
-      description="Administra los instrumentos disponibles para registrar y consultar tus operaciones de trading."
+      description="Administra los instrumentos y sus precios por mercado."
       createLabel="Nuevo instrumento"
       createDisabled={enabledMarkets.length === 0}
       items={instruments}
@@ -118,7 +112,7 @@ export const InstrumentPage = ({ instruments, enabledMarkets, exchangeRate: init
           onClick: handleRefreshExchangeRate,
         },
         {
-          label: refreshingAll ? 'Actualizando catálogo…' : 'Actualizar todos',
+          label: refreshingAll ? 'Actualizando catálogo…' : 'Actualizar precios',
           icon: RefreshCw,
           variant: 'secondary',
           disabled:
@@ -131,17 +125,17 @@ export const InstrumentPage = ({ instruments, enabledMarkets, exchangeRate: init
       metrics={[
         {
           icon: ChartCandlestick,
-          label: 'Instrumentos disponibles',
+          label: 'Total',
           value: instruments.length,
         },
         {
           icon: ChartCandlestick,
-          label: 'Mercado USA',
+          label: 'USA',
           value: instruments.filter((item) => item.market === 'US').length,
         },
         {
           icon: ChartCandlestick,
-          label: 'Mercado México',
+          label: 'México',
           value: instruments.filter((item) => item.market === 'MX').length,
         },
       ]}

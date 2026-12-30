@@ -67,7 +67,7 @@ export const RegisterRequestSchema = z.object({
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>
 
 export const RegisterResponseSchema = z.object({
-  user: AuthUserSchema,
+  accepted: z.boolean(),
 })
 
 export type RegisterResponse = z.infer<typeof RegisterResponseSchema>

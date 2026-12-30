@@ -2,6 +2,7 @@
 
 'use client'
 
+import { formatMoney } from '@/shared/utils/number-format'
 import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { ArrowDown } from 'lucide-react'
 
@@ -288,11 +289,4 @@ export function StatementEntryTable({
       </DataTableViewport>
     </div>
   )
-}
-
-function formatMoney(value: number): string {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(value)
 }

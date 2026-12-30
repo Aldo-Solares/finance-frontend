@@ -8,7 +8,6 @@ import {
   UserSettingsSchema,
   type UpdateDarkModeRequest,
   type UpdateProfileImageBackgroundRequest,
-  type UpdateStatementCutoffReminderRequest,
   type UpdateTradingMarketsRequest,
   type UpdateTradingDisplayCurrencyRequest,
   type UserSettings,
@@ -49,28 +48,6 @@ const PaymentRemindersSchema = z.array(z.object({
 export async function getPaymentReminders() {
   const response = await fetchServer('/user-settings/me/payment-reminders', { method: 'GET' })
   return parseApiResponse(response, PaymentRemindersSchema, 'No fue posible obtener los avisos')
-}
-
-// ===================
-// UPDATE STATEMENT CUTOFF REMINDER
-// ===================
-
-export async function updateStatementCutoffReminder(
-  request: UpdateStatementCutoffReminderRequest,
-): Promise<UserSettings> {
-  const response = await fetchServer(
-    '/user-settings/me/statement-cutoff-reminder',
-    {
-      method: 'PATCH',
-      body: JSON.stringify(request),
-    },
-  )
-
-  return parseApiResponse(
-    response,
-    UserSettingsSchema,
-    'No fue posible actualizar la preferencia de recordatorio',
-  )
 }
 
 // ===================

@@ -66,6 +66,7 @@ export const DebtDashboardStatementSchema = z.object({
   paymentDate: z.string().nullable(),
   paid: z.boolean(),
   status: DebtDashboardStatusSchema,
+  pendingByDebtor: z.record(z.string(), z.number()),
   totalExpenses: z.number(),
   totalPaid: z.number(),
   totalPending: z.number(),

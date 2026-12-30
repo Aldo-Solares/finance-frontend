@@ -2,7 +2,7 @@
 
 'use client'
 
-import { PrivateAmount } from '@/modules/user/components/private-amount.component'
+import { formatMoney } from '@/shared/utils/number-format'
 import {
   ArrowLeft,
   Clock3,
@@ -30,7 +30,7 @@ import { HeroComponent } from '@/shared/components/hero-component'
 import { DeleteModal } from '@/shared/modals/delete-modal'
 
 import { StatementEntryCreateModal } from './statement-entry-create-modal'
-import { StatementEntryMetricCard } from './statement-entry-metric-card'
+import { MetricGroup } from '@/shared/components/metric-group.component'
 import type {
   DateSort,
   MsiFilter,
@@ -257,7 +257,7 @@ export function StatementEntryPage({
               type: 'actions',
               items: [
                 {
-                  label: 'Historial',
+                  label: 'Estados de cuenta',
                   icon: ArrowLeft,
                   href: `/debts/statement?userCardId=${statement.userCardId}`,
                 },
@@ -325,23 +325,14 @@ export function StatementEntryPage({
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <StatementEntryMetricCard
-            icon={Wallet}
-            label="Total"
-            value={formatMoney(total)}
-          />
-          <StatementEntryMetricCard
-            icon={Clock3}
-            label="Pendiente"
-            value={formatMoney(pendingTotal)}
-          />
-          <StatementEntryMetricCard
-            icon={ListChecks}
-            label="Movimientos"
-            value={String(filteredEntries.length)}
-          />
-        </div>
+        <MetricGroup
+          label="Resumen del estado de cuenta"
+          items={[
+            { icon: Wallet, label: 'Total', value: formatMoney(total), isAmount: true },
+            { icon: Clock3, label: 'Pendiente', value: formatMoney(pendingTotal), isAmount: true },
+            { icon: ListChecks, label: 'Movimientos', value: filteredEntries.length, isAmount: true },
+          ]}
+        />
 
         {concepts.length === 0 && (
           <div className="rounded-[1.5rem] border border-primary bg-primary-soft px-5 py-4">
@@ -465,13 +456,6 @@ function hasMsi(entry: StatementEntry): boolean {
     !entry.isRecurring &&
     (entry.monthlyPaymentNumber !== null || entry.msiPurchaseId !== null)
   )
-}
-
-function formatMoney(value: number): string {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(value)
 }
 
 function formatStatementStatus(status: Statement['status']): string {

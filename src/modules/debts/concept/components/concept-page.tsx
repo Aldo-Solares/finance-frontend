@@ -18,13 +18,13 @@ export function ConceptPage({ concepts }: ConceptPageProps) {
   return (
     <AdminCatalogPage
       title="Categorías"
-      description="Administra las categorías utilizadas para clasificar movimientos."
+      description="Organiza las opciones para clasificar los movimientos."
       createLabel="Nueva categoría"
       items={concepts}
       metrics={[
         {
           icon: Tags,
-          label: 'Categorías disponibles',
+          label: 'Total de categorías',
           value: concepts.length,
         },
       ]}

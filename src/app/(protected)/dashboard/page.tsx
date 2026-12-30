@@ -5,7 +5,6 @@ import type { DebtDashboardFilter } from '@/modules/dashboard/debts/schemas/debt
 import { getDebtDashboard } from '@/modules/dashboard/debts/services/debt-dashboard.service'
 import { findAllConcepts } from '@/modules/debts/concept/services/concept.service'
 import { findAllStatements } from '@/modules/debts/statement/services/statement.service'
-import { findStatementNextPayments } from '@/modules/debts/statement/services/statement.service'
 import { findAllUserCards } from '@/modules/debts/user-card/services/user-card.service'
 import { findAllCards } from '@/modules/debts/card/services/card.service'
 
@@ -64,14 +63,12 @@ export default async function Page({
     userCards,
     concepts,
     statements,
-    nextPayments,
     cards,
   ] = await Promise.all([
     getDebtDashboard(filter),
     findAllUserCards(),
     findAllConcepts(),
     findAllStatements(),
-    findStatementNextPayments(),
     findAllCards(),
   ])
 
@@ -88,7 +85,6 @@ export default async function Page({
       statements={statements.filter((statement) =>
         visibleUserCardIds.has(statement.userCardId),
       )}
-      nextPayments={nextPayments.filter((payment) => visibleUserCardIds.has(payment.userCardId))}
       cards={cards}
     />
   )

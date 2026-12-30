@@ -67,6 +67,7 @@ export default async function Page() {
         totalExpenses: 0,
         totalPaid: 0,
         totalPending: 0,
+        pendingByDebtor: {},
         totalEntries: 0,
       },
     )

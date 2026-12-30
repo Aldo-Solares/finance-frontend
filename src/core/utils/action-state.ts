@@ -1,5 +1,8 @@
 // @/core/utils/action-state.ts
 
+import { unstable_rethrow } from 'next/navigation'
+import { ApiError } from '@/core/utils/extract-error-message'
+
 export type ActionState<T = null> = {
   success: boolean
   message: string | null
@@ -53,6 +56,7 @@ export async function withActionState<T>(
 
     return actionSuccess(result, successMessage)
   } catch (error) {
-    return actionError(error instanceof Error ? error.message : fallbackMessage)
+    unstable_rethrow(error)
+    return actionError(error instanceof ApiError ? error.message : fallbackMessage)
   }
 }

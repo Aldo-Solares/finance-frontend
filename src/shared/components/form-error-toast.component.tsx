@@ -1,17 +1,26 @@
 // @/shared/components/form-error-toast.component.tsx
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { CircleAlert, X } from 'lucide-react'
+
+const subscribe = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
 
 export function FormErrorToast({ message, fieldErrors }: { message?: string | null; fieldErrors?: Record<string, string> }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [position, setPosition] = useState<{ top: number; right: number } | null>(null)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot)
   const [dismissed, setDismissed] = useState<string | null>(null)
 
-  useEffect(() => { setMounted(true) }, [])
+  const [previous, setPrevious] = useState({ message, fieldErrors })
+  if (previous.message !== message || previous.fieldErrors !== fieldErrors) {
+    setPrevious({ message, fieldErrors })
+    setDismissed(null)
+  }
+
   useEffect(() => {
     if (!message) return
     const form = anchor.current?.closest('form')
@@ -49,7 +58,6 @@ export function FormErrorToast({ message, fieldErrors }: { message?: string | nu
     }
   }, [fieldErrors, mounted])
   useEffect(() => {
-    setDismissed(null)
     if (!message) return
     const timer = window.setTimeout(() => setDismissed(message), 10000)
     return () => window.clearTimeout(timer)

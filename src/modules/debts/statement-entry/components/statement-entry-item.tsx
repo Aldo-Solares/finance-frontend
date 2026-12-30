@@ -1,6 +1,7 @@
 // @/modules/debts/statement-entry/components/statement-entry-item.tsx
 'use client'
 
+import { formatMoney } from '@/shared/utils/number-format'
 import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { Check, Clock3, LoaderCircle, Repeat2 } from 'lucide-react'
 import { useState } from 'react'
@@ -166,13 +167,4 @@ export function StatementEntryItem({
       </td>
     </tr>
   )
-}
-
-function formatMoney(value: number | null): string {
-  if (value === null) return '—'
-
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(value)
 }

@@ -2,6 +2,8 @@
 
 'use client'
 
+import { formatCalendarDate } from '@/shared/utils/date-format'
+import { formatMoney } from '@/shared/utils/number-format'
 import { CalendarClock, CreditCard, Plus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
@@ -233,18 +235,6 @@ export function UserCardPage({
   )
 }
 
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    maximumFractionDigits: 2,
-  }).format(value)
-}
-
 function formatDate(value: string | null) {
-  if (!value) return 'Sin fecha'
-  return new Intl.DateTimeFormat('es-MX', {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(`${value}T12:00:00`))
+  return value ? formatCalendarDate(value, false) : 'Sin fecha'
 }

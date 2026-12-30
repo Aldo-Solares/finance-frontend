@@ -2,6 +2,8 @@
 
 'use server'
 
+import { requireAdmin } from '@/core/auth/require-admin'
+
 import { validationActionError } from '@/core/utils/action-state'
 
 import { revalidatePath } from 'next/cache'
@@ -36,6 +38,8 @@ export async function createCardAction(
   _previousState: ActionState<Card>,
   formData: FormData,
 ): Promise<ActionState<Card>> {
+  await requireAdmin()
+
   const parsed = CreateCardRequestSchema.safeParse({
     bank: normalizeRequiredString(formData.get('bank')),
     cardName: normalizeRequiredString(formData.get('cardName')),
@@ -65,6 +69,8 @@ export async function updateCardAction(
   _previousState: ActionState<Card>,
   formData: FormData,
 ): Promise<ActionState<Card>> {
+  await requireAdmin()
+
   const cardId = Number(formData.get('cardId'))
 
   if (!Number.isInteger(cardId) || cardId <= 0) {
@@ -98,6 +104,8 @@ export async function updateCardAction(
 // ===================
 
 export async function deleteCardAction(cardId: number) {
+  await requireAdmin()
+
   await deleteCard(cardId)
 
   revalidatePath('/admin/card')

@@ -1,5 +1,6 @@
 // @/modules/dashboard/debts/views/debt-dashboard-statements.tsx
 
+import { formatMoney } from '@/shared/utils/number-format'
 import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import Link from 'next/link'
 
@@ -26,15 +27,6 @@ const statusLabels: Record<DebtDashboardStatus, string> = {
   ACTIVE: 'Activo',
   PAYMENT_PENDING: 'Pago pendiente',
   CLOSED: 'Cerrado',
-}
-
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value)
 }
 
 function formatDate(value: string | null) {

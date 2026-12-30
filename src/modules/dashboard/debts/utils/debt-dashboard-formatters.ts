@@ -19,14 +19,7 @@ const monthNames: Record<number, string> = {
 
 export const debtDashboardChartColors = dashboardChartColors
 
-export function formatDashboardMoney(value: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value)
-}
+export { formatMoney as formatDashboardMoney } from '@/shared/utils/number-format'
 
 export function getDashboardPeriodLabel(year: number, month: number) {
   if (year === 0 && month === 0) {

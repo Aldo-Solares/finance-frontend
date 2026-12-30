@@ -15,12 +15,12 @@ export function ProfileImageCatalogTable({
   onDelete,
 }: ProfileImageCatalogTableProps) {
   return (
-    <AdminCatalogGrid>
+    <AdminCatalogGrid variant="gallery">
       {profileImages.map((profileImage) => (
         <AdminCatalogItem
           key={profileImage.profileImageId}
           title={profileImage.name}
-          subtitle="Imagen de perfil"
+          layout="portrait"
           image={{ src: profileImage.imagePath, alt: profileImage.name }}
           editLabel={`Editar ${profileImage.name}`}
           deleteLabel={`Eliminar ${profileImage.name}`}

@@ -1,34 +1,16 @@
-// @/shared/layout/app-footer.tsx
+import { AppBrand } from '@/shared/layout/app-brand'
 
-import { PawPrint } from 'lucide-react'
-
-export function AppFooter() {
+export function AppFooter({ home = '/main' }: { home?: '/main' | '/' }) {
   return (
-    <footer className="shrink-0">
-      <div className="flex w-full flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        {/* ===================
-            BRAND
-            =================== */}
-
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-foreground text-background">
-            <PawPrint className="h-3 w-3" />
-          </div>
-
-          <p className="text-xs font-medium text-foreground">Isha</p>
-
-          <span className="text-border">·</span>
-
-          <p className="text-xs text-text-muted">Tus finanzas, más claras.</p>
+    <footer className="shrink-0 border-t border-border bg-background px-4 py-5 sm:px-6 lg:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-5">
+          <AppBrand compact href={home} />
+          <p className="hidden border-l border-border pl-5 text-xs text-text-muted sm:block">
+            Tus finanzas, más claras.
+          </p>
         </div>
-
-        {/* ===================
-            META
-            =================== */}
-
-        <p className="text-[11px] text-text-muted">
-          © {new Date().getFullYear()} Isha Finance
-        </p>
+        <small className="text-xs text-text-muted">© {new Date().getFullYear()} Isha Finance</small>
       </div>
     </footer>
   )

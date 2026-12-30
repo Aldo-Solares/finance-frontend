@@ -20,11 +20,11 @@ export function ProfileImageCatalogPage({
 }: ProfileImageCatalogPageProps) {
   return (
     <AdminCatalogPage
-      title="Catálogo de imágenes"
-      description="Registra las imágenes PNG que están en frontend/public/images/profile-images."
-      createLabel="Registrar PNG"
+      title="Imágenes de perfil"
+      description="Administra las imágenes que aparecen en la galería de perfiles."
+      createLabel="Nueva imagen"
       items={profileImages}
-      metrics={[{ icon: Layers3, label: 'Total', value: profileImages.length }]}
+      metrics={[{ icon: Layers3, label: 'Imágenes', value: profileImages.length }]}
       emptyIcon={ImagePlus}
       emptyTitle="El catálogo está vacío"
       emptyDescription="Agrega archivos PNG al directorio público y regístralos aquí para el catálogo de perfiles."

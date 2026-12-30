@@ -88,7 +88,7 @@ export function StatementPage({
     <>
       <section className="w-full space-y-7 sm:space-y-9">
         <HeroComponent
-          eyebrow="Deudas · Historial"
+          eyebrow="Deudas · Tarjetas"
           title="Estados de cuenta"
           description="Revisa los periodos y fechas de pago de una tarjeta a la vez."
           rightContent={{

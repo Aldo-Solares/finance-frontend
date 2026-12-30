@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: PageProps) {
       <AuthHero
         title="Verifica tu cuenta."
         highlight="Confirma tu correo."
-        description="Estamos confirmando tu dirección de correo electrónico."
+        description="Confirma que quieres usar esta dirección en tu cuenta."
       />
 
       <VerifyEmail token={token} />

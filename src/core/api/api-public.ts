@@ -1,6 +1,6 @@
 // @/core/api/api-public.ts
 
-import { extractErrorMessage } from '@/core/utils/extract-error-message'
+import { ApiError, extractErrorMessage } from '@/core/utils/extract-error-message'
 
 const getApiUrl = (): string => {
   const apiUrl = process.env.API_URL
@@ -30,12 +30,13 @@ export const fetchPublic = async (
     ...options,
     headers,
     cache: 'no-store',
+    redirect: 'error',
   })
 
   if (!response.ok) {
     const message = await extractErrorMessage(response)
 
-    throw new Error(message)
+    throw new ApiError(message)
   }
 
   return response

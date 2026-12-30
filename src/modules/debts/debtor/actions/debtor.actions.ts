@@ -2,6 +2,8 @@
 
 'use server'
 
+import { ApiError } from '@/core/utils/extract-error-message'
+
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -44,7 +46,7 @@ export async function createDebtorAction(
   return withActionState(async () => {
     const debtor = await createDebtor(parsed.data)
     if (!debtor.active) {
-      throw new Error('Ese deudor está oculto. Restáuralo desde el catálogo para volver a usarlo.')
+      throw new ApiError('Ese deudor está oculto. Restáuralo desde el catálogo para volver a usarlo.')
     }
     revalidateDebtorViews()
     return debtor
@@ -83,7 +85,7 @@ export async function setDebtorActiveAction(debtorId: number, active: boolean) {
 
 export async function deleteDebtorAction(debtorId: number) {
   if (!Number.isInteger(debtorId) || debtorId <= 0) {
-    throw new Error('El deudor no es válido')
+    throw new ApiError('El deudor no es válido')
   }
 
   await deleteDebtor(debtorId)

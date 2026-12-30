@@ -15,12 +15,12 @@ type ConceptGridProps = {
 
 export function ConceptGrid({ concepts, onEdit, onDelete }: ConceptGridProps) {
   return (
-    <AdminCatalogGrid>
+    <AdminCatalogGrid variant="records">
       {concepts.map((concept) => (
         <AdminCatalogItem
           key={concept.categoryId}
           icon={getCategoryIcon(concept.name)}
-          iconClassName="text-primary"
+          layout="record"
           title={concept.name}
           subtitle={`Categoría #${concept.categoryId}`}
           editLabel={`Editar ${concept.name}`}

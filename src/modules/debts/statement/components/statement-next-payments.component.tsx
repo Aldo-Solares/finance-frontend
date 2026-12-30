@@ -2,6 +2,8 @@
 
 'use client'
 
+import { formatCalendarDate } from '@/shared/utils/date-format'
+import { formatMoney } from '@/shared/utils/number-format'
 import { PrivateAmount } from '@/modules/user/components/private-amount.component'
 import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 import Link from 'next/link'
@@ -24,23 +26,8 @@ type Props = {
   showHeader?: boolean
 }
 
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value)
-}
-
 function formatDate(value: string | null) {
-  if (!value) return 'Fecha pendiente'
-  const [year, month, day] = value.split('-').map(Number)
-  return new Intl.DateTimeFormat('es-MX', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(year, month - 1, day))
+  return value ? formatCalendarDate(value) : 'Fecha pendiente'
 }
 
 function formatStatementPeriod(year: number, month: number) {

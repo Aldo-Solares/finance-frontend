@@ -2,7 +2,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { PrivateAmount } from '@/modules/user/components/private-amount.component'
+import { MetricGroup } from '@/shared/components/metric-group.component'
 
 type HeroComponentAction = {
   label: string
@@ -96,34 +96,6 @@ function HeroActionButton({ item }: { item: HeroComponentAction }) {
   )
 }
 
-function HeroInfo({
-  label,
-  value,
-  icon: Icon,
-  isAmount,
-}: {
-  label: string
-  value: string
-  icon: LucideIcon
-  isAmount?: boolean
-}) {
-  return (
-    <div className="flex h-11 min-w-50 items-center gap-2.5 rounded-xl border border-white/[0.14] bg-[#292629] px-4">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[9px] font-medium uppercase tracking-[0.13em] text-white/45">
-          {label}
-        </p>
-        <p className="mt-0.5 truncate text-sm font-semibold leading-none tracking-tight text-white">
-          {isAmount ? <PrivateAmount>{value}</PrivateAmount> : value}
-        </p>
-      </div>
-    </div>
-  )
-}
-
 export function HeroComponent({
   eyebrow,
   title,
@@ -197,14 +169,8 @@ export function HeroComponent({
           {rightContent?.type === 'actions' &&
             rightContent.info &&
             rightContent.info.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 lg:col-start-2">
-                {rightContent.info.map((info) => (
-                  <HeroInfo
-                    key={info.label}
-                    {...info}
-                    value={String(info.value)}
-                  />
-                ))}
+              <div className="min-w-0 max-w-full justify-self-center lg:col-start-2 lg:max-w-sm">
+                <MetricGroup label={title} items={rightContent.info} compact />
               </div>
             )}
 

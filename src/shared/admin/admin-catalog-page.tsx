@@ -2,7 +2,11 @@
 
 'use client'
 
-import { Plus, type LucideIcon } from 'lucide-react'
+import { Info, Plus, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
+import { getAdminLinks } from './admin-links'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 
@@ -72,6 +76,10 @@ export function AdminCatalogPage<T>({
   renderEditDialog,
 }: AdminCatalogPageProps<T>) {
   const [creating, setCreating] = useState(false)
+  const pathname = usePathname()
+  const { userSettings } = useUserSettings()
+  const isAdmin = pathname.startsWith('/admin/')
+  const links = getAdminLinks(userSettings.tradingUsEnabled || userSettings.tradingMxEnabled)
   const [editingItem, setEditingItem] = useState<T | null>(null)
   const [deletingItem, setDeletingItem] = useState<T | null>(null)
 
@@ -83,7 +91,7 @@ export function AdminCatalogPage<T>({
 
   return (
     <>
-      <section className="w-full space-y-8">
+      <section className={isAdmin ? 'w-full min-w-0 space-y-5' : 'w-full space-y-8'}>
         <HeroComponent
           eyebrow="Administración"
           title={title}
@@ -96,7 +104,6 @@ export function AdminCatalogPage<T>({
               icon: metric.icon,
             })),
             items: [
-              ...headerActions,
               {
                 label: createLabel,
                 icon: Plus,
@@ -108,7 +115,37 @@ export function AdminCatalogPage<T>({
           }}
         />
 
-        {notice && <p role="status" className="text-sm text-text-muted">{notice}</p>}
+        {isAdmin && (
+          <nav aria-label="Catálogos de administración" className={`grid gap-1 rounded-2xl border border-border bg-background p-1.5 ${links.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+            {links.map(({ href, tab, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? 'page' : undefined}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-xs font-medium text-text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-primary aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-foreground sm:text-sm"
+              >
+                <Icon aria-hidden className={`hidden size-4 sm:block ${pathname === href ? 'text-primary' : ''}`} />
+                {tab}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {headerActions.length > 0 && (
+          <div className="flex flex-wrap justify-end gap-2">
+            {headerActions.map(({ label, icon: Icon, disabled, onClick }) => (
+              <button key={label} type="button" disabled={disabled} onClick={onClick}
+                className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2 hover:border-primary/50 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                <Icon aria-hidden className="size-4 text-primary" />
+                <span className="text-sm font-medium">{label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {notice && (
+          <p role="status" className="flex items-center gap-3 rounded-xl border border-border bg-background p-4 text-sm">
+            <Info className="size-4 shrink-0 text-primary" aria-hidden />{notice}
+          </p>
+        )}
 
         {items.length === 0 ? (
           <AdminCatalogEmptyState

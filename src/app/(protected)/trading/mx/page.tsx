@@ -2,7 +2,7 @@ import { getInstruments, getUsdMxnRate } from '@/modules/trading/instrument/serv
 import { TradePage } from '@/modules/trading/trade/components/trade-page'
 import { getTrades } from '@/modules/trading/trade/services/trade.service'
 import { getCurrentUserSettings } from '@/modules/user/services/user-settings.service'
-import { getEnabledTradingHref } from '@/modules/dashboard/trading/utils/trading-visibility'
+import { getEnabledTradingHref } from '@/modules/trading/utils/trading-visibility'
 import { redirect } from 'next/navigation'
 
 export default async function Page() {

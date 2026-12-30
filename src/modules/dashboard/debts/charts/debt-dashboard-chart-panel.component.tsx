@@ -5,7 +5,7 @@
 import { CalendarDays, CreditCard, PieChart, ReceiptText, TrendingUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { DashboardChartPanel } from '@/modules/dashboard/shared/dashboard-chart-panel.component'
+import { ChartPanel } from '@/shared/components/chart-panel.component'
 
 type Props = {
   eyebrow: string
@@ -35,15 +35,16 @@ export function DebtDashboardChartPanel({
   }[icon]
 
   return (
-    <DashboardChartPanel
+    <ChartPanel
       eyebrow={eyebrow}
       title={title}
       description={description}
+      wrapHeader
       icon={Icon}
-      expandedContent={expandedContent}
+      expandedContent={expandedContent ?? children}
       fixedHeight={fixedHeight}
     >
-      {children}
-    </DashboardChartPanel>
+      {fixedHeight ? <div className="h-full overflow-y-auto">{children}</div> : children}
+    </ChartPanel>
   )
 }

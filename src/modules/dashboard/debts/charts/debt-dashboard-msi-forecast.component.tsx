@@ -1,10 +1,7 @@
-// @/modules/dashboard/debts/charts/debt-dashboard-msi-forecast.component.tsx
-import { PrivateAmount } from '@/modules/user/components/private-amount.component'
-
-import { DebtDashboardChartPanel } from '@/modules/dashboard/debts/charts/debt-dashboard-chart-panel.component'
-import type { DebtDashboardMsiPurchase } from '@/modules/dashboard/debts/schemas/debt-dashboard.schema'
-import { dashboardChartColors } from '@/modules/dashboard/shared/dashboard-chart-colors'
-import { MonthlySeriesDetails } from '@/modules/dashboard/shared/monthly-series-details.component'
+import { DebtDashboardChartPanel } from './debt-dashboard-chart-panel.component'
+import type { DebtDashboardMsiPurchase } from '../schemas/debt-dashboard.schema'
+import { MonthlyChart } from '../../shared/monthly-chart.component'
+import { MonthlySeriesDetails } from '../../shared/monthly-series-details.component'
 
 type Props = {
   purchases: DebtDashboardMsiPurchase[]
@@ -15,18 +12,6 @@ type ForecastMonth = {
   month: number
   total: number
 }
-
-const monthFormatter = new Intl.DateTimeFormat('es-MX', {
-  month: 'short',
-  timeZone: 'UTC',
-})
-
-const compactMoneyFormatter = new Intl.NumberFormat('es-MX', {
-  style: 'currency',
-  currency: 'MXN',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
 
 function getMexicoYearMonth() {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -64,92 +49,27 @@ function buildForecast(purchases: DebtDashboardMsiPurchase[]): ForecastMonth[] {
   return months
 }
 
-function ForecastContent({ purchases }: Props) {
-  const months = buildForecast(purchases)
-  const max = Math.max(1, ...months.map((month) => month.total))
-
-  return (
-    <div className="flex h-full min-h-0 flex-col justify-center">
-      <div className="grid h-48 grid-cols-6 items-end gap-2 sm:grid-cols-12 sm:gap-2.5">
-        {months.map((month) => {
-          const barHeight =
-            month.total > 0 ? Math.max((month.total / max) * 100, 5) : 0
-          const label = monthFormatter.format(
-            new Date(Date.UTC(month.year, month.month - 1, 1)),
-          )
-
-          return (
-            <div
-              key={`${month.year}-${month.month}`}
-              className="flex h-full min-w-0 flex-col items-center justify-end gap-2"
-            >
-              <span className="max-w-full truncate text-[9px] font-medium tabular-nums text-text-muted sm:text-[10px]">
-                <PrivateAmount>{month.total > 0
-                  ? compactMoneyFormatter.format(month.total)
-                  : '—'}</PrivateAmount>
-              </span>
-              <div className="flex h-28 w-full items-end rounded-t-md border-b border-border bg-surface/45 px-0.5 sm:px-1">
-                {month.total > 0 && (
-                  <div
-                    className="w-full rounded-t-md transition-[height]"
-                    style={{ height: `${barHeight}%`, backgroundColor: dashboardChartColors[2] }}
-                    title={`${label} ${month.year}`}
-                    aria-label={`${label} ${month.year}`}
-                  />
-                )}
-              </div>
-              <span className="text-[9px] font-medium uppercase text-text-muted sm:text-[10px]">
-                {label.replace('.', '')}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 export function DebtDashboardMsiForecast({ purchases }: Props) {
-  const activePurchases = purchases.filter(
-    (purchase) =>
-      purchase.remainingInstallments > 0 && purchase.monthlyAmount > 0,
-  )
-  const forecast = buildForecast(activePurchases)
-
-  const emptyState = (
-    <p className="rounded-xl border border-dashed border-border bg-surface/40 px-4 py-8 text-center text-sm text-text-muted">
-      No hay mensualidades MSI pendientes para proyectar.
-    </p>
-  )
+  const months = buildForecast(purchases)
+  const points = months.map(month => ({
+    key: `${month.year}-${month.month}`,
+    label: new Date(month.year, month.month - 1, 1).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' }),
+    amount: month.total,
+  }))
+  const empty = !points.some(point => point.amount > 0)
+  const emptyState = <p className="py-10 text-center text-sm text-text-muted">Sin mensualidades pendientes.</p>
 
   return (
     <DebtDashboardChartPanel
-      eyebrow="Compromisos futuros"
-      title="Proyección mensual de MSI"
-      description="Estimación de las mensualidades que siguen en los próximos doce meses."
+      eyebrow="Próximos 12 meses"
+      title="Proyección de MSI"
+      description="Estimación desde el mes actual, sin compras nuevas."
       icon="installments"
-      fixedHeight
-      expandedContent={
-        activePurchases.length === 0 ? (
-          emptyState
-        ) : (
-          <MonthlySeriesDetails
-            points={forecast.map((month) => ({
-              key: `${month.year}-${month.month}`,
-              label: `${monthFormatter.format(new Date(Date.UTC(month.year, month.month - 1, 1)))} ${month.year}`,
-              amount: month.total,
-            }))}
-            accentColor={dashboardChartColors[2]}
-            seriesLabel="MSI estimado"
-          />
-        )
-      }
-    >
-      {activePurchases.length === 0 ? (
-        emptyState
-      ) : (
-        <ForecastContent purchases={activePurchases} />
+      expandedContent={empty ? emptyState : (
+        <MonthlySeriesDetails points={points} variant="forecast" />
       )}
+    >
+      {empty ? emptyState : <MonthlyChart key={points[0]?.key} points={points} variant="forecast" />}
     </DebtDashboardChartPanel>
   )
 }

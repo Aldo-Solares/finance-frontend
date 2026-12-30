@@ -57,7 +57,7 @@ export function UserPasswordForm() {
 
         <p className="-mt-2 text-xs leading-5 text-text-muted">
           Mínimo 8 caracteres, una mayúscula, una minúscula, un número y un
-          carácter especial.
+          carácter especial. Al guardar, se cerrarán todas tus sesiones.
         </p>
 
         {/* ===================

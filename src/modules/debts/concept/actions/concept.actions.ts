@@ -2,6 +2,8 @@
 
 'use server'
 
+import { requireAdmin } from '@/core/auth/require-admin'
+
 import { validationActionError } from '@/core/utils/action-state'
 
 import { revalidatePath } from 'next/cache'
@@ -30,6 +32,8 @@ export async function createConceptAction(
   _previousState: ActionState<Concept>,
   formData: FormData,
 ): Promise<ActionState<Concept>> {
+  await requireAdmin()
+
   const parsed = CreateConceptRequestSchema.safeParse({
     name: formData.get('name'),
   })
@@ -55,6 +59,8 @@ export async function updateConceptAction(
   _previousState: ActionState<Concept>,
   formData: FormData,
 ): Promise<ActionState<Concept>> {
+  await requireAdmin()
+
   const categoryId = Number(formData.get('categoryId'))
 
   if (!Number.isInteger(categoryId) || categoryId <= 0) {
@@ -86,6 +92,8 @@ export async function updateConceptAction(
 // ===================
 
 export async function deleteConceptAction(categoryId: number) {
+  await requireAdmin()
+
   await deleteConcept(categoryId)
 
   revalidatePath('/admin/concept')

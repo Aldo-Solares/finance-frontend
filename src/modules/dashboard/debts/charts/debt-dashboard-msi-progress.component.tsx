@@ -89,7 +89,7 @@ function MsiPurchaseList({
             className={
               expanded
                 ? 'grid grid-cols-1 items-start gap-4 rounded-2xl border border-border bg-surface/45 p-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-center sm:gap-6 sm:p-5'
-                : 'grid flex-1 grid-cols-1 items-center gap-2 border-b border-border/70 py-2 last:border-b-0 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-3'
+                : 'grid min-h-24 flex-1 grid-cols-1 items-center gap-2 border-b border-border/70 py-2 last:border-b-0 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-3'
             }
           >
             <div className="flex min-w-0 items-center gap-2">
@@ -143,7 +143,7 @@ function MsiPurchaseList({
                         : 'flex flex-1 flex-col justify-center border-t border-border/60 pt-1.5 first:border-t-0 first:pt-0'
                     }
                   >
-                    <div className="flex min-w-0 items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
                       <p
                         className={`${expanded ? 'text-sm' : 'text-xs'} min-w-0 truncate font-medium text-foreground`}
                         title={purchase.description}
@@ -185,7 +185,7 @@ function MsiPurchaseList({
                       )}
 
                     <div
-                      className={`${expanded ? 'mt-3 h-2' : 'mt-1 h-1.5'} overflow-hidden rounded-full bg-primary-soft`}
+                      className={`${expanded ? 'mt-3 h-2' : 'mt-1 h-1.5'} overflow-hidden rounded-full bg-border/60`}
                       role="progressbar"
                       aria-label={`Avance de ${purchase.description}`}
                       aria-valuemin={0}
@@ -194,21 +194,24 @@ function MsiPurchaseList({
                       aria-valuetext={`${purchase.paidInstallments} de ${purchase.totalMonthlyPayments} mensualidades pagadas`}
                     >
                       <div
-                        className="h-full rounded-full bg-primary"
+                        className="h-full rounded-full bg-[var(--dashboard-chart-2)]"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
                     <div
-                      className={`${expanded ? 'mt-2 text-xs' : 'mt-0.5 text-[10px]'} flex items-center justify-between gap-2 leading-4`}
+                      className={`${expanded ? 'mt-2 text-xs' : 'mt-1 text-xs'} flex flex-wrap items-center justify-between gap-2 leading-4`}
                     >
                       <span className="text-text-muted">
                         {purchase.paidInstallments}/
                         {purchase.totalMonthlyPayments} pagadas
                       </span>
-                      <span className="font-medium text-primary">
+                      <span className="font-medium text-foreground">
+                        {purchase.remainingInstallments > 0 && (
+                          <><PrivateAmount>{formatDashboardMoney(purchase.remainingInstallments * purchase.monthlyAmount)}</PrivateAmount> aprox. · </>
+                        )}
                         {purchase.remainingInstallments === 0
                           ? 'Liquidada'
-                          : `${purchase.remainingInstallments} pendientes`}
+                          : `${purchase.remainingInstallments} por pagar`}
                       </span>
                     </div>
                   </div>
@@ -233,9 +236,8 @@ export function DebtDashboardMsiProgress({ purchases }: Props) {
     <DebtDashboardChartPanel
       eyebrow="Compras a meses"
       title="Avance de MSI"
-      description="Consulta cuánto llevas pagado y cuántas mensualidades faltan."
+      description="La mensualidad más alta de cada tarjeta."
       icon="installments"
-      fixedHeight
       expandedContent={
         purchases.length === 0 ? (
           emptyState

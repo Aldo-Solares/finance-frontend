@@ -1,10 +1,7 @@
 // @/app/(protected)/(admin)/layout.tsx
 
 import type { ReactNode } from 'react'
-import { redirect } from 'next/navigation'
-
-import { USER_ROLE } from '@/modules/user/constants/user.constants'
-import { getCurrentUser } from '@/modules/user/services/user.service'
+import { requireAdmin } from '@/core/auth/require-admin'
 
 type AdminLayoutProps = {
   children: ReactNode
@@ -13,11 +10,7 @@ type AdminLayoutProps = {
 export default async function AdminLayout({
   children,
 }: AdminLayoutProps) {
-  const user = await getCurrentUser()
-
-  if (user.role !== USER_ROLE.ADMIN) {
-    redirect('/forbidden')
-  }
+  await requireAdmin()
 
   return children
 }

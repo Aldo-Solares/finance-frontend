@@ -48,7 +48,8 @@ export const UserSchema = z.object({
 
 export const UpdateUserRequestSchema = z.object({
   name: requiredString('El nombre es obligatorio'),
-  lastName: z.string().trim().nullable(),
+  lastName: requiredString('El primer apellido es obligatorio'),
+  currentPassword: z.string().max(72).optional(),
   secondLastName: z.string().trim().nullable(),
   email: z
     .string({ error: 'El correo electrónico es obligatorio' })
@@ -59,7 +60,7 @@ export const UpdateUserRequestSchema = z.object({
 
 export const UpdateUserResponseSchema = z.object({
   user: UserSchema,
-  token: z.string(),
+  emailChangePending: z.boolean(),
 })
 
 // ===================

@@ -2,13 +2,13 @@
 
 'use server'
 
-import { validationActionError } from '@/core/utils/action-state'
-
 import { revalidatePath } from 'next/cache'
-
-import { setAuthTokenCookie } from '@/core/auth/auth-token-cookie'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { AUTH_TOKEN_COOKIE } from '@/core/constants/auth.constants'
 import {
   actionError,
+  validationActionError,
   type ActionState,
   withActionState,
 } from '@/core/utils/action-state'
@@ -39,6 +39,7 @@ export async function updateCurrentUserAction(
     lastName: normalizeNullableString(formData.get('lastName')),
     secondLastName: normalizeNullableString(formData.get('secondLastName')),
     email: formData.get('email'),
+    currentPassword: formData.get('currentPassword') ?? undefined,
   })
 
   if (!parsed.success) {
@@ -47,16 +48,6 @@ export async function updateCurrentUserAction(
 
   return withActionState(async () => {
     const result = await updateCurrentUser(parsed.data)
-
-    // ===================
-    // UPDATE JWT
-    // ===================
-
-    await setAuthTokenCookie(result.token)
-
-    // ===================
-    // REVALIDATE
-    // ===================
 
     revalidatePath('/', 'layout')
 
@@ -91,10 +82,7 @@ export async function updateCurrentUserProfileImageAction(
 // REMOVE CURRENT USER PROFILE IMAGE
 // ===================
 
-export async function removeCurrentUserProfileImageAction(
-  _previousState: ActionState<null>,
-  _formData: FormData,
-): Promise<ActionState<null>> {
+export async function removeCurrentUserProfileImageAction(): Promise<ActionState<null>> {
   return withActionState(async () => {
     await removeCurrentUserProfileImage()
 
@@ -121,9 +109,15 @@ export async function changePasswordAction(
     return validationActionError(parsed.error.issues, 'Los datos de contraseña no son válidos')
   }
 
-  return withActionState(async () => {
+  const result = await withActionState(async () => {
     await changePassword(parsed.data)
 
     return null
   }, 'No fue posible actualizar la contraseña')
+
+  if (!result.success) return result
+
+  const cookieStore = await cookies()
+  cookieStore.delete(AUTH_TOKEN_COOKIE)
+  redirect('/auth/login')
 }

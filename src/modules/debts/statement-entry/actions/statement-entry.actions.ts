@@ -2,6 +2,9 @@
 
 'use server'
 
+import { unstable_rethrow } from 'next/navigation'
+import { ApiError } from '@/core/utils/extract-error-message'
+
 import { validationActionError } from '@/core/utils/action-state'
 
 import { revalidatePath } from 'next/cache'
@@ -175,10 +178,11 @@ export async function markStatementEntryPaidAction(
       message: 'Movimiento marcado como pagado.',
     }
   } catch (error) {
+    unstable_rethrow(error)
     return {
       success: false,
       message:
-        error instanceof Error
+        error instanceof ApiError
           ? error.message
           : 'No fue posible marcar el movimiento como pagado.',
     }
@@ -203,9 +207,10 @@ export async function markStatementEntriesPaidAction(
     revalidatePath('/debts/statement')
     return { success: true, message: `${updatedCount} movimientos marcados como pagados.`, updatedCount }
   } catch (error) {
+    unstable_rethrow(error)
     return {
       success: false,
-      message: error instanceof Error ? error.message : 'No fue posible marcar los movimientos como pagados.',
+      message: error instanceof ApiError ? error.message : 'No fue posible marcar los movimientos como pagados.',
     }
   }
 }

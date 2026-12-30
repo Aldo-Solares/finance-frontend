@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 
 import { CheckCircle2, Loader2, MailCheck, XCircle } from 'lucide-react'
@@ -26,22 +26,12 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
     message: null,
   })
 
-  const executedRef = useRef(false)
-
-  useEffect(() => {
-    if (executedRef.current) {
-      return
-    }
-
-    executedRef.current = true
-
+  function confirmEmail() {
     const formData = new FormData()
 
     formData.set('token', token)
 
     startTransition(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 500))
-
       const result = await verifyEmailAction(
         {
           success: false,
@@ -56,7 +46,7 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
         message: result.message,
       })
     })
-  }, [token])
+  }
 
   if (pending) {
     return (
@@ -131,5 +121,19 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
     )
   }
 
-  return null
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-text-muted">
+        Confirma esta dirección solo si solicitaste el registro o el cambio de correo en Isha.
+      </p>
+      <button
+        type="button"
+        onClick={confirmEmail}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+      >
+        <MailCheck className="h-4 w-4" />
+        Confirmar correo
+      </button>
+    </div>
+  )
 }

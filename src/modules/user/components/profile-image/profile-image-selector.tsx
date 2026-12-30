@@ -2,11 +2,9 @@
 
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Check, LoaderCircle, X } from 'lucide-react'
+import { useOptimistic, useState, useTransition } from 'react'
+import { Check, Images, LoaderCircle, Palette, Sparkle, Trash2 } from 'lucide-react'
 
-import type { ActionState } from '@/core/utils/action-state'
 import {
   removeCurrentUserProfileImageAction,
   updateCurrentUserProfileImageAction,
@@ -14,331 +12,195 @@ import {
 import { updateProfileImageBackgroundAction } from '@/modules/user/actions/user-settings.actions'
 import {
   PROFILE_IMAGE_BACKGROUND_CLASSES,
+  PROFILE_IMAGE_BACKGROUND_LABELS,
   PROFILE_IMAGE_BACKGROUNDS,
 } from '@/modules/user/constants/profile-image.constants'
 import { useUserSettings } from '@/modules/user/providers/user-settings-provider'
 import type { ProfileImage } from '@/modules/user/schemas/profile-image.schema'
 import type { User } from '@/modules/user/schemas/user.schema'
 import type { UserSettings } from '@/modules/user/schemas/user-settings.schema'
+import { FormErrorToast } from '@/shared/components/form-error-toast.component'
 
 import { ProfileAvatar } from './profile-avatar'
+import { ProfilePhoto } from './profile-photo'
 
 type ProfileImageSelectorProps = {
   user: User
   profileImages: ProfileImage[]
 }
 
-const initialImageState: ActionState<User> = {
-  success: false,
-  message: null,
-  data: null,
-}
+type Background = UserSettings['profileImageBackground']
+type Change = { image: ProfileImage | null } | { background: Background }
 
-const initialRemoveState: ActionState<null> = {
-  success: false,
-  message: null,
-  data: null,
-}
+const initialState = { success: false, message: null, data: null }
 
-const initialBackgroundState: ActionState<UserSettings> = {
-  success: false,
-  message: null,
-  data: null,
-}
-
-const backgroundLabels: Record<UserSettings['profileImageBackground'], string> =
-  {
-    PINK: 'Rosa',
-    PURPLE: 'Morado',
-    BLUE: 'Azul',
-    CYAN: 'Cian',
-    GREEN: 'Verde',
-    LIME: 'Lima',
-    YELLOW: 'Amarillo',
-    ORANGE: 'Naranja',
-    RED: 'Rojo',
-    ROSE: 'Rosa intenso',
-    INDIGO: 'Índigo',
-    VIOLET: 'Violeta',
-    TEAL: 'Verde azulado',
-    SLATE: 'Pizarra',
-    GRAY: 'Gris',
-    BLACK: 'Negro',
-    WHITE: 'Blanco',
+async function saveChange(change: Change) {
+  const data = new FormData()
+  if ('background' in change) {
+    data.set('profileImageBackground', change.background)
+    return updateProfileImageBackgroundAction(initialState, data)
   }
 
-export function ProfileImageSelector({
-  user,
-  profileImages,
-}: ProfileImageSelectorProps) {
-  const router = useRouter()
+  if (!change.image) return removeCurrentUserProfileImageAction()
+
+  data.set('profileImageId', String(change.image.profileImageId))
+  return updateCurrentUserProfileImageAction(initialState, data)
+}
+
+export function ProfileImageSelector({ user, profileImages }: ProfileImageSelectorProps) {
   const { userSettings } = useUserSettings()
+  const [pending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+  const [selection, preview] = useOptimistic({
+    image: user.profileImage,
+    background: userSettings.profileImageBackground,
+  })
+  const { image, background } = selection
 
-  const [imageState, imageAction, isImagePending] = useActionState(
-    updateCurrentUserProfileImageAction,
-    initialImageState,
-  )
-
-  const [removeState, removeAction, isRemovePending] = useActionState(
-    removeCurrentUserProfileImageAction,
-    initialRemoveState,
-  )
-
-  const [backgroundState, backgroundAction, isBackgroundPending] =
-    useActionState(updateProfileImageBackgroundAction, initialBackgroundState)
-
-  const [selectedBackground, setSelectedBackground] = useState<
-    UserSettings['profileImageBackground']
-  >(userSettings.profileImageBackground)
-
-  useEffect(() => {
-    if (imageState.success || removeState.success || backgroundState.success) {
-      router.refresh()
-    }
-  }, [imageState.success, removeState.success, backgroundState.success, router])
-
-  const message =
-    imageState.message ?? removeState.message ?? backgroundState.message
-
-  const success =
-    imageState.success || removeState.success || backgroundState.success
-
-  const isAnyPending = isImagePending || isRemovePending || isBackgroundPending
+  function select(change: Change) {
+    setError(null)
+    startTransition(async () => {
+      preview({ ...selection, ...change })
+      try {
+        const result = await saveChange(change)
+        if (!result.success) setError(result.message ?? 'No se pudo guardar el cambio.')
+      } catch {
+        setError('No se pudo guardar el cambio. Vuelve a intentarlo.')
+      }
+    })
+  }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-background">
-      <div className="border-b border-border px-5 py-5 sm:px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">
-          Personalización
-        </p>
+    <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <aside
+        aria-label="Tu imagen de perfil"
+        className="grid min-w-0 rounded-3xl border border-border bg-background shadow-sm shadow-black/[0.025] sm:grid-cols-2 lg:sticky lg:top-5 lg:grid-cols-1"
+      >
+        <div className="relative isolate flex min-w-0 items-center gap-5 p-5 sm:flex-col sm:justify-center sm:gap-4 sm:text-center lg:px-6 lg:pt-9 lg:pb-6">
+          <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-t-3xl sm:rounded-tr-none sm:rounded-bl-3xl lg:rounded-tr-3xl lg:rounded-bl-none">
+            <div className={`absolute inset-0 opacity-30 transition-colors ${PROFILE_IMAGE_BACKGROUND_CLASSES[background]}`} />
+            <div className="absolute inset-0 bg-linear-to-r from-transparent to-background sm:bg-linear-to-b" />
+            <div className="absolute -top-24 left-1/2 hidden size-96 -translate-x-1/2 rounded-full border border-foreground/5 sm:block lg:-top-16" />
+            <div className="absolute -top-12 left-1/2 hidden size-72 -translate-x-1/2 rounded-full border border-foreground/5 sm:block lg:-top-4" />
+            <Sparkle className="absolute top-12 left-[15%] hidden size-5 fill-primary/20 text-primary/70 sm:block" />
+            <Sparkle className="absolute top-24 right-[11%] hidden size-3.5 fill-primary/20 text-primary/70 sm:block" />
+          </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-foreground">
-              Imagen de perfil
+          <div className="shrink-0 rounded-full bg-background p-1 shadow-lg shadow-black/10 lg:p-1.5">
+            <ProfilePhoto user={{ name: user.name, profileImage: image }} background={background} size="preview" />
+          </div>
+          <div className="min-w-0 max-w-full">
+            <h2 className="wrap-anywhere text-lg font-semibold tracking-tight text-foreground" aria-live="polite">
+              {image?.name ?? 'Sin imagen'}
             </h2>
-
-            <p className="mt-1 text-xs leading-5 text-text-muted">
-              Elige una imagen y ajusta su fondo.
-            </p>
-          </div>
-
-          {user.profileImage && (
-            <ProfileAvatar
-              profileImage={user.profileImage}
-              background={selectedBackground}
-              size="md"
-              shape="circle"
-              zoom
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-7 p-5 sm:p-6">
-        <div>
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Imagen</h3>
-
-              <p className="mt-0.5 text-xs text-text-muted">
-                Selecciona la imagen de tu perfil.
-              </p>
-            </div>
-
-            {user.profileImage && (
-              <span className="text-[11px] text-text-muted">Imagen actual</span>
-            )}
-          </div>
-
-          {profileImages.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border px-5 py-7 text-center">
-              <p className="text-sm font-medium text-foreground">
-                No hay imágenes disponibles
-              </p>
-
-              <p className="mt-1 text-xs text-text-muted">
-                No tienes imágenes de perfil para seleccionar.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-2.5">
-              {profileImages.map((profileImage) => {
-                const isSelected =
-                  user.profileImage?.profileImageId ===
-                  profileImage.profileImageId
-
-                return (
-                  <form noValidate key={profileImage.profileImageId} action={imageAction}>
-                    <input
-                      type="hidden"
-                      name="profileImageId"
-                      value={profileImage.profileImageId}
-                    />
-
-                    <button
-                      type="submit"
-                      disabled={isAnyPending}
-                      aria-label={`Seleccionar ${profileImage.name}`}
-                      className={[
-                        'group relative cursor-pointer rounded-xl border p-1.5',
-                        'transition-all duration-200',
-                        isSelected
-                          ? 'border-primary/50 bg-primary-soft/45 shadow-sm'
-                          : 'border-border bg-background hover:border-primary/25 hover:bg-surface/70',
-                        'disabled:cursor-not-allowed disabled:opacity-60',
-                      ].join(' ')}
-                    >
-                      <div
-                        className={[
-                          'relative h-20 w-20 overflow-hidden rounded-2xl sm:h-[5.5rem] sm:w-[5.5rem]',
-                        ].join(' ')}
-                      >
-                        <ProfileAvatar
-                          profileImage={profileImage}
-                          background={selectedBackground}
-                          size="fill"
-                          shape="rounded"
-                          zoom
-                        />
-
-                        {isSelected && (
-                          <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </div>
-
-                      <span
-                        className={[
-                          'mt-1.5 block max-w-[4.5rem] truncate text-center text-[10px] font-medium',
-                          isSelected
-                            ? 'text-primary'
-                            : 'text-text-muted group-hover:text-foreground',
-                        ].join(' ')}
-                      >
-                        {profileImage.name}
-                      </span>
-                    </button>
-                  </form>
-                )
-              })}
-
-              {user.profileImage && (
-                <form noValidate action={removeAction}>
-                  <button
-                    type="submit"
-                    disabled={isAnyPending}
-                    className={[
-                      'group flex h-[4.75rem] w-[4.75rem] cursor-pointer flex-col',
-                      'items-center justify-center rounded-xl',
-                      'border border-dashed border-border bg-surface/40',
-                      'text-text-muted transition-all duration-200',
-                      'hover:border-primary hover:bg-primary-soft hover:text-primary',
-                      'disabled:cursor-not-allowed disabled:opacity-60',
-                      'hover:border-primary/60 hover:bg-primary-soft/30 hover:text-primary',
-                    ].join(' ')}
-                  >
-                    {isRemovePending ? (
-                      <LoaderCircle className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <X className="h-4 w-4" />
-                    )}
-
-                    <span className="mt-1.5 text-[10px] font-medium">
-                      Quitar
-                    </span>
-                  </button>
-                </form>
+            <div role="status" className="mt-1 flex min-h-8 items-center text-xs text-text-muted sm:justify-center">
+              {pending ? (
+                <span className="inline-flex items-center gap-2">
+                  <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> Guardando…
+                </span>
+              ) : image ? (
+                <button
+                  type="button"
+                  onClick={() => select({ image: null })}
+                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg text-text-muted transition-colors hover:text-trading-negative focus-visible:outline-primary"
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                  Quitar imagen
+                </button>
+              ) : (
+                <span>Se muestra tu inicial.</span>
               )}
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="border-t border-border pt-6">
-          <div className="mb-4">
-            <h3 className="text-sm font-semibold text-foreground">Fondo</h3>
-
-            <p className="mt-0.5 text-xs text-text-muted">
-              Elige el color que aparecerá detrás de tu imagen.
-            </p>
+        <section className="mx-5 flex flex-col justify-center border-t border-border py-5 sm:mx-0 sm:my-5 sm:border-t-0 sm:border-l sm:px-5 sm:py-0 lg:mx-6 lg:my-0 lg:border-t lg:border-l-0 lg:px-0 lg:py-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 id="profile-background" className="flex items-center gap-2 text-sm font-semibold">
+              <Palette className="size-4 text-primary" aria-hidden />
+              Color de fondo
+            </h3>
+            <span className="text-xs text-text-muted">{PROFILE_IMAGE_BACKGROUND_LABELS[background]}</span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {PROFILE_IMAGE_BACKGROUNDS.map((background) => {
-              const isSelected = selectedBackground === background
-
+          <div role="group" aria-labelledby="profile-background" className="flex flex-wrap justify-center">
+            {PROFILE_IMAGE_BACKGROUNDS.map(color => {
+              const selected = color === background
               return (
-                <form noValidate key={background} action={backgroundAction}>
-                  <input
-                    type="hidden"
-                    name="profileImageBackground"
-                    value={background}
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={isAnyPending}
-                    aria-label={backgroundLabels[background]}
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedBackground(background)}
-                    className={[
-                      'group relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full',
-                      'transition-all duration-200',
-                      'disabled:cursor-not-allowed disabled:opacity-60',
-                      isSelected
-                        ? 'scale-110 ring-2 ring-primary ring-offset-2 ring-offset-background'
-                        : 'hover:scale-110',
-                    ].join(' ')}
-                  >
-                    <span
-                      className={[
-                        'h-full w-full rounded-full border',
-                        PROFILE_IMAGE_BACKGROUND_CLASSES[background],
-                        isSelected ? 'border-primary' : 'border-transparent',
-                      ].join(' ')}
-                    />
-
-                    {isSelected && (
-                      <Check
-                        className={[
-                          'absolute h-3.5 w-3.5',
-                          background === 'BLACK' ||
-                          background === 'INDIGO' ||
-                          background === 'PURPLE' ||
-                          background === 'VIOLET' ||
-                          background === 'BLUE' ||
-                          background === 'TEAL' ||
-                          background === 'SLATE'
-                            ? 'text-primary-foreground'
-                            : 'text-foreground',
-                        ].join(' ')}
-                      />
+                <button
+                  type="button"
+                  key={color}
+                  aria-label={PROFILE_IMAGE_BACKGROUND_LABELS[color]}
+                  title={PROFILE_IMAGE_BACKGROUND_LABELS[color]}
+                  aria-pressed={selected}
+                  disabled={pending}
+                  onClick={() => !selected && select({ background: color })}
+                  className="group grid h-11 basis-1/6 cursor-pointer place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait"
+                >
+                  <span className={[
+                    'grid size-7 place-items-center rounded-full border border-foreground/15 transition-transform motion-safe:group-hover:scale-110 sm:size-8',
+                    PROFILE_IMAGE_BACKGROUND_CLASSES[color],
+                    selected ? 'ring-2 ring-foreground ring-offset-2 ring-offset-background' : '',
+                  ].join(' ')}>
+                    {selected && (
+                      <Check strokeWidth={3} className={`size-4 ${color === 'BLACK' ? 'text-white' : 'text-neutral-900'}`} aria-hidden />
                     )}
-
-                    <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[9px] font-medium text-background opacity-0 transition-opacity group-hover:opacity-100">
-                      {backgroundLabels[background]}
-                    </span>
-                  </button>
-                </form>
+                  </span>
+                </button>
               )
             })}
           </div>
-        </div>
+        </section>
+        <FormErrorToast message={error} />
+      </aside>
 
-        {message && (
-          <div
-            className={[
-              'rounded-lg border px-3 py-2.5 text-xs font-medium',
-              success
-                ? 'border-primary bg-primary-soft text-primary'
-                : 'border-primary/60 bg-primary-soft/30 text-primary',
-            ].join(' ')}
-          >
-            {message}
+      <section aria-labelledby="gallery-title" className="min-w-0 rounded-3xl border border-border bg-background p-4 shadow-sm shadow-black/[0.025] sm:p-6">
+        <h2 id="gallery-title" className="mb-5 flex items-center gap-2.5 text-lg font-semibold tracking-tight text-foreground">
+          <Images className="size-5 text-primary" aria-hidden />
+          Galería
+        </h2>
+        {profileImages.length === 0 ? (
+          <p role="status" className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-text-muted">
+            No hay imágenes disponibles.
+          </p>
+        ) : (
+          <div className="grid grid-cols-3 items-start gap-x-3 gap-y-4 sm:grid-cols-5 sm:gap-x-4 sm:gap-y-5 lg:grid-cols-[repeat(auto-fill,minmax(7.25rem,1fr))]">
+            {profileImages.map(item => {
+              const selected = image?.profileImageId === item.profileImageId
+              return (
+                <button
+                  key={item.profileImageId}
+                  type="button"
+                  title={item.name}
+                  aria-label={`Seleccionar ${item.name}`}
+                  aria-pressed={selected}
+                  disabled={pending}
+                  onClick={() => !selected && select({ image: item })}
+                  className="group min-w-0 cursor-pointer rounded-2xl text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait"
+                >
+                  <div className={`relative aspect-square rounded-2xl transition-transform motion-safe:group-hover:-translate-y-0.5 ${selected ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''}`}>
+                    <ProfileAvatar
+                      profileImage={item}
+                      background={background}
+                      mutedBackground={!selected}
+                      size="thumbnail"
+                      shape="rounded"
+                      fallback={item.name.charAt(0)}
+                    />
+                    {selected && (
+                      <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-background shadow-sm sm:size-6">
+                        <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                      </span>
+                    )}
+                  </div>
+                  <span className={`mt-2 line-clamp-2 wrap-anywhere text-xs leading-4 ${selected ? 'font-semibold text-primary' : 'font-medium text-text-muted group-hover:text-foreground'}`}>
+                    {item.name}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         )}
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

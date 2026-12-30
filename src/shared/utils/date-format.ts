@@ -67,3 +67,10 @@ export function getSpanishMonthNumber(value: string): number | null {
 
   return index < 0 ? null : index + 1
 }
+
+const shortDate = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' })
+const fullDate = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
+
+export function formatCalendarDate(value: string, withYear = true) {
+  return (withYear ? fullDate : shortDate).format(new Date(value + 'T12:00:00'))
+}

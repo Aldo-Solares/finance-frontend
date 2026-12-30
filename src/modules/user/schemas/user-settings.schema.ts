@@ -8,10 +8,11 @@ import { PROFILE_IMAGE_BACKGROUNDS } from '@/modules/user/constants/profile-imag
 // USER SETTINGS
 // ===================
 
+const reminderDays = z.literal([0, 1, 3, 5, 7])
+
 export const UserSettingsSchema = z.object({
   userSettingsId: z.number(),
   userId: z.number(),
-  statementCutoffReminder: z.boolean(),
   profileImageBackground: z.enum(PROFILE_IMAGE_BACKGROUNDS),
   darkMode: z.boolean(),
   tradingUsEnabled: z.boolean(),
@@ -19,7 +20,8 @@ export const UserSettingsSchema = z.object({
   tradingDisplayCurrency: z.enum(['MXN', 'USD']),
   defaultDebtorId: z.number().int().nullable(),
   defaultUserCardId: z.number().int().nullable(),
-  paymentReminderDays: z.number().int(),
+  paymentReminderDays: reminderDays,
+  paymentEmailReminderDays: reminderDays,
   overduePaymentNotifications: z.boolean(),
   hideAmounts: z.boolean(),
 })
@@ -28,6 +30,7 @@ export const UpdateDebtPreferencesRequestSchema = UserSettingsSchema.pick({
   defaultDebtorId: true,
   defaultUserCardId: true,
   paymentReminderDays: true,
+  paymentEmailReminderDays: true,
   overduePaymentNotifications: true,
   hideAmounts: true,
 })
@@ -35,18 +38,6 @@ export const UpdateDebtPreferencesRequestSchema = UserSettingsSchema.pick({
 export type DebtPreferences = z.infer<typeof UpdateDebtPreferencesRequestSchema>
 
 export type UserSettings = z.infer<typeof UserSettingsSchema>
-
-// ===================
-// UPDATE STATEMENT CUTOFF REMINDER
-// ===================
-
-export const UpdateStatementCutoffReminderRequestSchema = z.object({
-  statementCutoffReminder: z.boolean(),
-})
-
-export type UpdateStatementCutoffReminderRequest = z.infer<
-  typeof UpdateStatementCutoffReminderRequestSchema
->
 
 // ===================
 // UPDATE PROFILE IMAGE BACKGROUND

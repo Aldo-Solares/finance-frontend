@@ -2,6 +2,7 @@
 
 'use client'
 
+import { formatTradingMoney as money, formatQuantity } from '@/shared/utils/number-format'
 import { FormWindow } from '@/shared/modals/form-window.component'
 
 import { PrivateAmount } from '@/modules/user/components/private-amount.component'
@@ -20,15 +21,6 @@ type TradeSaleProjectionModalProps = {
   displayCurrency: TradingCurrency
   usdMxnRate: number | null
   onClose: () => void
-}
-
-function money(value: number, currency: string) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value)
 }
 
 export function TradeSaleProjectionModal({
@@ -184,7 +176,7 @@ export function TradeSaleProjectionModal({
               <label
                 htmlFor="trade-projection-price"
                 className="mb-2 block text-sm font-semibold text-foreground"
-              >Precio por acción <span className="text-trading-negative" aria-hidden="true">*</span></label>
+              >Precio por acción ({currency}) <span className="text-trading-negative" aria-hidden="true">*</span></label>
               <MoneyInput
                 id="trade-projection-price"
                 name="salePrice"
@@ -249,7 +241,7 @@ export function TradeSaleProjectionModal({
               />
               <ProjectionRow
                 label="Costo de compra (FIFO)"
-                value={displayAmount(costBasis)}
+                value={money(costBasis, currency)}
               />
               <ProjectionRow
                 label="Ganancia / pérdida estimada"
@@ -263,7 +255,7 @@ export function TradeSaleProjectionModal({
               />
               <ProjectionRow
                 label="Quedarían"
-                value={`${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 8 }).format(remainingQuantity)} acciones`}
+                value={`${formatQuantity(remainingQuantity)} acciones`}
               />
             </dl>
           </div>

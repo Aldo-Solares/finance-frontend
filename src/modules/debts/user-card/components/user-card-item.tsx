@@ -1,4 +1,6 @@
 // @/modules/debts/user-card/components/user-card-item.tsx
+import { formatCalendarDate as formatDate } from '@/shared/utils/date-format'
+import { formatMoney } from '@/shared/utils/number-format'
 import Link from 'next/link'
 
 import { Check, Clock3 } from 'lucide-react'
@@ -94,10 +96,10 @@ export function UserCardItem({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-4 border-t border-border pt-3 sm:min-w-48 sm:justify-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-        <div className="min-w-0">
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-3 sm:shrink-0 sm:justify-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+        <div className="w-36 shrink-0">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${latestStatement?.paid ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}
+            className={`inline-flex h-6 w-32 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] whitespace-nowrap font-medium ${latestStatement?.paid ? 'bg-primary-soft text-primary' : 'bg-surface text-text-muted'}`}
           >
             {userCard.visible && latestStatement?.paid ? (
               <Check className="h-3 w-3" />
@@ -138,20 +140,3 @@ function monthName(month: number) {
     new Date(2024, month - 1, 1),
   )
 }
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('es-MX', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(`${value}T12:00:00`))
-}
-
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    maximumFractionDigits: 2,
-  }).format(value)
-}
-

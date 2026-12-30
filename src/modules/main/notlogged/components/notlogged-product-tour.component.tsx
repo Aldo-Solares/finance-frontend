@@ -16,7 +16,7 @@ const features = [
   {
     icon: CreditCard,
     eyebrow: 'Tarjetas',
-    title: 'Tu cartera, a tu manera',
+    title: 'Tus tarjetas y estados de cuenta',
     description:
       'Organiza tus tarjetas y sus estados de cuenta. Oculta las que ya no usas sin borrar sus movimientos ni su historial.',
     visual: (
@@ -24,7 +24,7 @@ const features = [
         <div className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2.5">
           <span className="relative h-8 w-12 shrink-0 overflow-hidden rounded-md border border-black/10 shadow-sm">
             <Image
-              src="/images/cards/Banamex-Oro.png"
+              src="/images/cards/active/Banamex-Oro.png"
               alt="Tarjeta Oro Banamex"
               fill
               sizes="48px"
@@ -40,7 +40,7 @@ const features = [
         <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
           <span className="relative h-8 w-12 shrink-0 overflow-hidden rounded-md border border-black/10 opacity-70 shadow-sm">
             <Image
-              src="/images/cards/Banamex-Clásica.png"
+              src="/images/cards/active/Banamex-Clásica.png"
               alt="Tarjeta Clásica Banamex"
               fill
               sizes="48px"
@@ -59,7 +59,7 @@ const features = [
   {
     icon: ReceiptText,
     eyebrow: 'Deudas y MSI',
-    title: 'Entiende cada periodo',
+    title: 'Mensualidades pendientes',
     description:
       'Explora gastos por categoría y tarjeta, revisa la evolución mensual y sigue cuánto llevas pagado de cada compra a meses.',
     visual: (
@@ -87,9 +87,9 @@ const features = [
   {
     icon: ChartNoAxesCombined,
     eyebrow: 'Trading',
-    title: 'Sigue tus operaciones con contexto',
+    title: 'Compras y ventas por mercado',
     description:
-      'Lleva compras y ventas de los mercados de México y Estados Unidos. Consulta el resultado realizado y estima el neto de una venta considerando comisiones y costo FIFO.',
+      'Revisa tus operaciones en México y Estados Unidos. Distingue el resultado de tus ventas de las proyecciones.',
     visual: (
       <div className="rounded-2xl border border-border bg-background p-4">
         <div className="flex items-center justify-between gap-3">
@@ -113,22 +113,12 @@ const features = [
 
 export function NotLoggedProductTour() {
   return (
-    <section className="border-y border-border bg-surface/55 px-6 py-20 sm:px-8 sm:py-24">
+    <section id="funciones" className="bg-surface px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-7xl">
-        <header className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Finanzas conectadas
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Todo lo importante, en su contexto.
-          </h2>
-          <p className="mt-4 text-sm leading-6 text-text-muted sm:text-base">
-            Administra tus deudas y tu portafolio desde una experiencia clara, con
-            herramientas pensadas para cada parte de tus finanzas.
-          </p>
-        </header>
-
-        <div className="mt-12 grid gap-5 lg:grid-cols-3">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+          ¿Qué puedes consultar en Isha?
+        </h2>
+        <div className="mt-7 grid gap-5 lg:grid-cols-3">
           {features.map((feature) => {
             const Icon = feature.icon
 
@@ -148,7 +138,7 @@ export function NotLoggedProductTour() {
                 <h3 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
                   {feature.title}
                 </h3>
-                <p className="mt-2 min-h-20 text-sm leading-6 text-text-muted">
+                <p className="mt-2 lg:min-h-20 text-sm leading-6 text-text-muted">
                   {feature.description}
                 </p>
                 <div className="mt-5 flex-1">{feature.visual}</div>
@@ -157,11 +147,11 @@ export function NotLoggedProductTour() {
           })}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-3xl bg-foreground px-6 py-7 text-background sm:flex-row sm:px-8">
+        <div className="mt-7 flex flex-col items-center justify-between gap-5 rounded-3xl bg-foreground px-6 py-7 text-background sm:flex-row sm:px-8">
           <div className="flex items-start gap-3">
             <Layers3 className="mt-1 size-5 shrink-0 text-primary" />
             <div>
-              <h3 className="text-lg font-semibold">Empieza con una vista más clara.</h3>
+              <h3 className="text-lg font-semibold">Crea tu espacio en Isha</h3>
               <p className="mt-1 text-sm text-background/65">
                 Registra tus tarjetas y operaciones a tu ritmo.
               </p>

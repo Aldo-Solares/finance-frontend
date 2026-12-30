@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { AUTH_TOKEN_COOKIE } from '@/core/constants/auth.constants'
+import { fetchServer } from '@/core/api/api-server'
 import { setAuthTokenCookie } from '@/core/auth/auth-token-cookie'
 import {
   actionError,
@@ -21,7 +22,6 @@ import {
   ResendVerificationRequestSchema,
   ResetPasswordRequestSchema,
   VerifyEmailRequestSchema,
-  type LoginResponse,
   type RegisterResponse,
 } from '@/modules/auth/schemas/auth.schema'
 
@@ -39,9 +39,9 @@ import {
 // ===================
 
 export async function loginAction(
-  _previousState: ActionState<LoginResponse>,
+  _previousState: ActionState<null>,
   formData: FormData,
-): Promise<ActionState<LoginResponse>> {
+): Promise<ActionState<null>> {
   const parsed = LoginRequestSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -59,7 +59,7 @@ export async function loginAction(
 
     await setAuthTokenCookie(response.token)
 
-    return response
+    return null
   }, 'No fue posible iniciar sesión')
 
   if (!result.success) {
@@ -214,6 +214,13 @@ export async function resetPasswordAction(
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies()
 
+  if (cookieStore.has(AUTH_TOKEN_COOKIE)) {
+    try {
+      await fetchServer('/users/me/logout', { method: 'POST', signal: AbortSignal.timeout(5000) })
+    } catch {
+      console.warn('No se pudo confirmar la revocación de la sesión en el servidor')
+    }
+  }
   cookieStore.delete(AUTH_TOKEN_COOKIE)
 
   redirect('/auth/login')

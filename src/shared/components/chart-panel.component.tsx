@@ -1,11 +1,11 @@
-// @/modules/dashboard/shared/dashboard-chart-panel.component.tsx
+// @/shared/components/chart-panel.component.tsx
 
 'use client'
 
 import { Expand, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
-type DashboardChartPanelProps = {
+type ChartPanelProps = {
   eyebrow: string
   title: string
   description: string
@@ -13,9 +13,10 @@ type DashboardChartPanelProps = {
   children: ReactNode
   expandedContent?: ReactNode
   fixedHeight?: boolean
+  wrapHeader?: boolean
 }
 
-export function DashboardChartPanel({
+export function ChartPanel({
   eyebrow,
   title,
   description,
@@ -23,8 +24,10 @@ export function DashboardChartPanel({
   children,
   expandedContent,
   fixedHeight = false,
-}: DashboardChartPanelProps) {
+  wrapHeader = false,
+}: ChartPanelProps) {
   const [expanded, setExpanded] = useState(false)
+  const expandLabel = `Ampliar ${title}`
 
   useEffect(() => {
     if (!expanded) return
@@ -44,9 +47,9 @@ export function DashboardChartPanel({
 
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-3xl border border-border/70 bg-background p-5 shadow-sm shadow-black/[0.025] sm:p-6 ${fixedHeight ? 'h-[26rem] min-h-0' : 'h-full min-h-[22rem]'}`}
+      className={`flex min-w-0 flex-col rounded-3xl border border-border/70 bg-background p-5 shadow-sm shadow-black/[0.025] sm:p-6 ${fixedHeight ? 'h-[23rem] min-h-0' : 'h-full min-h-[20rem]'}`}
     >
-      <header className="grid min-h-[5.75rem] grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft/70 text-primary">
             <Icon className="size-4" aria-hidden="true" />
@@ -55,28 +58,29 @@ export function DashboardChartPanel({
             <p className="text-[10px] font-semibold uppercase leading-4 tracking-[0.16em] text-text-muted">
               {eyebrow}
             </p>
-            <h2 className="mt-1 truncate text-lg font-semibold leading-6 tracking-tight text-foreground">
+            <h2 className={`mt-1 text-lg font-semibold leading-6 tracking-tight text-foreground ${wrapHeader ? 'wrap-anywhere' : 'truncate'}`}>
               {title}
             </h2>
-            <p className="mt-1 line-clamp-2 text-sm leading-5 text-text-muted">
+            <p className={`mt-1 text-sm leading-5 text-text-muted ${wrapHeader ? '' : 'line-clamp-2'}`}>
               {description}
             </p>
           </div>
         </div>
         <button
           type="button"
-          aria-label={`Ampliar ${title}`}
-          title="Ver gráfica completa"
+          aria-label={expandLabel}
+          title={expandLabel}
           onClick={() => setExpanded(true)}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary-soft px-3 text-primary shadow-sm transition hover:border-primary/40 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          aria-haspopup="dialog"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary-soft px-3 text-xs font-semibold text-primary shadow-sm transition hover:border-primary/40 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
           <Expand className="size-4" aria-hidden="true" />
-          <span className="text-xs font-semibold">Ampliar</span>
+          <span className={wrapHeader ? 'hidden sm:inline' : ''}>Ampliar</span>
         </button>
       </header>
 
       <div
-        className={`mt-5 min-h-0 flex-1 ${fixedHeight ? 'overflow-hidden' : ''}`}
+        className={`mt-4 min-h-0 flex-1 ${fixedHeight ? 'overflow-hidden' : ''}`}
       >
         {children}
       </div>

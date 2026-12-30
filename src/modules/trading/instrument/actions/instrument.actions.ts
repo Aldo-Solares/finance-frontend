@@ -2,6 +2,8 @@
 
 'use server'
 
+import { requireAdmin } from '@/core/auth/require-admin'
+
 import {
   ActionState,
   actionError,
@@ -22,6 +24,7 @@ import {
   refreshUsdMxnRate,
   updateInstrument,
 } from '@/modules/trading/instrument/services/instrument.service'
+import { revalidateTrading } from '@/modules/trading/utils/revalidate-trading'
 import { revalidatePath } from 'next/cache'
 
 // ===================
@@ -31,6 +34,8 @@ import { revalidatePath } from 'next/cache'
 export const createInstrumentAction = async (
   payload: CreateInstrument,
 ): Promise<ActionState<Instrument>> => {
+  await requireAdmin()
+
   const result = CreateInstrumentSchema.safeParse(payload)
 
   if (!result.success) {
@@ -55,6 +60,8 @@ export const updateInstrumentAction = async (
   instrumentId: number,
   payload: UpdateInstrument,
 ): Promise<ActionState<Instrument>> => {
+  await requireAdmin()
+
   const result = UpdateInstrumentSchema.safeParse(payload)
 
   if (!result.success) {
@@ -76,24 +83,32 @@ export const updateInstrumentAction = async (
 // ===================
 
 export async function deleteInstrumentAction(instrumentId: number) {
+  await requireAdmin()
+
   await deleteInstrument(instrumentId)
 
   revalidatePath('/', 'layout')
 }
 
 export async function refreshInstrumentPriceAction(instrumentId: number) {
+  await requireAdmin()
+
   const instrument = await refreshInstrumentPrice(instrumentId)
   revalidateTradingViews()
   return instrument
 }
 
 export async function refreshAllInstrumentPricesAction() {
+  await requireAdmin()
+
   const refreshedCount = await refreshAllInstrumentPrices()
   revalidateTradingViews()
   return refreshedCount
 }
 
 export async function refreshUsdMxnRateAction() {
+  await requireAdmin()
+
   const rate = await refreshUsdMxnRate()
   revalidateTradingViews()
   return rate
@@ -101,9 +116,5 @@ export async function refreshUsdMxnRateAction() {
 
 function revalidateTradingViews() {
   revalidatePath('/admin/instrument')
-  revalidatePath('/trading/trade')
-  revalidatePath('/trading/mx')
-  revalidatePath('/dashboard/usa')
-  revalidatePath('/dashboard/mexico')
-  revalidatePath('/main')
+  revalidateTrading()
 }
